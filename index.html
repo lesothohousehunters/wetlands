@@ -107,6 +107,21 @@ main{padding:24px 0 60px}.view{display:none}.view.on{display:block}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin-top:22px}
 .empty{padding:18px;border:2px dashed var(--line);border-radius:10px;color:var(--mut);font-size:14px}
 .empty a{color:var(--acc);font-weight:600}
+.click{cursor:pointer;border-radius:8px;transition:background .12s}
+.r.click:hover,.r.click:focus-visible{background:color-mix(in srgb,var(--lime) 22%,transparent)}
+.kpi.click:hover,.kpi.click:focus-visible{outline:2px solid var(--lime)}
+.kpi.click b::after{content:" ›";font-size:18px;color:var(--mut)}
+tr[data-drill]{cursor:pointer}tr[data-drill]:hover td,tr[data-drill]:focus-visible td{background:color-mix(in srgb,var(--lime) 18%,transparent)}
+td.click{color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.feed li.click:hover{background:color-mix(in srgb,var(--lime) 14%,transparent)}
+.node.click:hover{outline:2px solid var(--lime)}
+#drawer{position:fixed;inset:0;z-index:1000;display:flex;justify-content:flex-end;background:rgba(20,14,8,.35)}
+#drawer[hidden]{display:none}
+.dw{width:min(760px,100%);height:100%;overflow:auto;background:var(--bg);box-shadow:-10px 0 30px rgba(0,0,0,.25);padding:18px 20px 40px}
+.dwh{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;position:sticky;top:-18px;background:var(--bg);padding:6px 0 10px;z-index:1}
+.dwh button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 14px;cursor:pointer;font-size:15px}
+.dw h4{font-family:"Space Grotesk";font-size:16px;margin:22px 0 6px}
+.lnk{background:none;border:0;padding:0;color:var(--acc);font-weight:600;text-decoration:underline;cursor:pointer;font-size:inherit}
 </style>
 <main class="wrap">
 
@@ -161,16 +176,16 @@ main{padding:24px 0 60px}.view{display:none}.view.on{display:block}
 @media(max-width:860px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
 #lmap{width:100%;height:520px;border-radius:10px;z-index:0}
 @media(max-width:600px){#lmap{height:400px}}
-.leaflet-container{font:inherit}.dlabel{background:none;border:0;box-shadow:none;font-weight:600;color:#1d1710;text-shadow:0 0 3px #fff,0 0 3px #fff}.dlabel.proj{font-size:14px}.dlabel.other{font-size:11px;color:#5a5047}
-.leaflet-tooltip.dlabel::before{display:none}
+.leaflet-container{font:inherit}.leaflet-popup-content{font-size:14px;line-height:1.7}
+.stop{width:30px;height:30px;border-radius:50%;background:#d2861c;color:#fff;font:700 14px/26px Inter,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}.stop.home{background:#5a3e2b}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 </style>
 <section class="view" id="v-sites">
  <h2 id="sitesHead">Monitoring wetlands</h2>
- <p class="note">Target: 8 sites, 2 per district. Sites appear on the map once their GPS is entered. Switch between Map and Satellite with the layer button on the map; the four project districts are highlighted.</p>
+ <p class="note">Target: 8 sites, 2 per district. The four districts we visit are outlined in bold; the orange route shows the 26–30 December field trip (town positions are approximate). Click a district, stop or site for details, and switch between Map and Satellite at the top right.</p>
  <div class="mapgrid">
   <div class="panel"><div id="lmap" role="region" aria-label="Map of Lesotho with district boundaries and monitoring sites"></div>
-   <div class="legend"><span><i style="background:var(--good)"></i>Clarity 60 cm or more</span><span><i style="background:var(--warn)"></i>40 to 59 cm</span><span><i style="background:var(--bad)"></i>Below 40 cm</span><span><i style="background:var(--mut)"></i>No reading yet</span></div></div>
+   <div class="legend"><span><i style="background:#c3d75e;border:2px solid #3a281c;border-radius:3px"></i><b>Districts we visit</b></span><span><i style="background:#d2861c"></i>Field trip stops 1–4, 26–30 Dec</span><span><i style="background:var(--good)"></i>Clarity 60 cm or more</span><span><i style="background:var(--warn)"></i>40 to 59 cm</span><span><i style="background:var(--bad)"></i>Below 40 cm</span><span><i style="background:var(--mut)"></i>No reading yet</span></div></div>
   <div class="panel" id="siteCard"></div>
  </div>
  <h3 style="margin-top:24px">Wetland condition scorecard (0 to 100)</h3>
@@ -265,6 +280,7 @@ main{padding:24px 0 60px}.view{display:none}.view.on{display:block}
  <div class="scroll"><table class="stack" id="tabsT"></table></div>
 </section>
 </main>
+<div id="drawer" hidden><div class="dw" role="dialog" aria-modal="true" aria-labelledby="dwT"><div class="dwh"><div><h3 id="dwT" style="margin:0"></h3><p id="dwS" class="note" style="margin:4px 0 0"></p></div><button type="button" id="dwX">Close</button></div><div id="dwB"></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -340,10 +356,54 @@ const stat=v=>v==null?['','No reading','var(--mut)']:v>=60?['g','Clearer','var(-
 const score=c=>{const v=num(c.vegetation_pct)||0,b=num(c.bare_pct)||0,g=num(c.gullies)||0,w={'Standing water':20,'Saturated':15,'Moist':8}[c.water]||0,gr={High:10,Medium:4}[c.grazing]||0;return Math.round(Math.max(0,Math.min(100,v*0.5+(100-b)*0.3+w-g*3-gr)))};
 const byDate=(a,b)=>String(a.date||a.created).localeCompare(String(b.date||b.created));
 const latest=(arr,site)=>arr.filter(r=>r.site_id==site).sort(byDate).pop();
-const bar=(l,v,t,u='',col='var(--s1)',only)=>`<div class="r"><span>${esc(l)}</span><div class="track"><div class="fill" style="width:${t?Math.min(100,v/t*100):0}%;background:${col}"></div></div><span class="v">${only?esc(v+u):esc(v+u+' / '+t+u)}</span></div>`;
+let DR={},DRN=0;const dk=fn=>{const k='k'+(++DRN);DR[k]=fn;return k};
+const dra=k=>k?` role="button" tabindex="0" data-drill="${k}"`:'';
+const kpi=(x,k)=>`<div class="kpi${k?' click':''}"${dra(k)}><b>${esc(x[0])}</b><span>${esc(x[1])}</span>${x[2]?`<br><em>${esc(x[2])}</em>`:''}</div>`;
+const bar=(l,v,t,u='',col='var(--s1)',only,k)=>`<div class="r${k?' click':''}"${dra(k)}><span>${esc(l)}</span><div class="track"><div class="fill" style="width:${t?Math.min(100,v/t*100):0}%;background:${col}"></div></div><span class="v">${only?esc(v+u):esc(v+u+' / '+t+u)}</span></div>`;
 const empty=(t,link)=>`<div class="empty">${esc(t)}${link?` <a href="#add" data-type="${link}">Add ${esc(SCHEMA[link].label.toLowerCase())} records</a>`:''}</div>`;
 const thisMonth=d=>String(d||'').slice(0,7)===today().slice(0,7);
 const sitesWith=visit=>{const s=new Set();['Clarity','Condition','Flow'].forEach(t=>tbl(t).forEach(r=>{if(r.visit===visit&&r.site_id)s.add(r.site_id)}));return s.size};
+
+/* ---------- drill-down panel ---------- */
+let LASTF=null;
+function openPanel(title,sub,html){LASTF=document.activeElement;$('dwT').textContent=title;$('dwS').textContent=sub||'';$('dwB').innerHTML=html;$('drawer').hidden=false;$('dwX').focus()}
+function closePanel(){$('drawer').hidden=true;if(LASTF&&LASTF.focus)LASTF.focus()}
+$('dwX').onclick=closePanel;$('drawer').addEventListener('click',e=>{if(e.target.id==='drawer')closePanel()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)closePanel()});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-drill]');if(!el||e.target.closest('.del'))return;const f=DR[el.dataset.drill];if(f){e.preventDefault();f()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-drill]')){e.preventDefault();const f=DR[e.target.dataset.drill];if(f)f()}});
+const fval=(r,[k,l,ty])=>ty==='site'?siteName(r[k]):ty==='ent'?entName(r[k]):r[k];
+function recTable(type,arr){
+ if(!arr.length)return '<p class="note">No records.</p>';
+ const S=SCHEMA[type],cols=S.f.filter(f=>f[2]!=='area').slice(0,7);
+ const extra=type==='Clarity'?[['Average',r=>{const v=avg2(r);return v==null?'':v.toFixed(1)+' cm · '+stat(v)[1]}]]:type==='Condition'?[['Score',r=>score(r)]]:type==='Flow'?[['Flow (l/s)',r=>flowOf(r).q]]:[];
+ return '<div class="scroll"><table class="stack"><thead><tr>'+cols.map(f=>`<th>${esc(f[1])}</th>`).join('')+extra.map(x=>`<th>${x[0]}</th>`).join('')+'</tr></thead><tbody>'+
+  arr.map(r=>`<tr${dra(dk(()=>openRecord(type,r)))}>`+cols.map(f=>`<td>${esc(fval(r,f))}</td>`).join('')+extra.map(x=>`<td>${esc(x[1](r))}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+const showRecs=(title,type,arr,sub)=>openPanel(title,(sub?sub+' · ':'')+arr.length+' record'+(arr.length===1?'':'s')+' · select a row for details',recTable(type,arr));
+const showPeople=(title,arr,sub)=>{const f=arr.filter(p=>p.sex==='Female').length;showRecs(title,'People',[...arr].sort((a,b)=>String(a.district).localeCompare(b.district)||String(a.name).localeCompare(b.name)),(sub?sub+' · ':'')+(arr.length?Math.round(f/arr.length*100)+'% female':''))};
+function showMixed(title,list,sub){
+ openPanel(title,(sub?sub+' · ':'')+list.length+' records',list.length?'<div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Site or name</th><th>Date</th><th>Detail</th></tr></thead><tbody>'+list.map(({t,r})=>`<tr${dra(dk(()=>openRecord(t,r)))}><td>${esc(SCHEMA[t].label)}</td><td>${esc(r.name||siteName(r.site_id))}</td><td>${esc(r.date||String(r.created).slice(0,10))}</td><td>${esc(r.visit||r.role||r.district||'')}</td></tr>`).join('')+'</tbody></table></div>':'<p class="note">No records.</p>');
+}
+function showFlags(title,fl){
+ openPanel(title,fl.length+' record'+(fl.length===1?'':'s')+' to check',fl.length?'<div class="scroll"><table class="stack"><thead><tr><th>Record</th><th>Site or name</th><th>Problem</th></tr></thead><tbody>'+fl.map(f=>`<tr${dra(dk(()=>openRecord(f.type,f.r)))}><td>${esc(SCHEMA[f.type].label)}</td><td>${esc(f.r.name||siteName(f.r.site_id))}${f.r.district?' · '+esc(f.r.district):''}</td><td><span class="tag w">${esc(f.p)}</span></td></tr>`).join('')+'</tbody></table></div>':'<p class="note">No problems found.</p>');
+}
+function showPPE(title,arr,sub){
+ openPanel(title,(sub?sub+' · ':'')+arr.length+' registration'+(arr.length===1?'':'s'),arr.length?'<div class="scroll"><table class="stack"><thead><tr><th>Submitted</th><th>Name</th><th>District</th><th>Raincoat</th><th>Gumboots</th><th>Phone</th></tr></thead><tbody>'+[...arr].sort((a,b)=>String(a.name).localeCompare(b.name)).map(r=>`<tr><td>${esc(String(r.submitted||'').replace('T',' '))}</td><td>${esc(r.name)}</td><td>${esc(r.district)}</td><td>${esc(r.coat_size)}</td><td>${esc(r.boot_size)}</td><td>${esc(r.phone)}</td></tr>`).join('')+'</tbody></table></div>':'<p class="note">None.</p>');
+}
+function openRecord(type,r){
+ const S=SCHEMA[type],fl=flags().filter(f=>f.r.id===r.id);
+ let h='<table>'+S.f.map(f=>`<tr><th style="width:40%">${esc(f[1])}</th><td>${f[2]==='site'&&r[f[0]]?`<button class="lnk" type="button"${dra(dk(()=>{closePanel();location.hash='sites';setTimeout(()=>showSite(r[f[0]]),80)}))}>${esc(fval(r,f))}</button>`:esc(fval(r,f))||'<span class="note">–</span>'}</td></tr>`).join('');
+ if(type==='Clarity'){const v=avg2(r);h+=`<tr><th>Average</th><td>${v==null?'–':v.toFixed(1)+' cm · '+stat(v)[1]}</td></tr>`}
+ if(type==='Condition')h+=`<tr><th>Condition score</th><td>${score(r)} / 100</td></tr>`;
+ if(type==='Flow'){const x=flowOf(r);h+=`<tr><th>Velocity</th><td>${x.v} m/s</td></tr><tr><th>Flow</th><td>${x.q} litres/s</td></tr>`}
+ h+=`<tr><th>Added</th><td>${esc(String(r.created).replace('T',' '))} · ${r.source==='kobo'?'KoboToolbox':r.source==='import'?'Imported list':'Dashboard'}</td></tr></table>`;
+ if(fl.length)h+='<h4>To check</h4>'+fl.map(f=>`<span class="tag w">${esc(f.p)}</span> `).join('');
+ if(type==='Sites'){['Clarity','Flow','Condition'].forEach(t=>{const a=tbl(t).filter(x=>x.site_id===r.id).sort(byDate).reverse();h+=`<h4>${SCHEMA[t].label} (${a.length})</h4>`+recTable(t,a)})}
+ if(type==='Enterprises'){const a=tbl('Mentoring').filter(x=>x.enterprise_id===r.id).sort(byDate).reverse();h+=`<h4>Mentoring contacts (${a.length})</h4>`+recTable('Mentoring',a)}
+ if(type==='People'){const k=digits(r.phone).slice(-8),pp=(DATA.PPE||[]).filter(x=>k&&digits(x.phone).slice(-8)===k);h+=`<h4>PPE registration</h4>`+(pp.length?pp.map(x=>`<p style="margin:4px 0">Raincoat ${esc(x.coat_size)} · Gumboots ${esc(x.boot_size)} · ${esc(String(x.submitted).replace('T',' '))}</p>`).join(''):'<p class="note">Not registered on the PPE form.</p>')}
+ openPanel(r.name||siteName(r.site_id)||S.label,S.label+(r.district?' · '+r.district:''),h);
+}
 
 /* ---------- quality checks ---------- */
 function flags(){
@@ -364,7 +424,7 @@ function flags(){
 const fieldTotal=()=>['Clarity','Flow','Condition','Sites','People'].reduce((a,t)=>a+tbl(t).length,0);
 
 /* ---------- render ---------- */
-function render(){if(!DATA)return;renderOverview();renderSites();renderWater();renderEnt();renderPPE();renderTeam();renderQuality();renderRecent()}
+function render(){if(!DATA)return;DR={};renderOverview();renderSites();renderWater();renderEnt();renderPPE();renderTeam();renderQuality();renderRecent()}
 
 function renderOverview(){
  const sites=tbl('Sites'),base=sitesWith('Baseline'),end=sitesWith('Endline'),ppl=tbl('People');
@@ -376,13 +436,19 @@ function renderOverview(){
  $('headline').textContent=!any?'No field data yet':base?`Baseline done at ${base} of 8 wetlands`+(muddy.length?`; ${muddy.length} read below 40 cm clarity`:''):`${sites.length} of 8 sites registered; baseline not started`;
  $('sub').innerHTML=!any?'Start by registering the 8 wetlands, then add clarity, flow and scorecard records from each visit. <a href="#add" style="color:var(--acc);font-weight:600">Add data</a>':muddy.length?'Muddiest: '+esc(muddy.map(s=>s.name).join(', '))+'. Check grazing and gullies at these sites first.':'';
  const ents=tbl('Enterprises'),mt=tbl('Mentoring').filter(m=>thisMonth(m.date));
- const k=[[sites.length+'/8','Sites registered',''],[base+'/8','Sites with baseline',''],[col.filter(p=>p.oriented==='Yes').length+'/60','Data collectors oriented',fem==null?'':fem+'% female'],[tot,'Field records',''],[pass==null?'–':pass+'%','Records passing checks','Target 90%'],[ent.filter(p=>p.trained==='Yes').length+'/60','Entrepreneurs trained',''],[mt.length,'Mentoring contacts','This month'],[ents.length,'Enterprises registered','']];
- $('kpis').innerHTML=k.map(x=>`<div class="kpi"><b>${esc(x[0])}</b><span>${esc(x[1])}</span>${x[2]?`<br><em>${esc(x[2])}</em>`:''}</div>`).join('');
+ const baseSites=sites.filter(s=>['Clarity','Condition','Flow'].some(t=>tbl(t).some(r=>r.site_id===s.id&&r.visit==='Baseline')));
+ const endSites=sites.filter(s=>['Clarity','Condition','Flow'].some(t=>tbl(t).some(r=>r.site_id===s.id&&r.visit==='Endline')));
+ const fieldList=[];['Sites','Clarity','Flow','Condition','People'].forEach(t=>tbl(t).forEach(r=>fieldList.push({t,r})));
+ const K={sites:dk(()=>showRecs('Sites registered','Sites',sites)),base:dk(()=>showRecs('Sites with baseline','Sites',baseSites)),end:dk(()=>showRecs('Sites with endline','Sites',endSites)),
+  col:dk(()=>showPeople('Youth data collectors',col,col.filter(p=>p.oriented==='Yes').length+' oriented')),tot:dk(()=>showMixed('All records',fieldList)),pass:dk(()=>showFlags('Records to check',fl)),
+  ent:dk(()=>showPeople('Young entrepreneurs',ent,ent.filter(p=>p.trained==='Yes').length+' trained')),mt:dk(()=>showRecs('Mentoring contacts this month','Mentoring',mt)),ents:dk(()=>showRecs('Enterprises','Enterprises',ents))};
+ const k=[[sites.length+'/8','Sites registered','',K.sites],[base+'/8','Sites with baseline','',K.base],[col.filter(p=>p.oriented==='Yes').length+'/60','Data collectors oriented',col.length+' registered'+(fem==null?'':', '+fem+'% female'),K.col],[tot,'Records','',K.tot],[pass==null?'–':pass+'%','Records passing checks','Target 90%',K.pass],[ent.filter(p=>p.trained==='Yes').length+'/60','Entrepreneurs trained','',K.ent],[mt.length,'Mentoring contacts','This month',K.mt],[ents.length,'Enterprises registered','',K.ents]];
+ $('kpis').innerHTML=k.map(x=>kpi(x,x[3])).join('');
  const plans=ents.filter(e=>e.growth_plan==='Done').length;
  const improved=ent.filter(p=>num(p.pre_test)!=null&&num(p.post_test)!=null);
  const mentored=new Set(mt.map(m=>m.enterprise_id)).size;
- const rf=[['Sites with baseline',base,8],['Sites with endline',end,8],['Data collectors oriented',col.filter(p=>p.oriented==='Yes').length,60],['Records passing checks',pass??0,90,'%'],['Entrepreneurs trained',ent.filter(p=>p.trained==='Yes').length,60],['Trainees who improved',improved.length?Math.round(improved.filter(p=>num(p.post_test)>num(p.pre_test)).length/improved.length*100):0,80,'%'],['Enterprises mentored this month',ents.length?Math.round(mentored/ents.length*100):0,100,'%'],['Enterprises with growth plan',ents.length?Math.round(plans/ents.length*100):0,75,'%']];
- $('rf').innerHTML=rf.map(r=>bar(r[0],r[1],r[2],r[3]||'')).join('');
+ const rf=[['Sites with baseline',base,8,'',K.base],['Sites with endline',end,8,'',K.end],['Data collectors oriented',col.filter(p=>p.oriented==='Yes').length,60,'',K.col],['Records passing checks',pass??0,90,'%',K.pass],['Entrepreneurs trained',ent.filter(p=>p.trained==='Yes').length,60,'',K.ent],['Trainees who improved',improved.length?Math.round(improved.filter(p=>num(p.post_test)>num(p.pre_test)).length/improved.length*100):0,80,'%',dk(()=>showPeople('Trainees with both tests',improved))],['Enterprises mentored this month',ents.length?Math.round(mentored/ents.length*100):0,100,'%',K.mt],['Enterprises with growth plan',ents.length?Math.round(plans/ents.length*100):0,75,'%',dk(()=>showRecs('Enterprises with a finished growth plan','Enterprises',ents.filter(e=>e.growth_plan==='Done')))]];
+ $('rf').innerHTML=rf.map(r=>bar(r[0],r[1],r[2],r[3]||'','var(--s1)',0,r[4])).join('');
  const all=[];Object.keys(SCHEMA).forEach(t=>tbl(t).forEach(r=>all.push({t,r})));
  all.sort((a,b)=>String(b.r.created).localeCompare(String(a.r.created)));
  $('feed').innerHTML=all.length?all.slice(0,25).map(({t,r})=>{let d='',tg='';
@@ -391,7 +457,7 @@ function renderOverview(){
   else if(t==='Mentoring')d=esc(entName(r.enterprise_id))+' · '+esc(r.mentor);
   else if(t==='Activities')d=esc(r.type)+' · '+esc(r.participants||0)+' people';
   else d=esc(siteName(r.site_id))+' · '+esc(r.visit);
-  return `<li><span class="note">${esc(String(r.created).slice(5,16).replace('T',' '))}</span><span><b>${esc(SCHEMA[t].label)}</b> · ${d} ${tg}<br><span class="note">${r.source==='kobo'?'From KoboToolbox':'Added on dashboard'}</span></span></li>`}).join(''):'<li><span></span><span class="note">Records will appear here as they are added.</span></li>';
+  return `<li class="click"${dra(dk(()=>openRecord(t,r)))}><span class="note">${esc(String(r.created).slice(5,16).replace('T',' '))}</span><span><b>${esc(SCHEMA[t].label)}</b> · ${d} ${tg}<br><span class="note">${r.source==='kobo'?'From KoboToolbox':'Added on dashboard'}</span></span></li>`}).join(''):'<li><span></span><span class="note">Records will appear here as they are added.</span></li>';
 }
 
 /* ---------- map (Leaflet: Map and Satellite) ---------- */
@@ -409,17 +475,38 @@ function initMap(){
  LMAP.attributionControl.addAttribution('District boundaries © amCharts');
  SITES_LAYER=L.layerGroup().addTo(LMAP);
  fetch('districts.json').then(r=>r.json()).then(g=>{
-  L.geoJSON(g,{style:f=>{const p=D.includes(f.properties.name);return{color:p?'#5a3e2b':'#7a6e62',weight:p?2.5:1,fillColor:p?'#c3d75e':'#ffffff',fillOpacity:p?0.28:0.04,dashArray:p?null:'4 4'}},
-   onEachFeature:(f,l)=>{const p=D.includes(f.properties.name);l.bindTooltip(f.properties.name,{permanent:true,direction:'center',className:'dlabel '+(p?'proj':'other')})}}).addTo(LMAP);
+  L.geoJSON(g,{style:f=>{const p=D.includes(f.properties.name);return{color:p?'#3a281c':'#8a8078',weight:p?4:1,fillColor:p?'#c3d75e':'#1d1710',fillOpacity:p?0.4:0.22,dashArray:p?null:'4 4'}},
+   onEachFeature:(f,l)=>{const n=f.properties.name,p=D.includes(n);l.bindTooltip(n+(p?' · project district':''),{sticky:true});
+    l.on('mouseover',()=>l.setStyle({weight:p?6:2,fillOpacity:p?0.55:0.3}));l.on('mouseout',()=>l.setStyle({weight:p?4:1,fillOpacity:p?0.4:0.22}));
+    l.on('click',e=>L.popup({maxWidth:300}).setLatLng(e.latlng).setContent(districtPopup(n)).openOn(LMAP));}}).addTo(LMAP);
  }).catch(()=>{});
+ // field trip 26-30 December 2026: numbered stops and route
+ const T=[['Maseru','Start and finish','26 and 30 Dec',-29.310,27.480,0],['Berea · Teyateyaneng','Travel, overnight and district activities','26–27 Dec',-29.149,27.749,1],['Leribe · Hlotse','Travel and district activities','28 Dec',-28.871,28.044,2],['Thaba-Tseka','District activities','29 Dec',-29.522,28.608,3],['Mokhotlong','District activities, then return to Maseru','29–30 Dec',-29.289,29.065,4]];
+ const tripL=L.layerGroup();
+ L.polyline([0,1,2,3,4,0].map(i=>[T[i][3],T[i][4]]),{color:'#d2861c',weight:3,dashArray:'8 6',opacity:.95}).addTo(tripL);
+ T.forEach(t=>L.marker([t[3],t[4]],{icon:L.divIcon({className:'',html:`<div class="stop${t[5]?'':' home'}">${t[5]||'M'}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),title:t[0],keyboard:true})
+  .bindPopup(`<b>${t[5]?'Stop '+t[5]+' · ':''}${esc(t[0])}</b><br>${esc(t[2])}<br>${esc(t[1])}`).addTo(tripL));
+ tripL.addTo(LMAP);LMAP._trip=tripL;
+ L.control.layers(null,{'Field trip 26–30 Dec':tripL},{collapsed:false,position:'topright'}).addTo(LMAP);
  drawSitesOnMap();
+}
+function districtPopup(d){
+ if(!DATA)return `<b>${esc(d)}</b>`;
+ const ppl=tbl('People').filter(p=>p.district===d),col=ppl.filter(p=>p.role==='Data collector'),sites=tbl('Sites').filter(s=>s.district===d);
+ const ppe=DATA.PPE?ppeRows().uniq.filter(r=>r.district===d):[],cms=ppl.filter(p=>p.role==='Catchment manager (ReNOKA)');
+ const a=(t,k)=>`<button class="lnk" type="button"${dra(k)}>${t}</button>`;
+ return `<b style="font-size:15px">${esc(d)}</b>${D.includes(d)?' <span class="tag g">Project district</span>':' <span class="tag">Outside the project</span>'}<br>`+
+  `Sites: ${a(sites.length+' of 2',dk(()=>showRecs('Sites · '+d,'Sites',sites)))}<br>`+
+  `Data collectors: ${a(col.length+' of 15',dk(()=>showPeople('Data collectors · '+d,col)))}<br>`+
+  `PPE registrations: ${a(ppe.length,dk(()=>showPPE('PPE registrations · '+d,ppe)))}<br>`+
+  `All people: ${a(ppl.length,dk(()=>showPeople('People · '+d,ppl)))}`+(cms.length?`<br>Catchment manager: ${esc(cms.map(c=>c.name).join(', '))}`:'');
 }
 function drawSitesOnMap(){
  if(!LMAP||!SITES_LAYER)return;SITES_LAYER.clearLayers();
  tbl('Sites').filter(s=>num(s.lat)!=null&&num(s.lon)!=null).forEach(s=>{
   const c=latest(tbl('Clarity'),s.id),st=stat(c?avg2(c):null);
   const col={g:'#0aac23',w:'#fbb315',b:'#dc3c3d','':'#8a8078'}[st[0]];
-  L.circleMarker([+s.lat,+s.lon],{radius:10,color:'#fff',weight:3,fillColor:col,fillOpacity:1}).bindTooltip(s.name).on('click',()=>showSite(s.id)).addTo(SITES_LAYER);
+  L.circleMarker([+s.lat,+s.lon],{radius:10,color:'#fff',weight:3,fillColor:col,fillOpacity:1}).bindTooltip(s.name).on('click',e=>{showSite(s.id);const v=c?avg2(c):null;L.popup().setLatLng(e.latlng).setContent(`<b>${esc(s.name)}</b><br>${esc(s.district)}<br>Clarity: ${v==null?'no reading':Math.round(v)+' cm · '+st[1]}<br><button class="lnk" type="button"${dra(dk(()=>openRecord('Sites',s)))}>Open site record</button>`).openOn(LMAP)}).addTo(SITES_LAYER);
  });
 }
 let SEL=null;
@@ -430,14 +517,14 @@ function renderSites(){
  if(!sites.length){$('siteCard').innerHTML=empty('Register the 8 wetlands to see them here.','Sites')}
  else{if(!SEL||!sites.find(s=>s.id===SEL))SEL=sites[0].id;showSite(SEL)}
  $('condT').innerHTML=tbl('Condition').length?'<thead><tr><th>Site</th><th>Date</th><th>Visit</th><th>Score</th><th>Vegetation</th><th>Bare ground</th><th>Gullies</th><th>Water</th><th>Grazing</th></tr></thead><tbody>'+
-  [...tbl('Condition')].sort(byDate).reverse().map(c=>`<tr><td>${esc(siteName(c.site_id))}</td><td>${esc(c.date)}</td><td>${esc(c.visit)}</td><td><b>${score(c)}</b></td><td>${esc(c.vegetation_pct)}%</td><td>${esc(c.bare_pct)}%</td><td>${esc(c.gullies)}</td><td>${esc(c.water)}</td><td>${esc(c.grazing)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>'+empty('No scorecards yet.','Condition')+'</td></tr></tbody>';
+  [...tbl('Condition')].sort(byDate).reverse().map(c=>`<tr${dra(dk(()=>openRecord('Condition',c)))}><td>${esc(siteName(c.site_id))}</td><td>${esc(c.date)}</td><td>${esc(c.visit)}</td><td><b>${score(c)}</b></td><td>${esc(c.vegetation_pct)}%</td><td>${esc(c.bare_pct)}%</td><td>${esc(c.gullies)}</td><td>${esc(c.water)}</td><td>${esc(c.grazing)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>'+empty('No scorecards yet.','Condition')+'</td></tr></tbody>';
 }
 function showSite(id){
  SEL=id;const s=tbl('Sites').find(x=>x.id===id);if(!s)return;
  const c=latest(tbl('Clarity'),id),v=c?avg2(c):null,st=stat(v),cd=latest(tbl('Condition'),id),f=latest(tbl('Flow'),id);
  const visits=['Clarity','Flow','Condition'].reduce((a,t)=>a+tbl(t).filter(r=>r.site_id===id).length,0);
  $('siteCard').innerHTML=`<h3>${esc(s.name)}</h3><p class="note" style="margin:0">${esc(s.district)}${s.village?' · '+esc(s.village):''}${num(s.lat)!=null?' · '+esc(s.lat)+', '+esc(s.lon):' · no GPS yet'}</p>
- <div class="kpis" style="margin:12px 0"><div class="kpi"><b>${v==null?'–':Math.round(v)+' cm'}</b><span>Latest clarity</span><br><span class="tag ${st[0]}">${st[1]}</span></div><div class="kpi"><b>${cd?score(cd):'–'}</b><span>Condition score</span></div><div class="kpi"><b>${visits}</b><span>Field records</span></div></div>
+ <div class="kpis" style="margin:12px 0"><div class="kpi click"${dra(dk(()=>showRecs('Clarity readings · '+s.name,'Clarity',tbl('Clarity').filter(r=>r.site_id===id).sort(byDate).reverse())))}><b>${v==null?'–':Math.round(v)+' cm'}</b><span>Latest clarity</span><br><span class="tag ${st[0]}">${st[1]}</span></div><div class="kpi click"${dra(dk(()=>showRecs('Scorecards · '+s.name,'Condition',tbl('Condition').filter(r=>r.site_id===id).sort(byDate).reverse())))}><b>${cd?score(cd):'–'}</b><span>Condition score</span></div><div class="kpi click"${dra(dk(()=>openRecord('Sites',s)))}><b>${visits}</b><span>Field records</span></div></div>
  <table><tr><th>Vegetation cover</th><td>${cd?esc(cd.vegetation_pct)+'%':'–'}</td></tr><tr><th>Bare ground</th><td>${cd?esc(cd.bare_pct)+'%':'–'}</td></tr><tr><th>Active gullies</th><td>${cd?esc(cd.gullies):'–'}</td></tr><tr><th>Water presence</th><td>${cd?esc(cd.water):'–'}</td></tr><tr><th>Grazing pressure</th><td>${cd?esc(cd.grazing):'–'}</td></tr><tr><th>Latest flow</th><td>${f?flowOf(f).q+' litres/s':'–'}</td></tr><tr><th>Baseline</th><td>${['Clarity','Condition'].some(t=>tbl(t).some(r=>r.site_id===id&&r.visit==='Baseline'))?'Done':'Not yet'}</td></tr><tr><th>Endline</th><td>${['Clarity','Condition'].some(t=>tbl(t).some(r=>r.site_id===id&&r.visit==='Endline'))?'Done':'Due February 2027'}</td></tr></table>`;
 }
 
@@ -446,13 +533,13 @@ function renderWater(){
  const sites=tbl('Sites'),rows=sites.map(s=>{const c=latest(tbl('Clarity'),s.id);return{s,v:c?avg2(c):null}}).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);
  const low=rows.filter(x=>x.v<40).length;
  $('waterHead').textContent=rows.length?`${low} of ${rows.length} measured wetlands have very muddy water`:'No clarity readings yet';
- $('clar').innerHTML=rows.length?rows.map(x=>bar(x.s.name,Math.round(x.v),120,' cm',stat(x.v)[2],1)).join(''):empty('No clarity readings yet.','Clarity');
+ $('clar').innerHTML=rows.length?rows.map(x=>bar(x.s.name,Math.round(x.v),120,' cm',stat(x.v)[2],1,dk(()=>showRecs('Clarity readings · '+x.s.name,'Clarity',tbl('Clarity').filter(r=>r.site_id===x.s.id).sort(byDate).reverse())))).join(''):empty('No clarity readings yet.','Clarity');
  const sel=$('siteSel'),cur=sel.value;
  sel.innerHTML=sites.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
  if(cur&&sites.find(s=>s.id===cur))sel.value=cur;
  draw();
  $('flowT').innerHTML=tbl('Flow').length?'<thead><tr><th>Site</th><th>Date</th><th>Visit</th><th>Head rise (cm)</th><th>Velocity (m/s)</th><th>Width (m)</th><th>Depth (m)</th><th>Flow (litres/s)</th></tr></thead><tbody>'+
-  [...tbl('Flow')].sort(byDate).reverse().map(f=>{const x=flowOf(f);return `<tr><td>${esc(siteName(f.site_id))}</td><td>${esc(f.date)}</td><td>${esc(f.visit)}</td><td>${esc(f.head_rise_cm)}</td><td>${x.v}</td><td>${esc(f.width_m)}</td><td>${esc(f.depth_m)}</td><td><b>${x.q}</b></td></tr>`}).join('')+'</tbody>':'<tbody><tr><td>'+empty('No flow readings yet.','Flow')+'</td></tr></tbody>';
+  [...tbl('Flow')].sort(byDate).reverse().map(f=>{const x=flowOf(f);return `<tr${dra(dk(()=>openRecord('Flow',f)))}><td>${esc(siteName(f.site_id))}</td><td>${esc(f.date)}</td><td>${esc(f.visit)}</td><td>${esc(f.head_rise_cm)}</td><td>${x.v}</td><td>${esc(f.width_m)}</td><td>${esc(f.depth_m)}</td><td><b>${x.q}</b></td></tr>`}).join('')+'</tbody>':'<tbody><tr><td>'+empty('No flow readings yet.','Flow')+'</td></tr></tbody>';
 }
 const tr=$('trend'),tip=$('tip');
 function draw(){
@@ -469,6 +556,7 @@ function draw(){
  tr.innerHTML=g;
  tr.onpointermove=e=>{const i=e.target.dataset?.i;if(i==null){tip.style.opacity=0;return}const p=pts[i];tip.textContent=`${p.date} · ${p.visit}: ${Math.round(avg2(p))} cm`;tip.style.left=X(+i)/W*100+'%';tip.style.top=Y(avg2(p))+'px';tip.style.opacity=1};
  tr.onpointerleave=()=>tip.style.opacity=0;
+ tr.onclick=e=>{const i=e.target.dataset?.i;if(i!=null)openRecord('Clarity',pts[i])};tr.style.cursor='pointer';
 }
 $('siteSel').onchange=draw;const ro=new ResizeObserver(()=>{if(DATA)draw()});ro.observe(tr);
 
@@ -476,27 +564,27 @@ function renderEnt(){
  const ppl=tbl('People'),ents=tbl('Enterprises'),ent=ppl.filter(p=>p.role==='Entrepreneur'),col=ppl.filter(p=>p.role==='Data collector');
  const f=a=>a.length?Math.round(a.filter(p=>p.sex==='Female').length/a.length*100)+'% female':'';
  const mt=tbl('Mentoring').filter(m=>thisMonth(m.date));
- $('entK').innerHTML=[[col.length+'/60','Data collectors registered',f(col)],[ent.length+'/60','Entrepreneurs registered',f(ent)],[ent.filter(p=>p.trained==='Yes').length,'Completed 5-day training',''],[ents.length,'Enterprises',ents.filter(e=>e.growth_plan==='Done').length+' with growth plan'],[mt.length,'Mentoring contacts','This month']].map(x=>`<div class="kpi"><b>${esc(x[0])}</b><span>${esc(x[1])}</span>${x[2]?`<br><em>${esc(x[2])}</em>`:''}</div>`).join('');
+ $('entK').innerHTML=[[col.length+'/60','Data collectors registered',f(col),dk(()=>showPeople('Youth data collectors',col))],[ent.length+'/60','Entrepreneurs registered',f(ent),dk(()=>showPeople('Young entrepreneurs',ent))],[ent.filter(p=>p.trained==='Yes').length,'Completed 5-day training','',dk(()=>showPeople('Completed the 5-day training',ent.filter(p=>p.trained==='Yes')))],[ents.length,'Enterprises',ents.filter(e=>e.growth_plan==='Done').length+' with growth plan',dk(()=>showRecs('Enterprises','Enterprises',ents))],[mt.length,'Mentoring contacts','This month',dk(()=>showRecs('Mentoring contacts this month','Mentoring',mt))]].map(x=>kpi(x,x[3])).join('');
  const roles=['Data collector','Drone pilot','Mentor','Entrepreneur'];
- $('pplT').innerHTML=ppl.length?`<thead><tr><th>District</th>${roles.map(r=>`<th>${r}s</th>`).join('')}</tr></thead><tbody>`+D.map(d=>`<tr><td>${d}</td>${roles.map(r=>`<td>${ppl.filter(p=>p.district===d&&p.role===r).length}</td>`).join('')}</tr>`).join('')+'</tbody>':'<tbody><tr><td>'+empty('No people registered yet.','People')+'</td></tr></tbody>';
+ $('pplT').innerHTML=ppl.length?`<thead><tr><th>District</th>${roles.map(r=>`<th>${r}s</th>`).join('')}</tr></thead><tbody>`+D.map(d=>`<tr><td class="click"${dra(dk(()=>showPeople('People · '+d,ppl.filter(p=>p.district===d))))}>${d}</td>${roles.map(r=>{const a=ppl.filter(p=>p.district===d&&p.role===r);return `<td class="click"${dra(dk(()=>showPeople(r+'s · '+d,a)))}>${a.length}</td>`}).join('')}</tr>`).join('')+'</tbody>':'<tbody><tr><td>'+empty('No people registered yet.','People')+'</td></tr></tbody>';
  const bym={};mt.forEach(m=>{bym[m.mentor]=(bym[m.mentor]||0)+1});
  const ks=Object.keys(bym).sort((a,b)=>bym[b]-bym[a]);
- $('ment').innerHTML=ks.length?ks.map(k=>bar(k,bym[k],Math.max(...Object.values(bym)),'','var(--s3)',1)).join(''):empty('No mentoring contacts this month.','Mentoring');
+ $('ment').innerHTML=ks.length?ks.map(k=>bar(k,bym[k],Math.max(...Object.values(bym)),'','var(--s3)',1,dk(()=>showRecs('Mentoring this month · '+k,'Mentoring',mt.filter(m=>m.mentor===k))))).join(''):empty('No mentoring contacts this month.','Mentoring');
  $('entT').innerHTML=ents.length?'<thead><tr><th>Enterprise</th><th>District</th><th>Activity</th><th>Members</th><th>Mentor</th><th>Contacts this month</th><th>Growth plan</th><th>Registered</th></tr></thead><tbody>'+
-  ents.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.district)}</td><td>${esc(e.activity)}</td><td>${esc(e.members)}</td><td>${esc(e.mentor)}</td><td>${mt.filter(m=>m.enterprise_id===e.id).length}</td><td><span class="tag ${e.growth_plan==='Done'?'g':e.growth_plan==='Draft'?'w':''}">${esc(e.growth_plan||'Not started')}</span></td><td>${esc(e.registered)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>'+empty('No enterprises registered yet.','Enterprises')+'</td></tr></tbody>';
+  ents.map(e=>`<tr${dra(dk(()=>openRecord('Enterprises',e)))}><td>${esc(e.name)}</td><td>${esc(e.district)}</td><td>${esc(e.activity)}</td><td>${esc(e.members)}</td><td>${esc(e.mentor)}</td><td>${mt.filter(m=>m.enterprise_id===e.id).length}</td><td><span class="tag ${e.growth_plan==='Done'?'g':e.growth_plan==='Draft'?'w':''}">${esc(e.growth_plan||'Not started')}</span></td><td>${esc(e.registered)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>'+empty('No enterprises registered yet.','Enterprises')+'</td></tr></tbody>';
 }
 
 function renderTeam(){
  const ppl=tbl('People'),c=r=>ppl.filter(p=>p.role===r).length;
- const N=(t,s,cl='')=>`<div class="node ${cl}"><b>${t}</b><span>${s}</span></div>`;
+ const N=(t,s,cl='',k)=>`<div class="node ${cl}${k?' click':''}"${dra(k)}><b>${t}</b><span>${s}</span></div>`;const R=r=>dk(()=>showPeople(r+'s',ppl.filter(p=>p.role===r)));
  $('org').innerHTML=N('UNICEF Lesotho','Funder · reviews reports')+'<div class="vl"></div>'+
   N('POT Project Director and board','Oversight · approves budget and reports')+'<div class="vl"></div>'+
   N('Mpho Lebesa','Project Manager / Technical Lead','lead2')+'<div class="vl"></div>'+
   `<div class="row">${N("Katleho Samuel 'Mefane",'Programs Officer · data system and quality')}${N('Majara Majara','Finance Officer')}${N('Videographer','Documentation')}</div><div class="vl"></div>`+
   `<div class="row">${['Nomaqekha Shea','Matlhaku Nchai','Palesa Thetele','Portia Mavhungu'].map(n=>N(n,'District Field Coordinator · district TBC')).join('')}</div><div class="vl"></div>`+
-  `<div class="row">${N('Youth data collectors',c('Data collector')+' of 60 registered')}${N('Drone pilots',c('Drone pilot')+' of 6 registered')}${N('Mentors',c('Mentor')+' of 8 registered')}${N('Young entrepreneurs',c('Entrepreneur')+' of 60 registered')}</div>`;
+  `<div class="row">${N('Youth data collectors',c('Data collector')+' of 60 registered','',R('Data collector'))}${N('Drone pilots',c('Drone pilot')+' of 6 registered','',R('Drone pilot'))}${N('Mentors',c('Mentor')+' of 8 registered','',R('Mentor'))}${N('Young entrepreneurs',c('Entrepreneur')+' of 60 registered','',R('Entrepreneur'))}</div>`;
  const cms=ppl.filter(p=>p.role==='Catchment manager (ReNOKA)').sort((x,y)=>D.indexOf(x.district)-D.indexOf(y.district));
- $('cm').innerHTML=cms.length?'<table><thead><tr><th>District</th><th>Name</th><th>Phone</th></tr></thead><tbody>'+cms.map(p=>`<tr><td>${esc(p.district)}${p.notes?'<br><span class="note">'+esc(p.notes)+'</span>':''}</td><td>${esc(p.name)}</td><td>${esc(p.phone).replace(/\//g,' / ')}</td></tr>`).join('')+'</tbody></table>':'<p class="note">Add them under Add data, Person, role Catchment manager (ReNOKA).</p>';
+ $('cm').innerHTML=cms.length?'<table><thead><tr><th>District</th><th>Name</th><th>Phone</th></tr></thead><tbody>'+cms.map(p=>`<tr${dra(dk(()=>openRecord('People',p)))}><td>${esc(p.district)}${p.notes?'<br><span class="note">'+esc(p.notes)+'</span>':''}</td><td>${esc(p.name)}</td><td>${esc(p.phone).replace(/\//g,' / ')}</td></tr>`).join('')+'</tbody></table>':'<p class="note">Add them under Add data, Person, role Catchment manager (ReNOKA).</p>';
  $('twg').innerHTML=['ReNOKA','Ministry of Agriculture, Food Security and Nutrition','Ministry of Trade, Industry and Business Development','Ministry of Gender, Youth and Social Development','Department of Water Affairs','District administrators, councils and chiefs'].map(x=>`<li>${esc(x)}</li>`).join('');
 }
 
@@ -504,8 +592,8 @@ function renderQuality(){
  const fl=flags(),tot=fieldTotal(),bad=new Set(fl.map(f=>f.r.id));
  $('qHead').textContent=tot?`${Math.round((1-bad.size/tot)*100)}% of ${tot} records pass every check`:'No records to check yet';
  const distOf=r=>r.district||(tbl('Sites').find(s=>s.id===r.site_id)||{}).district;
- $('qd').innerHTML=tot?D.map(d=>{const rs=[];['Sites','Clarity','Flow','Condition','People'].forEach(t=>tbl(t).forEach(r=>{if(distOf(r)===d)rs.push(r)}));if(!rs.length)return `<div class="r"><span>${d}</span><div class="track"></div><span class="v note">No records</span></div>`;const p=Math.round(rs.filter(r=>!bad.has(r.id)).length/rs.length*100);return bar(d,p,100,'%',p<90?'var(--s2)':'var(--s1)',1)}).join(''):empty('Nothing to check yet.');
- $('flagT').innerHTML=fl.length?'<thead><tr><th>Record</th><th>Site or name</th><th>Date</th><th>Problem</th></tr></thead><tbody>'+fl.map(f=>`<tr><td>${esc(SCHEMA[f.type].label)}</td><td>${esc(f.type==='Sites'||f.type==='People'?f.r.name+(f.r.district?' · '+f.r.district:''):siteName(f.r.site_id))}</td><td>${esc(f.r.date||String(f.r.created).slice(0,10))}</td><td><span class="tag w">${esc(f.p)}</span></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No problems found.</td></tr></tbody>';
+ $('qd').innerHTML=tot?D.map(d=>{const rs=[];['Sites','Clarity','Flow','Condition','People'].forEach(t=>tbl(t).forEach(r=>{if(distOf(r)===d)rs.push(r)}));if(!rs.length)return `<div class="r"><span>${d}</span><div class="track"></div><span class="v note">No records</span></div>`;const p=Math.round(rs.filter(r=>!bad.has(r.id)).length/rs.length*100);return bar(d,p,100,'%',p<90?'var(--s2)':'var(--s1)',1,dk(()=>showFlags('Records to check · '+d,fl.filter(f=>distOf(f.r)===d))))}).join(''):empty('Nothing to check yet.');
+ $('flagT').innerHTML=fl.length?'<thead><tr><th>Record</th><th>Site or name</th><th>Date</th><th>Problem</th></tr></thead><tbody>'+fl.map(f=>`<tr${dra(dk(()=>openRecord(f.type,f.r)))}><td>${esc(SCHEMA[f.type].label)}</td><td>${esc(f.type==='Sites'||f.type==='People'?f.r.name+(f.r.district?' · '+f.r.district:''):siteName(f.r.site_id))}</td><td>${esc(f.r.date||String(f.r.created).slice(0,10))}</td><td><span class="tag w">${esc(f.p)}</span></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No problems found.</td></tr></tbody>';
 }
 
 /* ---------- PPE ---------- */
@@ -524,12 +612,12 @@ function renderPPE(){
  const notOnList=inP.filter(r=>!keys.has(digits(r.phone).slice(-8))),ppeKeys=new Set(uniq.map(r=>digits(r.phone).slice(-8)));
  const missing=col.filter(p=>!ppeKeys.has(digits(p.phone).slice(-8)));
  $('ppeHead').textContent=all.length?`${inP.length} people in the four project districts have registered for PPE`:'No PPE registrations yet';
- $('ppeK').innerHTML=[[all.length,'Form responses',''],[uniq.length,'Different people',dups.length+' repeat submissions'],[inP.length+'/60','In project districts',''],[out.length,'Other districts','Outside the project area'],[col.length?missing.length:'–','Data collectors not yet registered',col.length?'of '+col.length+' on the youth list':'']].map(x=>`<div class="kpi"><b>${esc(x[0])}</b><span>${esc(x[1])}</span>${x[2]?`<br><em>${esc(x[2])}</em>`:''}</div>`).join('');
+ $('ppeK').innerHTML=[[all.length,'Form responses','',dk(()=>showPPE('All PPE form responses',all))],[uniq.length,'Different people',dups.length+' repeat submissions',dk(()=>showPPE('Repeat submissions (earlier answers)',dups))],[inP.length+'/60','In project districts','',dk(()=>showPPE('PPE registrations in project districts',inP))],[out.length,'Other districts','Outside the project area',dk(()=>showPPE('PPE registrations outside the project districts',out))],[col.length?missing.length:'–','Data collectors not yet registered',col.length?'of '+col.length+' on the youth list':'',dk(()=>showPeople('Youth data collectors with no PPE registration',missing))]].map(x=>kpi(x,x[3])).join('');
  const byD={};uniq.forEach(r=>byD[r.district]=(byD[r.district]||0)+1);
- $('ppeD').innerHTML=D.map(d=>bar(d,byD[d]||0,15,'',(byD[d]||0)>15?'var(--s2)':'var(--s1)')).join('')+Object.keys(byD).filter(d=>!D.includes(d)).map(d=>bar(d+' (outside project)',byD[d],15,'','var(--mut)',1)).join('');
+ $('ppeD').innerHTML=D.map(d=>bar(d,byD[d]||0,15,'',(byD[d]||0)>15?'var(--s2)':'var(--s1)',0,dk(()=>showPPE('PPE registrations · '+d,uniq.filter(r=>r.district===d))))).join('')+Object.keys(byD).filter(d=>!D.includes(d)).map(d=>bar(d+' (outside project)',byD[d],15,'','var(--mut)',1,dk(()=>showPPE('PPE registrations · '+d,uniq.filter(r=>r.district===d))))).join('');
  const sizes=(k,order)=>{const c={};inP.forEach(r=>{const v=String(r[k]||'?').toUpperCase();c[v]=(c[v]||0)+1});return Object.keys(c).sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||(+a-+b)}).map(v=>[v,c[v]])};
  const co=sizes('coat_size',['XS','S','M','L','XL','XXL','XXXL']),bo=sizes('boot_size',[]);
- $('ppeO').innerHTML='<thead><tr><th>Raincoats</th><th>Qty</th><th>Gumboots</th><th>Qty</th></tr></thead><tbody>'+Array.from({length:Math.max(co.length,bo.length)},(_,i)=>`<tr><td>${co[i]?esc(co[i][0]):''}</td><td>${co[i]?co[i][1]:''}</td><td>${bo[i]?'Size '+esc(bo[i][0]):''}</td><td>${bo[i]?bo[i][1]:''}</td></tr>`).join('')+`<tr><td><b>Total</b></td><td><b>${inP.length}</b></td><td><b>Total</b></td><td><b>${inP.length}</b></td></tr></tbody>`;
+ $('ppeO').innerHTML='<thead><tr><th>Raincoats</th><th>Qty</th><th>Gumboots</th><th>Qty</th></tr></thead><tbody>'+Array.from({length:Math.max(co.length,bo.length)},(_,i)=>{const ck=co[i]&&dk(()=>showPPE('Raincoat size '+co[i][0],inP.filter(r=>String(r.coat_size||'?').toUpperCase()===co[i][0]))),bk=bo[i]&&dk(()=>showPPE('Gumboots size '+bo[i][0],inP.filter(r=>String(r.boot_size||'?').toUpperCase()===bo[i][0])));return `<tr><td${co[i]?' class="click"'+dra(ck):''}>${co[i]?esc(co[i][0]):''}</td><td>${co[i]?co[i][1]:''}</td><td${bo[i]?' class="click"'+dra(bk):''}>${bo[i]?'Size '+esc(bo[i][0]):''}</td><td>${bo[i]?bo[i][1]:''}</td></tr>`}).join('')+`<tr><td><b>Total</b></td><td><b>${inP.length}</b></td><td><b>Total</b></td><td><b>${inP.length}</b></td></tr></tbody>`;
  const chk=[...dups.map(r=>[r,'Submitted more than once (latest answer kept)']),...out.map(r=>[r,'District outside the project']),...uniq.filter(r=>digits(r.phone).length&&digits(r.phone).length!==8&&digits(r.phone).length!==11).map(r=>[r,'Phone number not 8 digits']),...(col.length?notOnList.map(r=>[r,'Not on the youth leader list']):[]),...missing.map(p=>[{name:p.name,district:p.district,phone:p.phone,submitted:''},'On the youth list, no PPE registration'])];
  $('ppeC').innerHTML=chk.length?'<thead><tr><th>Name</th><th>District</th><th>Phone</th><th>Issue</th></tr></thead><tbody>'+chk.map(([r,p])=>`<tr><td>${esc(r.name)}</td><td>${esc(r.district)}</td><td>${esc(r.phone)}</td><td><span class="tag w">${esc(p)}</span></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">Nothing to check.</td></tr></tbody>';
  drawPPE();
@@ -582,7 +670,7 @@ function renderRecent(){
  $('recentHead').textContent=`${S.label} records (${rows.length})`;
  const show=S.f.filter(f=>f[2]!=='area').slice(0,6);
  const val=(r,[k,l,ty])=>ty==='site'?siteName(r[k]):ty==='ent'?entName(r[k]):r[k];
- $('recentT').innerHTML=rows.length?`<thead><tr>${show.map(f=>`<th>${esc(f[1])}</th>`).join('')}<th>Source</th><th></th></tr></thead><tbody>`+rows.map(r=>`<tr>${show.map(f=>`<td>${esc(val(r,f))}</td>`).join('')}<td>${r.source==='kobo'?'Kobo':'Dashboard'}</td><td><button class="del" type="button" data-id="${esc(r.id)}">Delete</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No records yet.</td></tr></tbody>';
+ $('recentT').innerHTML=rows.length?`<thead><tr>${show.map(f=>`<th>${esc(f[1])}</th>`).join('')}<th>Source</th><th></th></tr></thead><tbody>`+rows.map(r=>`<tr${dra(dk(()=>openRecord(TYPE,r)))}>${show.map(f=>`<td>${esc(val(r,f))}</td>`).join('')}<td>${r.source==='kobo'?'Kobo':'Dashboard'}</td><td><button class="del" type="button" data-id="${esc(r.id)}">Delete</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No records yet.</td></tr></tbody>';
 }
 $('recentT').onclick=e=>{const b=e.target.closest('.del');if(!b)return;
  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete for good?';setTimeout(()=>{b.classList.remove('sure');b.textContent='Delete'},4000);return}
