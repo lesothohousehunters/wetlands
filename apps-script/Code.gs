@@ -37,7 +37,7 @@ const META = ['id', 'created', 'source'];
 /* ---------- web requests ---------- */
 
 function doGet() {
-  return ContentService.createTextOutput('Wetlands MEL backend is running.');
+  return ContentService.createTextOutput('Wetlands Monitoring, Evaluation and Learning backend is running.');
 }
 
 function doPost(e) {
