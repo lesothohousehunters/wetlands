@@ -163,7 +163,7 @@ td.click{color:var(--acc);font-weight:600;text-decoration:underline;text-underli
 </style>
 <section class="view" id="v-add">
  <h2>Add real data</h2>
- <p class="note">Choose what you are recording. Each record is saved to the project's Google Sheet and shows on the dashboard straight away. Start with the sites, so other records can be linked to them.</p>
+ <p class="note">Choose what you are recording. Each record is saved to the project's Google Sheet and shows on the dashboard straight away. Start with the sites, so other records can be linked to them. Typing in a paper form? The fields are in the same order. <a href="#flow" style="color:var(--acc);font-weight:600">Print paper forms</a></p>
  <div class="types" id="types" role="group" aria-label="Record type"></div>
  <div class="panel">
   <p id="typeHelp" style="margin-top:0"></p>
@@ -275,6 +275,7 @@ td.click{color:var(--acc);font-weight:600;text-decoration:underline;text-underli
 </section>
 
 <style>
+.pdfs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}.pdf{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}.pdf::before{content:"PDF";font-size:10px;font-weight:700;background:var(--deep);color:#fff;border-radius:4px;padding:2px 5px;margin-right:8px}.pdf:hover{border-color:var(--deep)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:16px 0}
 .step{background:var(--card);border-radius:10px;padding:14px;border-top:4px solid var(--lime)}.step b{display:block;font-family:"Space Grotesk";font-size:17px;margin-bottom:4px}.step p{margin:0;font-size:14px;color:var(--mut)}
 </style>
@@ -282,6 +283,9 @@ td.click{color:var(--acc);font-weight:600;text-decoration:underline;text-underli
  <h2>Where the data goes</h2>
  <p class="note">Everything is free: Google Sheets, Google Apps Script and GitHub Pages, with KoboToolbox for field phones.</p>
  <div class="steps" id="steps"></div>
+ <h3 id="paper">Paper backup forms (print)</h3>
+ <p class="note" style="margin-top:0">Every data collector carries a set. The fields match the Add data forms exactly, so paper records can be typed in the same evening. Print the guide once per person and several copies of F2, F3 and F4 per site visit.</p>
+ <div class="pdfs"><a class="pdf" href="forms/Wetlands_field_forms_pack.pdf" target="_blank" rel="noopener">Full pack (all 7 pages)</a><a class="pdf" href="forms/GUIDE_How_to_record.pdf" target="_blank" rel="noopener">Guide: how to record</a><a class="pdf" href="forms/F1_Site_visit.pdf" target="_blank" rel="noopener">F1 Site visit and register</a><a class="pdf" href="forms/F2_Clarity_tube.pdf" target="_blank" rel="noopener">F2 Clarity tube</a><a class="pdf" href="forms/F3_Velocity_head_rod.pdf" target="_blank" rel="noopener">F3 Velocity head rod</a><a class="pdf" href="forms/F4_Wetland_scorecard.pdf" target="_blank" rel="noopener">F4 Wetland scorecard</a><a class="pdf" href="forms/F8_Attendance.pdf" target="_blank" rel="noopener">F8 Attendance register</a><a class="pdf" href="forms/F10_Mentoring_log.pdf" target="_blank" rel="noopener">F10 Mentoring log</a></div>
  <h3>Working without internet</h3>
  <ul style="font-size:15px;line-height:1.7;margin-top:0">
   <li><b>Before the trip:</b> open wetlands.plantonetree.eco and sign in once while connected. The phone keeps the site, the site list and the map of the areas you have viewed. Sign-in lasts 14 days on that device.</li>
