@@ -177,19 +177,21 @@ td.click{color:var(--acc);font-weight:600;text-decoration:underline;text-underli
 <style>
 .mapgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
 @media(max-width:860px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
-#lmap{width:100%;height:520px;border-radius:10px;z-index:0}
+#lmap{width:100%;height:520px;border-radius:10px;z-index:0;background:#fff}
+#lmap.sat{background:#1d1710}
+.leaflet-control-layers-toggle{width:44px!important;height:44px!important}
 @media(max-width:600px){#lmap{height:400px}}
 .leaflet-container{font:inherit}.leaflet-popup-content{font-size:14px;line-height:1.7}
-.dl{white-space:nowrap;transform:translate(-50%,-50%);font:600 12px/1 Inter,sans-serif;color:#4a4038;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}.dl.p{font:800 15px/1 'Space Grotesk',Inter,sans-serif;color:#2b1d12;text-transform:uppercase;letter-spacing:.04em;background:#c3d75e;padding:5px 9px;border-radius:6px;border:2px solid #3a281c;text-shadow:none;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.dl{white-space:nowrap;transform:translate(-50%,-50%);font:600 12px/1 Inter,sans-serif;color:#2b2520;text-shadow:0 0 2px #fff,0 0 2px #fff;pointer-events:none}.dl.p{font:800 15px/1 'Space Grotesk',Inter,sans-serif;color:#2b1d12;text-transform:uppercase;letter-spacing:.04em;background:#c3d75e;padding:5px 9px;border-radius:6px;border:2px solid #3a281c;text-shadow:none;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .stop{width:30px;height:30px;border-radius:50%;background:#d2861c;color:#fff;font:700 14px/26px Inter,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}.stop.home{background:#5a3e2b}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 </style>
 <section class="view" id="v-sites">
  <h2 id="sitesHead">Monitoring wetlands</h2>
- <p class="note">Target: 8 sites, 2 per district. The four districts we visit are outlined in bold; the orange route shows the 26–30 December field trip (town positions are approximate). Click a district, stop or site for details, and switch between Map and Satellite at the top right. Each name appears once; turn on Towns and villages to see place names instead of district names.</p>
+ <p class="note">Target: 8 sites, 2 per district. Each district has its own colour; the four we visit have a bold outline and name tag; the orange route shows the 26–30 December field trip (town positions are approximate). Click a district, stop or site for details, and switch between Map and Satellite with the layers button at the top right. Each name appears once; turn on Towns and villages to see place names instead of district names.</p>
  <div class="mapgrid">
   <div class="panel"><div id="lmap" role="region" aria-label="Map of Lesotho with district boundaries and monitoring sites"></div>
-   <div class="legend"><span><i style="background:#c3d75e;border:2px solid #3a281c;border-radius:3px"></i><b>Districts we visit</b></span><span><i style="background:#d2861c"></i>Field trip stops 1–4, 26–30 Dec</span><span><i style="background:var(--good)"></i>Clarity 60 cm or more</span><span><i style="background:var(--warn)"></i>40 to 59 cm</span><span><i style="background:var(--bad)"></i>Below 40 cm</span><span><i style="background:var(--mut)"></i>No reading yet</span></div></div>
+   <div class="legend"><span><i style="background:#fff;border:3px solid #2b1d12;border-radius:3px"></i><b>Districts we visit (bold outline)</b></span><span><i style="background:#d2861c"></i>Field trip stops 1–4, 26–30 Dec</span><span><i style="background:var(--good)"></i>Clarity 60 cm or more</span><span><i style="background:var(--warn)"></i>40 to 59 cm</span><span><i style="background:var(--bad)"></i>Below 40 cm</span><span><i style="background:var(--mut)"></i>No reading yet</span></div></div>
   <div class="panel" id="siteCard"></div>
  </div>
  <h3 style="margin-top:24px">Wetland condition scorecard (0 to 100)</h3>
@@ -499,28 +501,32 @@ function renderOverview(){
 }
 
 /* ---------- map (Leaflet: Map and Satellite) ---------- */
-let LMAP=null,SITES_LAYER=null,FITTED=false;
+let LMAP=null,SITES_LAYER=null,FITTED=false,DLAYER=null,MODE='map';
+// flat pastel colours, one per district (neighbours differ)
+const PAL={'Butha-Buthe':'#e79ac0','Leribe':'#b08fca','Berea':'#8fc79b','Maseru':'#fde76a','Mafeteng':'#f6a65a','Thaba-Tseka':'#e79ac0','Mokhotlong':'#fde76a',"Mohale's Hoek":'#8ab8e6',"Qacha's Nek":'#b8cd6b','Quthing':'#f9cf68'};
 const LBL={'Berea':[-29.3,27.98],'Leribe':[-29.0,28.3],'Mokhotlong':[-29.47,28.98],'Thaba-Tseka':[-29.7,28.45],'Butha-Buthe':[-28.82,28.55],'Maseru':[-29.55,27.75],'Mafeteng':[-29.75,27.35],"Mohale's Hoek":[-30.15,27.75],'Quthing':[-30.35,27.9],"Qacha's Nek":[-30.0,28.55]};const LSO_B=[[-30.68,27.01],[-28.57,29.46]];
 function fitMap(){if(!LMAP)return;LMAP.invalidateSize();if(!FITTED&&$('lmap').clientWidth>0){LMAP.fitBounds(LSO_B);FITTED=true}}
 function initMap(){
  if(LMAP||typeof L==='undefined')return;
  LMAP=L.map('lmap',{zoomSnap:0.25,scrollWheelZoom:false}).fitBounds(LSO_B);
  // base maps WITHOUT place names, so every name on the map is drawn once, by us
- const osm=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'});
+ const osm=L.layerGroup(); // flat district map: white background, coloured districts, no street tiles
  const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'});
  const places=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',pane:'shadowPane'});
  const NAMES=L.layerGroup();
  osm.addTo(LMAP);
+ LMAP.on('baselayerchange',e=>{MODE=e.layer===sat?'sat':'map';$('lmap').classList.toggle('sat',MODE==='sat');if(DLAYER)DLAYER.setStyle(f=>DLAYER.options.style(f));DLAYER&&DLAYER.eachLayer(x=>{if(D.includes(x.feature.properties.name))x.bringToFront()})});
  L.control.scale({imperial:false}).addTo(LMAP);
  LMAP.attributionControl.addAttribution('District boundaries © amCharts');
  SITES_LAYER=L.layerGroup().addTo(LMAP);
  fetch('districts.json').then(r=>r.json()).then(g=>{
-  L.geoJSON(g,{style:f=>{const p=D.includes(f.properties.name);return{color:p?'#3a281c':'#8a8078',weight:p?4:1,fillColor:p?'#c3d75e':'#1d1710',fillOpacity:p?0.4:0.22,dashArray:p?null:'4 4'}},
+  const st=f=>{const n=f.properties.name,p=D.includes(n),sat=MODE==='sat';return{color:p?'#2b1d12':sat?'#ffffff':'#6b6560',weight:p?4:sat?1.5:0.8,fillColor:PAL[n]||'#ddd',fillOpacity:sat?(p?0.22:0.06):1,opacity:1}};
+  DLAYER=L.geoJSON(g,{style:st,
    onEachFeature:(f,l)=>{const n=f.properties.name,p=D.includes(n);
     L.marker(LBL[n]||l.getBounds().getCenter(),{interactive:false,keyboard:false,icon:L.divIcon({className:'dl'+(p?' p':''),html:esc(n),iconSize:null})}).addTo(NAMES);
-    l.on('mouseover',()=>l.setStyle({weight:p?6:2,fillOpacity:p?0.55:0.3}));l.on('mouseout',()=>l.setStyle({weight:p?4:1,fillOpacity:p?0.4:0.22}));
+    l.on('mouseover',()=>{l.setStyle({weight:p?6:2.5});l.bringToFront()});l.on('mouseout',()=>{DLAYER.resetStyle(l);DLAYER.eachLayer(x=>{if(D.includes(x.feature.properties.name))x.bringToFront()})});
     l.on('click',e=>L.popup({maxWidth:300}).setLatLng(e.latlng).setContent(districtPopup(n)).openOn(LMAP));}}).addTo(LMAP);
- NAMES.addTo(LMAP);
+ NAMES.addTo(LMAP);DLAYER.eachLayer(x=>{if(D.includes(x.feature.properties.name))x.bringToFront()});
  }).catch(()=>{});
  // field trip 26-30 December 2026: numbered stops and route
  const T=[['Maseru','Start and finish','26 and 30 Dec',-29.310,27.480,0],['Berea · Teyateyaneng','Travel, overnight and district activities','26–27 Dec',-29.149,27.749,1],['Leribe · Hlotse','Travel and district activities','28 Dec',-28.871,28.044,2],['Thaba-Tseka','District activities','29 Dec',-29.522,28.608,3],['Mokhotlong','District activities, then return to Maseru','29–30 Dec',-29.289,29.065,4]];
@@ -529,7 +535,7 @@ function initMap(){
  T.forEach(t=>L.marker([t[3],t[4]],{icon:L.divIcon({className:'',html:`<div class="stop${t[5]?'':' home'}">${t[5]||'M'}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),title:t[0],keyboard:true})
   .bindPopup(`<b>${t[5]?'Stop '+t[5]+' · ':''}${esc(t[0])}</b><br>${esc(t[2])}<br>${esc(t[1])}`).addTo(tripL));
  tripL.addTo(LMAP);LMAP._trip=tripL;
- L.control.layers({'Map':osm,'Satellite':sat},{'District names':NAMES,'Field trip 26–30 Dec':tripL,'Towns and villages':places},{collapsed:false}).addTo(LMAP);
+ L.control.layers({'Map':osm,'Satellite':sat},{'District names':NAMES,'Field trip 26–30 Dec':tripL,'Towns and villages':places},{collapsed:true,position:'topright'}).addTo(LMAP);
  LMAP.on('overlayadd',e=>{if(e.layer===places&&LMAP.hasLayer(NAMES))LMAP.removeLayer(NAMES)});LMAP.on('overlayremove',e=>{if(e.layer===places&&!LMAP.hasLayer(NAMES))NAMES.addTo(LMAP)});
  drawSitesOnMap();
 }
