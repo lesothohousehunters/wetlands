@@ -470,7 +470,6 @@ function initMap(){
  const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}),
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]);
  osm.addTo(LMAP);
- L.control.layers({'Map':osm,'Satellite':sat},null,{collapsed:false}).addTo(LMAP);
  L.control.scale({imperial:false}).addTo(LMAP);
  LMAP.attributionControl.addAttribution('District boundaries © amCharts');
  SITES_LAYER=L.layerGroup().addTo(LMAP);
@@ -487,7 +486,7 @@ function initMap(){
  T.forEach(t=>L.marker([t[3],t[4]],{icon:L.divIcon({className:'',html:`<div class="stop${t[5]?'':' home'}">${t[5]||'M'}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),title:t[0],keyboard:true})
   .bindPopup(`<b>${t[5]?'Stop '+t[5]+' · ':''}${esc(t[0])}</b><br>${esc(t[2])}<br>${esc(t[1])}`).addTo(tripL));
  tripL.addTo(LMAP);LMAP._trip=tripL;
- L.control.layers(null,{'Field trip 26–30 Dec':tripL},{collapsed:false,position:'topright'}).addTo(LMAP);
+ L.control.layers({'Map':osm,'Satellite':sat},{'Field trip 26–30 Dec':tripL},{collapsed:false}).addTo(LMAP);
  drawSitesOnMap();
 }
 function districtPopup(d){
