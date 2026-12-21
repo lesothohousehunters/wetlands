@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wetlands MEL backend</title>
-<meta name="claude:search" content="A prototype monitoring backend for a youth-led wetlands restoration project, with a live data feed, a map of monitoring sites, water clarity and flow analytics, an enterprise tracker, an organogram with user roles, and data quality checks. It looks like an operations dashboard with tabs, charts and tables on a brown header with the POT logo. Also called an M&E dashboard, MEL platform or project control room.">
+<title>Wetlands Monitoring, Evaluation and Learning</title>
+<meta name="claude:search" content="The sign-in page and monitoring backend for a youth-led wetlands restoration project. After signing in, staff add real field records such as water clarity, flow, wetland condition, people, enterprises and mentoring, and see live results, a site map, data quality checks and an organogram. Brown and lime Plant One Tree colours with the POT logo; also called an M&E dashboard or monitoring, evaluation and learning platform.">
 <link rel="icon" href="data:image/webp;base64,UklGRjwDAABXRUJQVlA4IDADAADQEACdASpAAEAAPm0wk0akIyGhKBgNUIANiWQAz1wmgJkcPuwD4FH3Ab53n0uhm6jn0APLW9mH9sPSjeUoMDtULhJlrQI9Uf9Uxms3glhfj2uJpv+klTT/Jgdwjy2fo5z4Wm1mwlz65vkEDgkNnqhThgm8u7lDlNBv/0vOU0Y/A/V//dTL8D5PEEjmm7jcgAD+/xIhzqMnUJTRdh3J6zCffUqcPB4hfdSJPVuxOVvEuIBdAe5d3l5AsL8FK1Q8L5s3O4bWYujtZjZ54aK1p/EkonEjQfB3Z3/IYGhPyJUC4KPLi2CJXzeYhFotzEWnB0Oz3jdCtqEOxx8ffay1lgLx4bbtKS6Abqx8xdIf23Kf/8fuMdt8kCmX+DaQ4WNFZ/G3H91bQVBl7DHorZ+1mE5ss9xP0V/Dt8iJGPA0hWaqH6ySnv5pOWvVNvWTUGICLea1N+moQA5RT2Osh1oDi8uBDnMooYARbnJhlnfgLCoHYfmvl1VNO+ZMdjA3jAZSI5Jb2gwExVlWQFJC3/evIvPkdfxBW/KCjrV/aYvDZPrS5Isez4DcXYY/3fZES2xqk8Yr+2wUUk1ARl3A+j+8eIDXxGQWV7vtBFuqetZEdla/Mbn/0jP6lutmToP7Tlweg0R04tyBnbpTMpclWXQfmzdlsMbByWFf6lFjycAy7Q5v6YYTWXDnroLFCYn8llXmqOEoH3QGmLEYT7wk1om7lpc65/ThCciAc3FpAykc8X7k/A1d0LgkRBeI2q9dp3mYjKOO7zkmKjx73vL75pyzN9UwYdYxZ5uP9dzLwVtIDe/LYzhrDoPTffOZQumeBUX+B/M2IpvJla+8gi9yGdy7igYP1bt+FuOEktxybgJKuBEnUA4Ek5IM3eSr72EmxZ5eihe83B15oXN7dE3lQmh1g8tG0DnPTR8seY7TBDrrlQqIUeJKlr4LI752MamFqbJ7sxPXxSEbVGVQuHG0yTh/Zmx5VsjYaWPwOIFk6ZCC7zsENl7EjfGN6cCRj/P83CZyBkF37GdbI1OY3tDenVHshdovYR+mXY1lE7hvGaqNUxhyB8qBjuUHFW/A4UyE8PuQAAA=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1517);--ink:light-dark(#0f1e20,#e8f0ef);--mut:light-dark(#5a6b6c,#9fb2b1);--line:light-dark(#e2e9e8,#243437);--card:light-dark(#f4f8f7,#132124);--deep:light-dark(#5a3e2b,#3a281c);--acc:light-dark(#4f7a1a,#b8d43a);--lime:#c3d75e;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--good:#0aac23;--warn:#fbb315;--bad:light-dark(#dc3c3d,#eb6263)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14110d);--ink:light-dark(#1d1710,#f1ebe3);--mut:light-dark(#6b6157,#b5aa9d);--line:light-dark(#e8e2da,#2f2820);--card:light-dark(#f7f4ef,#1e1914);--deep:light-dark(#5a3e2b,#3a281c);--acc:light-dark(#4f7a1a,#b8d43a);--lime:#c3d75e;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--good:#0aac23;--warn:#fbb315;--bad:light-dark(#dc3c3d,#eb6263)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -19,34 +19,69 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 .note{font-size:13px;color:var(--mut)}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--mut);font-size:13px}
-button,select,input{font:inherit;color:inherit}
+button,select,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-<body>
+<body class="locked">
+
+<style>
+body.locked>header,body.locked>main{display:none}
+#login{display:none;position:fixed;inset:0;align-items:center;justify-content:center;padding:16px;
+ background:radial-gradient(circle at 20% 15%,#c3d75e55,transparent 45%),radial-gradient(circle at 85% 90%,#77bb5455,transparent 45%),linear-gradient(150deg,#3a281c,#5a3e2b 55%,#6f5a2a)}
+body.locked #login{display:flex}
+.glass{width:100%;max-width:400px;padding:34px 28px 28px;border-radius:24px;text-align:center;color:#fff;
+ background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.32);box-shadow:0 20px 50px rgba(0,0,0,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.glass img{width:104px;height:104px;background:#fff;border-radius:50%;padding:6px}
+.glass h1{margin:16px 0 6px;font-size:23px;line-height:1.2}
+.glass p{margin:0 0 22px;color:#efe6da;font-size:14px}
+.glass label{display:block;text-align:left;font-size:13px;font-weight:600;margin:0 0 6px}
+.glass input{width:100%;font-size:16px;padding:12px 14px;margin-bottom:14px;border-radius:12px;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.5);outline:none}
+.glass input::placeholder{color:rgba(255,255,255,.7)}
+.glass input:focus{border-color:var(--lime);background:rgba(255,255,255,.2)}
+.pw{position:relative}.pw input{padding-right:64px}
+.pw button{position:absolute;right:6px;top:6px;min-height:36px;background:none;border:0;color:#fff;font-size:13px;font-weight:600;cursor:pointer;padding:6px 10px}
+.go{width:100%;margin-top:6px;min-height:48px;border:0;border-radius:12px;background:var(--lime);color:#2b2010;font-size:16px;font-weight:600;cursor:pointer}
+.go:disabled{opacity:.7;cursor:wait}
+.err{min-height:20px;margin-top:12px;font-size:14px;font-weight:600;color:#ffe1a6}
+</style>
+<div id="login">
+ <form class="glass" id="lgForm" autocomplete="on">
+  <img src="data:image/webp;base64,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" alt="Plant One Tree (POT) logo">
+  <h1>Wetlands Monitoring, Evaluation and Learning</h1>
+  <p>Youth-led wetlands restoration · Plant One Tree</p>
+  <label for="lgUser">Username</label>
+  <input id="lgUser" type="email" name="username" autocomplete="username" placeholder="Email address" required>
+  <label for="lgPass">Password</label>
+  <div class="pw"><input id="lgPass" type="password" name="password" autocomplete="current-password" placeholder="Password" required><button type="button" id="lgShow">Show</button></div>
+  <button class="go" id="lgGo" type="submit">Sign in</button>
+  <div class="err" id="lgErr" role="alert"></div>
+ </form>
+</div>
 
 <style>
 header{background:var(--deep);color:#fbf6ef;border-bottom:4px solid var(--lime)}
-.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:16px 0 10px}
-.brand{display:flex;align-items:center;gap:14px;font-family:"Space Grotesk";font-size:20px;font-weight:600}.brand small{display:block;font:13px Inter;color:#e6d9ca;font-weight:400}.logo{width:56px;height:56px;border-radius:50%;background:#fff;flex:none;padding:3px}
-.live{display:flex;align-items:center;gap:8px;font-size:14px;color:#eadfd2}
-.dot{width:10px;height:10px;border-radius:50%;background:#3ee07a;box-shadow:0 0 0 0 #3ee07a88;animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 10px #3ee07a00}}
-nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px 0 8px}
+.brand{display:flex;align-items:center;gap:14px;font-family:"Space Grotesk";font-size:20px;font-weight:600}.brand small{display:block;font:13px Inter;color:#e6d9ca}
+.logo{width:56px;height:56px;border-radius:50%;background:#fff;flex:none;padding:3px}
+.live{display:flex;align-items:center;gap:10px;font-size:14px;color:#eadfd2;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#3ee07a}.dot.off{background:#f0a63c}
+.out{min-height:40px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:6px 14px;font-size:14px;cursor:pointer}
+nav{display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;color:#eadfd2;text-decoration:none;padding:12px 14px;font-size:15px;border-bottom:3px solid transparent;min-height:44px}
 nav a[aria-current]{color:#fff;border-color:var(--lime);font-weight:600}
 </style>
 <header>
  <div class="wrap">
   <div class="top">
-   <div class="brand"><img class="logo" src="data:image/webp;base64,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" alt="Plant One Tree (POT) logo"><div>Wetlands MEL · Plant One Tree<small>Youth-led wetlands restoration · Berea, Leribe, Mokhotlong, Thaba-Tseka · Dec 2026 – Feb 2027</small></div></div>
-   <div class="live"><span class="dot"></span><span id="liveTxt">Live · syncing from KoboToolbox</span></div>
+   <div class="brand"><img class="logo" src="data:image/webp;base64,UklGRlIJAABXRUJQVlA4IEYJAAAQLgCdASqgAKAAPlEkjkSjoiEWuYzUOAUEoA1i4uXn52/pvOQr3+f4Ig3PbVnU9H36N9gT9PumD5lP219UjpCv6l/peu/9Bjplf2G/cb2tLxzQaVS/Uz8aezuWugA7x/6LzT/pNdhjh9ZP/b8p31jwLzoG9glhVekkVe/gbybJY0z63lE23nJYdMck4kGulq/+GUqGighBdAIfYpC07+eKXYvqDoMXAfzJmwhtE30q7aOYgEWexMxPfIM068mcCje+S3DyRjxZXfmsBF2l2MuvvSnSKvwEa2j/2B3HIYVP+hqm7bi2sTBTxbRrC4POgFvsric610TVu8UUuM5eTMxAe/yEZc+gZIIOMJUeDAE5+FTr0Lj0OdltPG+fq/30r/74F5mIVaUpKsdHC1TLCExmJHjB6G9CyAubn++O0skodbiDdbTSvAlMIrDUkxbSKCeZw0M2jELTrKKUBIP86p+/Ir4GfIlzZ9wWntGb/tvhj5eupFv7qtgGgAD+/cEWliWfEubLh7CNHzac2VHIDRsm/Xiaz5wy4NdNylp8PQmni4u1TxlOkx3aplbUnj6TL0facqum/0n9/N1QcElOehBZJ4WkxZm7Otz9xuCVb/1vamiQK0ZVuiGv6YVxRUUZlT+6MeCHx7kk3gRbkrQmXMCAM5t9FwotPGYh8uGOuY174S17s1uoC0Sxtf4Of3ncB5/ArvZ0cVRPfNlvLNJ6x+eZwmvT+Ec/0Ri25PYSV0nw47MDf7GXUZOjae26S9swqjZF4APqKEY7PFAAcNq/7Z6cH/LOaSUcsLPRt+02HNq64pSlqu00Xl4HE3nRiSgTpqEQIwBOh3ylEYyCDn6xxYsqV5I4H7uoAAAFAjGI6+LFmL28UT1Oc1RUT8bw4JjurVbo0kM80ASGXQhxPvH9k8f/k9BQXr//NlJzWi+FL1dkuMjLyq+tF68/yve6V0vrqi4bWxXMPqQRev8DyY7HyZZAQZdC6HyWHYbPRAVJnS0Ztry3FZ7TImx6Poxszn8fmx1FKcTuWT67RtPelXrhhZwu+/NYBAAG5WPBWMgd0EAKvuFl+cJe0P4vlCQR5t1Kj4JiqwM6sPb2neBYShF+f5M8uPG5+2YDt/wP/9B0yEgioHCa8DxLiGRDOtzkOT5MmqsO6lKjmCl74eDUowlO7r/wgevHv5fmRZP1HDl/+8b9PRhnkBOLiAwuV322YvFKzKThH5SDllNmWLpw+X7dTfCYVKWBEeV9zDERUz72srpgOLOqvlU6iNhrVsAA5Be1cYg5KImGflZtnOJ04MuHowmIlCCgKUGY0RaAhltFB+ce8UaBh3Az54U+4HCp0ZFCQuUIsv//zMwmcLpZF80EVFMGtHBKDUuTrHjhPIFQPttjxft2h+e+PIfchf1lPaNvxF5QhHvix9qDXujxckSFkj2ti/nSbXFzRVZs/Fh6v/vRPPpf2pa3s+olFYzNPqIfZGZ2ZvhiNGK/84DF4IrQfRO/Nb0NJsLFBL5Ip5B10v6AgJpEpzSy7JfdnY3sI5wBH7D5rE7g6po83QQMvpwD96GROmYiWL5u1RHqzYPCDK1bUp5gI0yrYK0IDdAit8ggIaZI/LCXk4hPzM5MDBUDFUFUDKkqJQM7TXUGp5a6k9WQ/7+PRhCaItefafhySE4Dynvr8X6Dugnp/OX+m66gkgQ4jTtsfEwjCbSBfzftAQnlZsLkuhKtJMuaGnZalT9Txghmam9tTfx+xVCYrCNVPL/NG3Pb/MqYbfoHjcSC+8bHhgrkCbp8DRTV/xpI73hzs9eP6cvw5BYqeu1V2Z06YM76OXzhC0IP9Ual1V78/84pZPJ91bZcj9T69hjU3fpwIkH/TEG9RpIziI9/+t7+FpYoMltYcVVdvdvschmvKze0P06qMjxo2S4F857JDSBXsUK9uVHuNAzAjkUKq67T5hUVzYCg5Xpa+HXsG8/LHf10uOgunvLir6ZMn7gEVzsfybBGcolumnwTsviIBldCRSmX0jBGQyfheWbpL6YMsv3HuTh125FLk13L+zZnxdyBt148Xagq23NPTihw/nrvhBPpP+6XJ1XNYwfeV2ZtqphjFFcQ3KgOlejtrDHe4ljQBz1Z/vr0HjiPmh3BoivH8wid2XnfLwn7uoYF0YbpJazNGh2e/A+kM/82nR1T50G2mjGbApIlkMUz/hK7xtfqn/t9Z15D3Nce4UTN/+3KadEH/6ox4FS//Dfzn9BRCL0ryq3pyR9YcTmNaOAUbp/eS+44XlASggQhiTXfzkhZFdHAse+200s6wWvgnVjPT2gEslE+FUkrQZj+MrbczLy0k1RYwRoGnLwlvERsONOdmKGnsupk7RM0CPH1HXp7zB8nNhpjasjWOizaRD1JFE1CYnYN9K+TvNT4k2QzO40SpPlhi+X6nTQfQOc0JOucmDkxZ5NN37UXzNrpDoMTWLG2WWCbtSDdeP0mAGFd7Qs+zPJhTlia5XTSJ1krlSwlHzO83p0YpfHYmYrV2/sBd6u8yThS41tFHWo07LSBhobbAp93Y41Wjp3WZhJLOKadc/GZagUsJH2weQ8OP+5PQ8qEjmzNq5DTB+/2ll43YotFRAvrXcGPL8D7S5EiS3aIPLdrmyLRe0Hw0KbcjR3ue69j9P5EBu8rsa7c471bWPK8c/ZBW/6WePiLVl0QiY1Qg4a+hilbS+faQYsQnfizffNyU+sLfvyGmlTR3thhX1x5fMYnyCfv00uYFxF9+JdArhGvW2hckMThGqJMcRsbQ5HLpe+DUcd1bsnsxfmtjGJ8YOi/P49VMfI3RZne6fd/MTnNla8dqomjJtyn+JQw3FfbZx3awKPXUQI/2BzUrLcYfGmgIPgCTYQKtrh8nKckSg05Aia4V7uXsEIUVKNeIEBKWJdxMmcWeA2M8JYUhbx/6XBR7D2eagmd2pzUfCvMoCFMTKX02e4nP+wZXVsJ2PEFbfPdMxkC4jyTKDABYMFpj36T0vsTo0VKH1ZwhbR9QAiDTqYeCYd7i64h+dpAH5izcdf0PBLT+Xfqbt3t4ZfYXqztch1J+k0dP/hAVSuehAF/hVl48EQSHonWUiUwn7dB6L98Fv2zlQQQn2+wZGs8+i2c+TzyhHbvc3RnDWOpKR8fPdHD5BF5jkFTW1BHxYBnGUR8P3BwAAAA" alt="Plant One Tree (POT) logo"><div>Wetlands Monitoring, Evaluation and Learning · Plant One Tree<small>Youth-led wetlands restoration · Berea, Leribe, Mokhotlong, Thaba-Tseka · Dec 2026 – Feb 2027</small></div></div>
+   <div class="live"><span class="dot" id="dot"></span><span id="status">Connecting…</span><button class="out" id="signOut" type="button">Sign out</button></div>
   </div>
   <nav id="nav">
-   <a href="#overview">Overview</a><a href="#sites">Sites &amp; map</a><a href="#water">Water</a><a href="#enterprise">Enterprises</a><a href="#team">Organogram &amp; roles</a><a href="#quality">Data quality</a><a href="#flow">How data flows</a>
+   <a href="#overview">Overview</a><a href="#add">Add data</a><a href="#sites">Sites &amp; map</a><a href="#water">Water</a><a href="#enterprise">Youth &amp; enterprises</a><a href="#team">Organogram</a><a href="#quality">Data quality</a><a href="#flow">How data flows</a>
   </nav>
  </div>
 </header>
@@ -60,34 +95,64 @@ main{padding:24px 0 60px}.view{display:none}.view.on{display:block}
 .kpi{background:var(--card);border-radius:10px;padding:14px}.kpi b{display:block;font:600 30px/1.1 "Space Grotesk"}.kpi span{font-size:13px;color:var(--mut)}
 .kpi em{font-style:normal;font-size:13px;color:var(--acc);font-weight:600}
 .panel{background:var(--card);border-radius:12px;padding:16px}
-.bars .r{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.bars .r{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 6em;gap:10px;align-items:center;margin:9px 0;font-size:14px}
 .track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.fill{height:100%;border-radius:0 6px 6px 0;background:var(--s1)}
 .r .v{text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:600px){.bars .r{grid-template-columns:minmax(0,1fr) 4.5em}.bars .track{grid-column:1/-1;order:3}}
-.feed{list-style:none;padding:0;margin:0;max-height:430px;overflow:auto}
+@media(max-width:600px){.bars .r{grid-template-columns:minmax(0,1fr) 5em}.bars .track{grid-column:1/-1;order:3}}
+.feed{list-style:none;padding:0;margin:0;max-height:460px;overflow:auto}
 .feed li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
-.feed li.new{animation:flash 1.6s}@keyframes flash{from{background:color-mix(in srgb,var(--acc) 25%,transparent)}}
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:var(--line);white-space:nowrap}
 .tag.g{background:color-mix(in srgb,var(--good) 22%,transparent)}.tag.w{background:color-mix(in srgb,var(--warn) 30%,transparent)}.tag.b{background:color-mix(in srgb,var(--bad) 22%,transparent)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin-top:22px}
+.empty{padding:18px;border:2px dashed var(--line);border-radius:10px;color:var(--mut);font-size:14px}
+.empty a{color:var(--acc);font-weight:600}
 </style>
 <main class="wrap">
-<p class="note" style="margin:0 0 6px">Prototype with sample data. The live feed is simulated until KoboToolbox is connected.</p>
 
 <section class="view" id="v-overview">
  <div class="lead">
   <div>
-   <h1 class="find" id="headline">Baseline is complete at 8 of 8 wetlands</h1>
+   <h1 class="find" id="headline">Loading…</h1>
    <p id="sub" style="margin:0;color:var(--mut)"></p>
    <div class="kpis" id="kpis"></div>
    <h3>Results framework progress</h3>
+   <p class="note" style="margin-top:0">Targets from Section 3 of the concept note. Values come from the records you add.</p>
    <div class="bars" id="rf"></div>
   </div>
   <div class="panel">
-   <h3>Live submissions</h3>
+   <h3>Latest records</h3>
    <ul class="feed" id="feed"></ul>
   </div>
  </div>
+</section>
+
+<style>
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px 16px}
+.form label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.form .hint{font-weight:400;color:var(--mut);font-size:13px}
+.form input,.form select,.form textarea{width:100%;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.form .wide{grid-column:1/-1}
+.types{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.types button{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px}
+.types button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.save{min-height:48px;padding:10px 22px;border:0;border-radius:10px;background:var(--deep);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.save:disabled{opacity:.6}
+.msg{margin-left:12px;font-size:14px;font-weight:600}
+.del{min-height:36px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
+.del.sure{background:var(--bad);color:#fff;border-color:var(--bad)}
+.calc{font-size:14px;color:var(--acc);font-weight:600;grid-column:1/-1}
+</style>
+<section class="view" id="v-add">
+ <h2>Add real data</h2>
+ <p class="note">Choose what you are recording. Each record is saved to the project's Google Sheet and shows on the dashboard straight away. Start with the sites, so other records can be linked to them.</p>
+ <div class="types" id="types" role="group" aria-label="Record type"></div>
+ <div class="panel">
+  <p id="typeHelp" style="margin-top:0"></p>
+  <form id="recForm" class="form" novalidate></form>
+  <div style="margin-top:16px"><button class="save" id="saveBtn" type="button">Save record</button><span class="msg" id="saveMsg" role="status"></span></div>
+ </div>
+ <h3 style="margin-top:26px" id="recentHead">Records</h3>
+ <div class="scroll"><table class="stack" id="recentT"></table></div>
 </section>
 
 <style>
@@ -96,17 +161,17 @@ main{padding:24px 0 60px}.view{display:none}.view.on{display:block}
 #map{width:100%;height:auto;display:block}
 #map .pin{cursor:pointer}#map .pin:focus{outline:none}#map .pin:focus circle{stroke:var(--acc);stroke-width:4}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.photo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.ph{aspect-ratio:4/3;border-radius:8px;display:grid;place-items:end start;padding:6px;font-size:12px;color:#fff}
 </style>
 <section class="view" id="v-sites">
- <h2>Eight monitoring wetlands, two per district</h2>
- <p class="note">Schematic map: site positions are placeholders until ReNOKA confirms the sites. Select a site to see its record.</p>
+ <h2 id="sitesHead">Monitoring wetlands</h2>
+ <p class="note">Target: 8 sites, 2 per district. Sites appear on the map once their GPS is entered. The map outline is schematic.</p>
  <div class="mapgrid">
-  <div class="panel"><svg id="map" viewBox="0 0 600 520" role="img" aria-label="Schematic map of Lesotho with eight monitoring sites"></svg>
-   <div class="legend"><span><i style="background:var(--good)"></i>Clarity 60 cm or more</span><span><i style="background:var(--warn)"></i>40 to 59 cm</span><span><i style="background:var(--bad)"></i>Below 40 cm</span></div></div>
+  <div class="panel"><svg id="map" viewBox="0 0 600 520" role="img" aria-label="Schematic map of Lesotho with the monitoring sites"></svg>
+   <div class="legend"><span><i style="background:var(--good)"></i>Clarity 60 cm or more</span><span><i style="background:var(--warn)"></i>40 to 59 cm</span><span><i style="background:var(--bad)"></i>Below 40 cm</span><span><i style="background:var(--mut)"></i>No reading yet</span></div></div>
   <div class="panel" id="siteCard"></div>
  </div>
  <h3 style="margin-top:24px">Wetland condition scorecard (0 to 100)</h3>
+ <p class="note" style="margin-top:0">Proposed score: vegetation 50%, absence of bare ground 30%, water presence up to 20 points, minus 3 per active gully and up to 10 for heavy grazing. Agree it with ReNOKA.</p>
  <div class="scroll"><table class="stack" id="condT"></table></div>
 </section>
 
@@ -114,7 +179,7 @@ main{padding:24px 0 60px}.view{display:none}.view.on{display:block}
 .chartbox{position:relative}#trend{width:100%;height:260px;display:block}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;opacity:0;transform:translate(-50%,-110%);white-space:nowrap}
 .sel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 12px}
-select{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.sel select{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:16px}
 </style>
 <section class="view" id="v-water">
  <h2 id="waterHead">Water clarity by site</h2>
@@ -125,196 +190,346 @@ select{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--l
    <div class="chartbox"><svg id="trend" role="img" aria-label="Line chart of clarity readings for the selected site"></svg><div class="tip" id="tip"></div></div></div>
  </div>
  <h3 style="margin-top:24px">Flow (velocity head rod)</h3>
- <p class="note" style="margin-top:0">Velocity = √(2 × 9.81 × head rise). Flow = velocity × channel width × depth. The form computes this on the phone.</p>
+ <p class="note" style="margin-top:0">Velocity = √(2 × 9.81 × head rise in metres). Flow = velocity × channel width × depth.</p>
  <div class="scroll"><table class="stack" id="flowT"></table></div>
 </section>
 
 <section class="view" id="v-enterprise">
- <h2 id="entHead">Youth green enterprises</h2>
- <p class="note">60 young entrepreneurs, 15 per district. Training in January; mentoring December to February by 8 mentors.</p>
+ <h2>Youth and green enterprises</h2>
+ <p class="note">Targets: 60 data collectors and 60 entrepreneurs (15 per district, at least 60% female); every enterprise mentored every month; 75% with a growth plan.</p>
  <div class="kpis" id="entK"></div>
  <div class="two">
-  <div class="panel"><h3>Mentoring contacts this month, by mentor</h3><div class="bars" id="ment"></div></div>
-  <div class="panel"><h3>Business knowledge test, before and after training</h3><div class="bars" id="test"></div><p class="note">Target: at least 80% of trainees improve.</p></div>
+  <div class="panel"><h3>People by district and role</h3><div class="scroll"><table id="pplT"></table></div></div>
+  <div class="panel"><h3>Mentoring contacts by mentor, this month</h3><div class="bars" id="ment"></div></div>
  </div>
  <h3 style="margin-top:24px">Enterprise register</h3>
  <div class="scroll"><table class="stack" id="entT"></table></div>
 </section>
 
 <style>
-.org{display:flex;flex-direction:column;align-items:center;gap:0}
+.org{display:flex;flex-direction:column;align-items:center}
 .node{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-align:center;font-size:14px;max-width:260px}
 .node b{display:block;font-size:15px}.node span{color:var(--mut);font-size:13px}.node.lead2{background:var(--deep);color:#fbf6ef;border-color:var(--deep)}.node.lead2 span{color:#e6d9ca}
 .vl{width:2px;height:18px;background:var(--line)}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;width:100%;position:relative;padding-top:18px;border-top:2px solid var(--line)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;width:100%;padding-top:18px;border-top:2px solid var(--line)}
 .row .node{max-width:none}
 .side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px}@media(max-width:860px){.side{grid-template-columns:minmax(0,1fr)}}
-.yes{color:var(--good);font-weight:600}.no{color:var(--mut)}
 </style>
 <section class="view" id="v-team">
- <h2>Who does what, and what each person can do in the system</h2>
- <p class="note">Names from the concept note. District assignments for the field coordinators are still to be confirmed.</p>
+ <h2>Who does what</h2>
+ <p class="note">From the concept note. Counts update from the People records. District assignments for the field coordinators are still to be confirmed.</p>
  <div class="side" style="margin-top:14px">
   <div class="org" id="org"></div>
-  <div class="panel"><h3>M&amp;E Technical Working Group</h3><p class="note" style="margin-top:0">Meets monthly. Read-only dashboard access; can comment on indicators.</p><ul id="twg" style="padding-left:18px;margin:0;font-size:14px"></ul></div>
+  <div><div class="panel"><h3>M&amp;E Technical Working Group</h3><p class="note" style="margin-top:0">Meets monthly.</p><ul id="twg" style="padding-left:18px;margin:0;font-size:14px"></ul></div><div class="panel" style="margin-top:16px"><h3>ReNOKA catchment managers</h3><div id="cm"></div></div></div>
  </div>
- <h3 style="margin-top:28px">Roles and permissions</h3>
- <div class="scroll"><table id="perm"></table></div>
 </section>
 
 <section class="view" id="v-quality">
  <h2 id="qHead">Data quality</h2>
- <p class="note">Every submission is checked automatically when it arrives. Target: at least 90% of records pass.</p>
+ <p class="note">Every record is checked when the dashboard loads. Target: at least 90% of records pass.</p>
  <div class="two" style="margin-top:8px">
   <div class="panel"><h3>Pass rate by district</h3><div class="bars" id="qd"></div></div>
-  <div class="panel"><h3>Checks that run on every record</h3><ul style="padding-left:18px;margin:0;font-size:14px;line-height:1.7">
-   <li>Two clarity readings differ by more than 10 cm</li><li>GPS more than 300 m from the registered site</li><li>No photo attached</li><li>Reading outside the tube's range (0 to 120 cm)</li><li>Submitted more than 48 hours after collection</li><li>Duplicate record (same site, reader and hour)</li><li>Consent not recorded (community scorecard)</li></ul></div>
+  <div class="panel"><h3>Checks</h3><ul style="padding-left:18px;margin:0;font-size:14px;line-height:1.7">
+   <li>Two clarity readings differ by more than 10 cm</li><li>Reading outside the tube's range (0 to 120 cm)</li><li>Record not linked to a site</li><li>Site without GPS, or GPS outside Lesotho</li><li>Date in the future or missing</li><li>Percentages outside 0 to 100</li></ul></div>
  </div>
- <h3 style="margin-top:24px">Records waiting for a coordinator</h3>
+ <h3 style="margin-top:24px">Records to check</h3>
  <div class="scroll"><table class="stack" id="flagT"></table></div>
- <h3 style="margin-top:24px">Submissions by data collector (top 10)</h3>
- <div class="bars" id="coll"></div>
 </section>
 
 <style>
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:16px 0}
-.step{background:var(--card);border-radius:10px;padding:14px;border-top:4px solid var(--acc)}.step b{display:block;font-family:"Space Grotesk";font-size:17px;margin-bottom:4px}.step p{margin:0;font-size:14px;color:var(--mut)}
+.step{background:var(--card);border-radius:10px;padding:14px;border-top:4px solid var(--lime)}.step b{display:block;font-family:"Space Grotesk";font-size:17px;margin-bottom:4px}.step p{margin:0;font-size:14px;color:var(--mut)}
 </style>
 <section class="view" id="v-flow">
- <h2>From phone to dashboard in seconds</h2>
- <p class="note">Each form is sent the moment a phone has signal. Without signal, KoboCollect keeps the record and sends it later.</p>
+ <h2>Where the data goes</h2>
+ <p class="note">Everything is free: Google Sheets, Google Apps Script and GitHub Pages, with KoboToolbox for field phones.</p>
  <div class="steps" id="steps"></div>
- <h3>Forms to build in KoboToolbox</h3>
- <div class="scroll"><table class="stack" id="formsT"></table></div>
+ <h3>Google Sheet tabs</h3>
+ <div class="scroll"><table class="stack" id="tabsT"></table></div>
 </section>
 </main>
 
 <script>
 {
+// PASTE the Apps Script web app link here (it ends in /exec):
+const API_URL='PASTE_WEB_APP_URL';
+const EVERY=20000;
 const $=i=>document.getElementById(i);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const pick=a=>a[Math.floor(rnd()*a.length)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const D=['Berea','Leribe','Thaba-Tseka','Mokhotlong'];
-// approximate positions in lon/lat (placeholders)
-const sites=[
- {id:'BE-A',d:'Berea',lon:27.78,lat:-29.15},{id:'BE-B',d:'Berea',lon:27.95,lat:-29.05},
- {id:'LE-A',d:'Leribe',lon:28.05,lat:-28.87},{id:'LE-B',d:'Leribe',lon:28.3,lat:-28.95},
- {id:'TT-A',d:'Thaba-Tseka',lon:28.6,lat:-29.52},{id:'TT-B',d:'Thaba-Tseka',lon:28.85,lat:-29.35},
- {id:'MK-A',d:'Mokhotlong',lon:29.07,lat:-29.29},{id:'MK-B',d:'Mokhotlong',lon:29.2,lat:-29.05}];
-const base=[72,48,66,35,81,58,38,69];
-sites.forEach((s,i)=>{s.name=`${s.d} wetland ${s.id.slice(-1)}`;s.hist=[];let v=base[i];
- for(let k=0;k<6;k++){v=Math.max(15,Math.min(115,v+Math.round((rnd()-0.5)*14)));s.hist.push(v)}
- s.clar=s.hist[5];s.veg=Math.round(35+rnd()*50);s.bare=Math.round(5+rnd()*40);s.gully=Math.floor(rnd()*6);s.water=pick(['Standing water','Saturated','Moist','Dry']);s.graze=pick(['Low','Medium','High']);
- s.score=Math.round(Math.max(10,Math.min(95,s.veg*0.5+(100-s.bare)*0.3+(s.water==='Standing water'?20:s.water==='Saturated'?15:s.water==='Moist'?8:0)-s.gully*3-(s.graze==='High'?10:s.graze==='Medium'?4:0))));
- s.dh=+(0.5+rnd()*4).toFixed(1);s.w=+(0.6+rnd()*2.4).toFixed(1);s.dep=+(0.06+rnd()*0.3).toFixed(2)});
-const stat=v=>v>=60?['g','Clearer','var(--good)']:v>=40?['w','Not drinkable','var(--warn)']:['b','Very muddy','var(--bad)'];
-const dcs=[['Nomaqekha Shea','Agricultural extension'],['Matlhaku Nchai','Environmental science, GIS'],['Palesa Thetele','Drone and geospatial lead'],['Portia Mavhungu','YOMA onboarding, enterprises']];
-const first=['Lineo','Thabo','Palesa','Teboho','Mpho','Rethabile','Nthabiseng','Tumelo','Lerato','Katleho','Puleng','Tsepo','Limpho','Relebohile','Mamello','Kananelo'];
-const collectors=Array.from({length:60},(_,i)=>({n:pick(first)+' '+String.fromCharCode(65+(i%26))+'.',d:D[Math.floor(i/15)],c:Math.round(4+rnd()*18),f:rnd()<0.63}));
-const mentors=Array.from({length:8},(_,i)=>({n:'Mentor '+(i+1),d:D[Math.floor(i/2)],c:Math.round(3+rnd()*5)}));
-const kinds=['Tree nursery','Grass seed bank','Beekeeping','Wool and mohair crafts','Vegetable garden','Fodder for sale','Eco-tourism walks','Compost'];
-const ents=Array.from({length:12},(_,i)=>({n:pick(['Re-Mmoho','Kopano','Tsoelopele','Bokamoso','Khotso','Thuso','Leseli','Nala'])+' '+pick(['Youth','Green','Group','Co-op']),d:D[i%4],k:pick(kinds),m:mentors[(i%4)*2+(i%2)].n,c:1+Math.floor(rnd()*3),plan:rnd()<0.6}));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const num=v=>v===''||v==null||isNaN(+v)?null:+v;
+let DATA=null,TOKEN='',timer=null;
 
-// overview
-const subs=collectors.reduce((a,c)=>a+c.c,0);
-const low=sites.filter(s=>s.clar<40);
-$('headline').textContent=`Baseline is complete at 8 of 8 wetlands; ${low.length} read below 40 cm clarity`;
-$('sub').textContent=`Muddiest: ${low.map(s=>s.name).join(' and ')}. Check grazing pressure and gullies at these sites first.`;
-const fem=Math.round(collectors.filter(c=>c.f).length/60*100);
-const kp=[['8/8','Sites with baseline','Target 8'],['54/60','Data collectors active',fem+'% female'],[subs,'Submissions received','+'+Math.round(subs/9)+' this week'],['93%','Records passing checks','Target 90%'],['0/60','Entrepreneurs trained','Training in January'],['31','Mentoring contacts','This month']];
-$('kpis').innerHTML=kp.map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span><br><em>${k[2]}</em></div>`).join('');
-const rf=[['Results framework validated',1,1],['Sites with baseline',8,8],['Sites with endline',0,8],['Data collectors oriented',54,60],['Records passing checks',93,90,'%'],['Entrepreneurs trained',0,60],['Enterprises with growth plan',0,45]];
-const bar=(l,v,t,u='',col='var(--s1)',only)=>`<div class="r"><span>${esc(l)}</span><div class="track"><div class="fill" style="width:${Math.min(100,v/t*100)}%;background:${col}"></div></div><span class="v">${only?v+u:v+u+' / '+t+u}</span></div>`;
-$('rf').innerHTML=rf.map(r=>bar(r[0],r[1],r[2],r[3]||'')).join('');
-const forms=['Clarity tube','Wetland scorecard','Velocity head rod','Photo point','Community scorecard','Mentoring log'];
-const feedItem=(t,isNew)=>{const s=pick(sites),c=pick(collectors),f=pick(forms);let det='',tg='';
- if(f==='Clarity tube'){const a=Math.max(15,s.clar+Math.round((rnd()-.5)*10)),b=a+Math.round((rnd()-.5)*(rnd()<.15?30:8));const st=stat((a+b)/2);det=`Readings ${a} and ${b} cm`;tg=Math.abs(a-b)>10?'<span class="tag w">Check: readings differ</span>':`<span class="tag ${st[0]}">${st[1]}</span>`}
- else if(f==='Velocity head rod'){det=`Head rise ${s.dh} cm`;tg='<span class="tag g">Passed</span>'}
- else{det=pick(['3 photos','GPS within 40 m','Consent recorded','Vegetation 60%']);tg=rnd()<.1?'<span class="tag b">Check: no GPS</span>':'<span class="tag g">Passed</span>'}
- return `<li${isNew?' class="new"':''}><span class="note">${t}</span><span><b>${esc(f)}</b> · ${esc(s.name)}<br><span class="note">${esc(c.n)} · ${esc(det)}</span> ${tg}</span></li>`};
-const hm=m=>{const d=new Date(Date.now()-m*60000);return d.toTimeString().slice(0,5)};
-$('feed').innerHTML=Array.from({length:9},(_,i)=>feedItem(hm(i*7+2),false)).join('');
-setInterval(()=>{const f=$('feed');f.insertAdjacentHTML('afterbegin',feedItem(hm(0),true));if(f.children.length>30)f.lastElementChild.remove();$('liveTxt').textContent='Live · last record '+hm(0)},6500);
+/* ---------- record types ---------- */
+const VISITS=['Baseline','Monitoring','Endline'];
+const SCHEMA={
+ Sites:{label:'Site',help:'Register each of the 8 wetlands once. Enter GPS in decimal degrees, e.g. -29.15 and 27.78.',f:[
+  ['name','Site name','text',1],['district','District','sel:'+D.join('|'),1],['village','Village or area','text'],['lat','Latitude','num'],['lon','Longitude','num'],['notes','Notes','area']]},
+ Clarity:{label:'Clarity tube',help:'Two people each read where the black disc disappears. Enter both readings in cm.',f:[
+  ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['reader1','Reader 1','text'],['reading1_cm','Reading 1 (cm)','num',1],['reader2','Reader 2','text'],['reading2_cm','Reading 2 (cm)','num',1],['weather','Weather','sel:|Sunny|Cloudy|Rain in last 24 hours|Rain now'],['notes','Notes','area']]},
+ Flow:{label:'Velocity head rod',help:'Depth with the rod edge-on; head rise is how much higher the water climbs when the rod is turned flat.',f:[
+  ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['depth_m','Water depth (m)','num',1],['head_rise_cm','Head rise (cm)','num',1],['width_m','Channel width (m)','num',1],['notes','Notes','area']]},
+ Condition:{label:'Wetland scorecard',help:'Estimate cover by eye across the whole wetland.',f:[
+  ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['vegetation_pct','Vegetation cover (%)','num',1],['bare_pct','Bare ground (%)','num',1],['gullies','Active gullies (count)','num',1],['water','Water presence','sel:Standing water|Saturated|Moist|Dry',1],['grazing','Grazing pressure','sel:Low|Medium|High',1],['invasive','Invasive plants seen','sel:No|Yes'],['notes','Notes','area']]},
+ People:{label:'Person',help:'Data collectors, drone pilots, mentors, entrepreneurs and officers. Do not register anyone under 18.',f:[
+  ['name','Full name','text',1],['role','Role','sel:Data collector|Drone pilot|Mentor|Entrepreneur|District coordinator|Catchment manager (ReNOKA)|Government officer|POT staff',1],['district','District','sel:'+D.join('|'),1],['phone','Phone','text'],['sex','Sex','sel:Female|Male',1],['age','Age','num'],['oriented','Orientation done','sel:No|Yes'],['trained','5-day training done','sel:No|Yes'],['pre_test','Pre-test score (%)','num'],['post_test','Post-test score (%)','num'],['notes','Notes','area']]},
+ Enterprises:{label:'Enterprise',help:'Youth-led green enterprises taking part in incubation and mentoring.',f:[
+  ['name','Enterprise name','text',1],['district','District','sel:'+D.join('|'),1],['activity','Activity','text'],['members','Members','num'],['mentor','Mentor','text'],['growth_plan','Growth plan','sel:Not started|Draft|Done'],['registered','Business registered','sel:No|Yes'],['notes','Notes','area']]},
+ Mentoring:{label:'Mentoring contact',help:'One record per mentoring contact with an enterprise.',f:[
+  ['date','Date','date',1],['enterprise_id','Enterprise','ent',1],['mentor','Mentor','text',1],['topic','Topic','text'],['next_step','Next step','text']]},
+ Activities:{label:'Meeting or training',help:'Inception meetings, orientations, trainings, monitoring visits, workshops and TWG meetings.',f:[
+  ['date','Date','date',1],['type','Type','sel:Inception meeting|Orientation|Training|Monitoring visit|Co-creation workshop|TWG meeting|Other',1],['district','District','sel:All|'+D.join('|'),1],['participants','Participants','num'],['female','Of whom female','num'],['notes','Notes','area']]}
+};
 
-// map
+/* ---------- API ---------- */
+function call(fn,args){
+ if(!API_URL||API_URL.indexOf('PASTE')===0)return Promise.reject(new Error('The backend link is not set yet.'));
+ return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})
+  .then(r=>r.json()).then(j=>{if(j.error)throw new Error(j.error);return j.result});
+}
+const getTok=()=>{try{return localStorage.getItem('wetTok')||''}catch(e){return ''}};
+const setTok=v=>{try{v?localStorage.setItem('wetTok',v):localStorage.removeItem('wetTok')}catch(e){}};
+
+function showLogin(msg){
+ if(timer){clearInterval(timer);timer=null}
+ document.body.classList.add('locked');
+ $('lgErr').textContent=msg||'';$('lgGo').disabled=false;$('lgGo').textContent='Sign in';
+}
+function start(){document.body.classList.remove('locked');load();if(timer)clearInterval(timer);timer=setInterval(load,EVERY)}
+function load(){
+ if(document.hidden||!TOKEN)return;
+ call('getData',[TOKEN]).then(d=>{DATA=d;$('dot').className='dot';$('status').textContent='Live · updated '+new Date().toTimeString().slice(0,5);render()})
+ .catch(err=>{const m=err.message||String(err);if(m.indexOf('SIGN_IN_NEEDED')>=0){TOKEN='';setTok('');showLogin('Please sign in again.');return}
+  $('dot').className='dot off';$('status').textContent='Cannot load: '+m});
+}
+$('lgShow').onclick=function(){const p=$('lgPass');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'Show':'Hide'};
+$('lgForm').onsubmit=ev=>{
+ ev.preventDefault();
+ const b=$('lgGo');b.disabled=true;b.textContent='Signing in…';$('lgErr').textContent='';
+ call('login',[$('lgUser').value,$('lgPass').value]).then(tok=>{TOKEN=tok;setTok(tok);$('lgPass').value='';start()})
+ .catch(err=>{const m=err.message||String(err);showLogin(m.indexOf('Wrong')>=0?'Wrong username or password.':'Cannot sign in: '+m)});
+};
+$('signOut').onclick=()=>{if(TOKEN)call('logout',[TOKEN]).catch(()=>{});TOKEN='';setTok('');DATA=null;showLogin('')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+
+/* ---------- helpers ---------- */
+const tbl=n=>(DATA&&DATA[n])||[];
+const siteName=id=>{const s=tbl('Sites').find(x=>x.id==id);return s?s.name:'(no site)'};
+const entName=id=>{const s=tbl('Enterprises').find(x=>x.id==id);return s?s.name:'(unknown)'};
+const avg2=r=>{const a=num(r.reading1_cm),b=num(r.reading2_cm);return a==null&&b==null?null:a==null?b:b==null?a:(a+b)/2};
+const stat=v=>v==null?['','No reading','var(--mut)']:v>=60?['g','Clearer','var(--good)']:v>=40?['w','Not drinkable','var(--warn)']:['b','Very muddy','var(--bad)'];
+const score=c=>{const v=num(c.vegetation_pct)||0,b=num(c.bare_pct)||0,g=num(c.gullies)||0,w={'Standing water':20,'Saturated':15,'Moist':8}[c.water]||0,gr={High:10,Medium:4}[c.grazing]||0;return Math.round(Math.max(0,Math.min(100,v*0.5+(100-b)*0.3+w-g*3-gr)))};
+const byDate=(a,b)=>String(a.date||a.created).localeCompare(String(b.date||b.created));
+const latest=(arr,site)=>arr.filter(r=>r.site_id==site).sort(byDate).pop();
+const bar=(l,v,t,u='',col='var(--s1)',only)=>`<div class="r"><span>${esc(l)}</span><div class="track"><div class="fill" style="width:${t?Math.min(100,v/t*100):0}%;background:${col}"></div></div><span class="v">${only?esc(v+u):esc(v+u+' / '+t+u)}</span></div>`;
+const empty=(t,link)=>`<div class="empty">${esc(t)}${link?` <a href="#add" data-type="${link}">Add ${esc(SCHEMA[link].label.toLowerCase())} records</a>`:''}</div>`;
+const thisMonth=d=>String(d||'').slice(0,7)===today().slice(0,7);
+const sitesWith=visit=>{const s=new Set();['Clarity','Condition','Flow'].forEach(t=>tbl(t).forEach(r=>{if(r.visit===visit&&r.site_id)s.add(r.site_id)}));return s.size};
+
+/* ---------- quality checks ---------- */
+function flags(){
+ const out=[],ids=new Set(tbl('Sites').map(s=>s.id)),t=today();
+ const chk=(type,r,p)=>out.push({type,r,p});
+ tbl('Sites').forEach(s=>{const la=num(s.lat),lo=num(s.lon);if(la==null||lo==null)chk('Sites',s,'No GPS');else if(la>-28.5||la<-30.8||lo<26.9||lo>29.6)chk('Sites',s,'GPS outside Lesotho')});
+ ['Clarity','Flow','Condition'].forEach(tp=>tbl(tp).forEach(r=>{
+  if(!ids.has(r.site_id))chk(tp,r,'Not linked to a site');
+  if(!r.date)chk(tp,r,'No date');else if(r.date>t)chk(tp,r,'Date in the future');
+  if(tp==='Clarity'){const a=num(r.reading1_cm),b=num(r.reading2_cm);
+   if([a,b].some(x=>x!=null&&(x<0||x>120)))chk(tp,r,'Reading outside 0 to 120 cm');
+   if(a!=null&&b!=null&&Math.abs(a-b)>10)chk(tp,r,'Readings differ by '+Math.abs(a-b)+' cm')}
+  if(tp==='Condition'&&[r.vegetation_pct,r.bare_pct].some(x=>num(x)!=null&&(num(x)<0||num(x)>100)))chk(tp,r,'Percentage outside 0 to 100');
+ }));
+ return out;
+}
+const fieldTotal=()=>['Clarity','Flow','Condition','Sites'].reduce((a,t)=>a+tbl(t).length,0);
+
+/* ---------- render ---------- */
+function render(){if(!DATA)return;renderOverview();renderSites();renderWater();renderEnt();renderTeam();renderQuality();renderRecent()}
+
+function renderOverview(){
+ const sites=tbl('Sites'),base=sitesWith('Baseline'),end=sitesWith('Endline'),ppl=tbl('People');
+ const col=ppl.filter(p=>p.role==='Data collector'),ent=ppl.filter(p=>p.role==='Entrepreneur');
+ const fem=col.length?Math.round(col.filter(p=>p.sex==='Female').length/col.length*100):null;
+ const fl=flags(),tot=fieldTotal(),pass=tot?Math.round((1-new Set(fl.map(f=>f.r.id)).size/tot)*100):null;
+ const muddy=sites.filter(s=>{const c=latest(tbl('Clarity'),s.id);return c&&avg2(c)!=null&&avg2(c)<40});
+ const any=Object.keys(SCHEMA).some(t=>tbl(t).length);
+ $('headline').textContent=!any?'No field data yet':base?`Baseline done at ${base} of 8 wetlands`+(muddy.length?`; ${muddy.length} read below 40 cm clarity`:''):`${sites.length} of 8 sites registered; baseline not started`;
+ $('sub').innerHTML=!any?'Start by registering the 8 wetlands, then add clarity, flow and scorecard records from each visit. <a href="#add" style="color:var(--acc);font-weight:600">Add data</a>':muddy.length?'Muddiest: '+esc(muddy.map(s=>s.name).join(', '))+'. Check grazing and gullies at these sites first.':'';
+ const ents=tbl('Enterprises'),mt=tbl('Mentoring').filter(m=>thisMonth(m.date));
+ const k=[[sites.length+'/8','Sites registered',''],[base+'/8','Sites with baseline',''],[col.filter(p=>p.oriented==='Yes').length+'/60','Data collectors oriented',fem==null?'':fem+'% female'],[tot,'Field records',''],[pass==null?'–':pass+'%','Records passing checks','Target 90%'],[ent.filter(p=>p.trained==='Yes').length+'/60','Entrepreneurs trained',''],[mt.length,'Mentoring contacts','This month'],[ents.length,'Enterprises registered','']];
+ $('kpis').innerHTML=k.map(x=>`<div class="kpi"><b>${esc(x[0])}</b><span>${esc(x[1])}</span>${x[2]?`<br><em>${esc(x[2])}</em>`:''}</div>`).join('');
+ const plans=ents.filter(e=>e.growth_plan==='Done').length;
+ const improved=ent.filter(p=>num(p.pre_test)!=null&&num(p.post_test)!=null);
+ const mentored=new Set(mt.map(m=>m.enterprise_id)).size;
+ const rf=[['Sites with baseline',base,8],['Sites with endline',end,8],['Data collectors oriented',col.filter(p=>p.oriented==='Yes').length,60],['Records passing checks',pass??0,90,'%'],['Entrepreneurs trained',ent.filter(p=>p.trained==='Yes').length,60],['Trainees who improved',improved.length?Math.round(improved.filter(p=>num(p.post_test)>num(p.pre_test)).length/improved.length*100):0,80,'%'],['Enterprises mentored this month',ents.length?Math.round(mentored/ents.length*100):0,100,'%'],['Enterprises with growth plan',ents.length?Math.round(plans/ents.length*100):0,75,'%']];
+ $('rf').innerHTML=rf.map(r=>bar(r[0],r[1],r[2],r[3]||'')).join('');
+ const all=[];Object.keys(SCHEMA).forEach(t=>tbl(t).forEach(r=>all.push({t,r})));
+ all.sort((a,b)=>String(b.r.created).localeCompare(String(a.r.created)));
+ $('feed').innerHTML=all.length?all.slice(0,25).map(({t,r})=>{let d='',tg='';
+  if(t==='Clarity'){const v=avg2(r),s=stat(v);d=`Readings ${esc(r.reading1_cm)} and ${esc(r.reading2_cm)} cm`;tg=`<span class="tag ${s[0]}">${s[1]}</span>`}
+  else if(t==='Sites'||t==='People'||t==='Enterprises')d=esc(r.name)+(r.district?' · '+esc(r.district):'');
+  else if(t==='Mentoring')d=esc(entName(r.enterprise_id))+' · '+esc(r.mentor);
+  else if(t==='Activities')d=esc(r.type)+' · '+esc(r.participants||0)+' people';
+  else d=esc(siteName(r.site_id))+' · '+esc(r.visit);
+  return `<li><span class="note">${esc(String(r.created).slice(5,16).replace('T',' '))}</span><span><b>${esc(SCHEMA[t].label)}</b> · ${d} ${tg}<br><span class="note">${r.source==='kobo'?'From KoboToolbox':'Added on dashboard'}</span></span></li>`}).join(''):'<li><span></span><span class="note">Records will appear here as they are added.</span></li>';
+}
+
 const lso=[[27.0,-29.6],[27.4,-29.0],[27.75,-28.9],[28.1,-28.65],[28.6,-28.6],[29.0,-28.9],[29.35,-29.1],[29.45,-29.4],[29.2,-29.9],[28.6,-30.1],[28.2,-30.55],[27.9,-30.6],[27.4,-30.3],[27.2,-30.0]];
 const px=([lo,la])=>[(lo-26.9)/2.7*600,(-28.5-la)/2.2*520];
-const svg=$('map');
-svg.innerHTML=`<path d="M${lso.map(p=>px(p).map(n=>n.toFixed(0)).join(',')).join('L')}Z" fill="color-mix(in srgb,var(--s3) 14%,transparent)" stroke="var(--mut)" stroke-width="1.5"/>`+
- [['Berea',27.55,-29.32],['Leribe',28.2,-28.7],['Thaba-Tseka',28.55,-29.75],['Mokhotlong',29.15,-28.88]].map(([d,lo,la])=>{const [x,y]=px([lo,la]);return `<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">${d}</text>`}).join('')+
- sites.map((s,i)=>{const [x,y]=px([s.lon,s.lat]);return `<g class="pin" tabindex="0" role="button" data-i="${i}" aria-label="${esc(s.name)}"><circle cx="${x}" cy="${y}" r="13" fill="${stat(s.clar)[2]}" stroke="var(--bg)" stroke-width="3"/><text x="${x}" y="${y+28}" text-anchor="middle" font-size="12" fill="var(--mut)">${s.id}</text></g>`}).join('')+
- `<text x="30" y="500" font-size="12" fill="var(--mut)">Lesotho (schematic) · Maseru to the west</text>`;
-const showSite=i=>{const s=sites[i],st=stat(s.clar);
- $('siteCard').innerHTML=`<h3>${esc(s.name)}</h3><p class="note" style="margin:0">${s.id} · ${s.d} · ${s.lat.toFixed(3)}, ${s.lon.toFixed(3)}</p>
- <div class="kpis" style="margin:12px 0"><div class="kpi"><b>${s.clar} cm</b><span>Clarity</span><br><span class="tag ${st[0]}">${st[1]}</span></div><div class="kpi"><b>${s.score}</b><span>Condition score</span></div></div>
- <table><tr><th>Vegetation cover</th><td>${s.veg}%</td></tr><tr><th>Bare ground</th><td>${s.bare}%</td></tr><tr><th>Active gullies</th><td>${s.gully}</td></tr><tr><th>Water presence</th><td>${s.water}</td></tr><tr><th>Grazing pressure</th><td>${s.graze}</td></tr><tr><th>Drone baseline</th><td>Orthomosaic uploaded</td></tr><tr><th>Endline</th><td>Due February 2027</td></tr></table>
- <div class="photo"><div class="ph" style="background:linear-gradient(160deg,#6a8f5a,#3d5c3a)">Photo point 1 · baseline</div><div class="ph" style="background:linear-gradient(160deg,#8a7b5c,#5b4f38)">Photo point 2 · baseline</div></div>`};
-svg.addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)showSite(+g.dataset.i)});
-svg.addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showSite(+g.dataset.i)}});
-showSite(3);
-$('condT').innerHTML='<thead><tr><th>Site</th><th>District</th><th>Score</th><th>Vegetation</th><th>Bare ground</th><th>Gullies</th><th>Grazing</th><th>Endline change</th></tr></thead><tbody>'+
- [...sites].sort((a,b)=>a.score-b.score).map(s=>`<tr><td>${esc(s.name)}</td><td>${s.d}</td><td><b>${s.score}</b></td><td>${s.veg}%</td><td>${s.bare}%</td><td>${s.gully}</td><td>${s.graze}</td><td class="note">After February</td></tr>`).join('')+'</tbody>';
+let SEL=null;
+function renderSites(){
+ const sites=tbl('Sites');
+ $('sitesHead').textContent=sites.length?`${sites.length} of 8 monitoring wetlands registered`:'No sites registered yet';
+ const pins=sites.filter(s=>num(s.lat)!=null&&num(s.lon)!=null);
+ $('map').innerHTML=`<path d="M${lso.map(p=>px(p).map(n=>n.toFixed(0)).join(',')).join('L')}Z" fill="color-mix(in srgb,var(--lime) 22%,transparent)" stroke="var(--mut)" stroke-width="1.5"/>`+
+  [['Berea',27.55,-29.32],['Leribe',28.2,-28.7],['Thaba-Tseka',28.55,-29.75],['Mokhotlong',29.15,-28.88]].map(([d,lo,la])=>{const [x,y]=px([lo,la]);return `<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--mut)">${d}</text>`}).join('')+
+  pins.map(s=>{const [x,y]=px([+s.lon,+s.lat]),c=latest(tbl('Clarity'),s.id);return `<g class="pin" tabindex="0" role="button" data-id="${esc(s.id)}" aria-label="${esc(s.name)}"><circle cx="${x}" cy="${y}" r="13" fill="${stat(c?avg2(c):null)[2]}" stroke="var(--bg)" stroke-width="3"/><text x="${x}" y="${y+28}" text-anchor="middle" font-size="12" fill="var(--ink)">${esc(s.name)}</text></g>`}).join('');
+ if(!sites.length){$('siteCard').innerHTML=empty('Register the 8 wetlands to see them here.','Sites')}
+ else{if(!SEL||!sites.find(s=>s.id===SEL))SEL=sites[0].id;showSite(SEL)}
+ $('condT').innerHTML=tbl('Condition').length?'<thead><tr><th>Site</th><th>Date</th><th>Visit</th><th>Score</th><th>Vegetation</th><th>Bare ground</th><th>Gullies</th><th>Water</th><th>Grazing</th></tr></thead><tbody>'+
+  [...tbl('Condition')].sort(byDate).reverse().map(c=>`<tr><td>${esc(siteName(c.site_id))}</td><td>${esc(c.date)}</td><td>${esc(c.visit)}</td><td><b>${score(c)}</b></td><td>${esc(c.vegetation_pct)}%</td><td>${esc(c.bare_pct)}%</td><td>${esc(c.gullies)}</td><td>${esc(c.water)}</td><td>${esc(c.grazing)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>'+empty('No scorecards yet.','Condition')+'</td></tr></tbody>';
+}
+function showSite(id){
+ SEL=id;const s=tbl('Sites').find(x=>x.id===id);if(!s)return;
+ const c=latest(tbl('Clarity'),id),v=c?avg2(c):null,st=stat(v),cd=latest(tbl('Condition'),id),f=latest(tbl('Flow'),id);
+ const visits=['Clarity','Flow','Condition'].reduce((a,t)=>a+tbl(t).filter(r=>r.site_id===id).length,0);
+ $('siteCard').innerHTML=`<h3>${esc(s.name)}</h3><p class="note" style="margin:0">${esc(s.district)}${s.village?' · '+esc(s.village):''}${num(s.lat)!=null?' · '+esc(s.lat)+', '+esc(s.lon):' · no GPS yet'}</p>
+ <div class="kpis" style="margin:12px 0"><div class="kpi"><b>${v==null?'–':Math.round(v)+' cm'}</b><span>Latest clarity</span><br><span class="tag ${st[0]}">${st[1]}</span></div><div class="kpi"><b>${cd?score(cd):'–'}</b><span>Condition score</span></div><div class="kpi"><b>${visits}</b><span>Field records</span></div></div>
+ <table><tr><th>Vegetation cover</th><td>${cd?esc(cd.vegetation_pct)+'%':'–'}</td></tr><tr><th>Bare ground</th><td>${cd?esc(cd.bare_pct)+'%':'–'}</td></tr><tr><th>Active gullies</th><td>${cd?esc(cd.gullies):'–'}</td></tr><tr><th>Water presence</th><td>${cd?esc(cd.water):'–'}</td></tr><tr><th>Grazing pressure</th><td>${cd?esc(cd.grazing):'–'}</td></tr><tr><th>Latest flow</th><td>${f?flowOf(f).q+' litres/s':'–'}</td></tr><tr><th>Baseline</th><td>${['Clarity','Condition'].some(t=>tbl(t).some(r=>r.site_id===id&&r.visit==='Baseline'))?'Done':'Not yet'}</td></tr><tr><th>Endline</th><td>${['Clarity','Condition'].some(t=>tbl(t).some(r=>r.site_id===id&&r.visit==='Endline'))?'Done':'Due February 2027'}</td></tr></table>`;
+}
+$('map').addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)showSite(g.dataset.id)});
+$('map').addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showSite(g.dataset.id)}});
 
-// water
-const best=[...sites].sort((a,b)=>b.clar-a.clar);
-$('waterHead').textContent=`${low.length} of 8 wetlands have very muddy water`;
-$('clar').innerHTML=best.map(s=>bar(s.name,s.clar,120,' cm',stat(s.clar)[2],1)).join('');
-$('siteSel').innerHTML=sites.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');
-const visits=['Baseline','Visit 2','Visit 3','Visit 4','Visit 5','Endline'];
+const flowOf=f=>{const h=num(f.head_rise_cm),w=num(f.width_m),d=num(f.depth_m);const v=h==null?null:Math.sqrt(2*9.81*h/100);return{v:v==null?'–':v.toFixed(2),q:v==null||w==null||d==null?'–':Math.round(v*w*d*1000)}};
+function renderWater(){
+ const sites=tbl('Sites'),rows=sites.map(s=>{const c=latest(tbl('Clarity'),s.id);return{s,v:c?avg2(c):null}}).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);
+ const low=rows.filter(x=>x.v<40).length;
+ $('waterHead').textContent=rows.length?`${low} of ${rows.length} measured wetlands have very muddy water`:'No clarity readings yet';
+ $('clar').innerHTML=rows.length?rows.map(x=>bar(x.s.name,Math.round(x.v),120,' cm',stat(x.v)[2],1)).join(''):empty('No clarity readings yet.','Clarity');
+ const sel=$('siteSel'),cur=sel.value;
+ sel.innerHTML=sites.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+ if(cur&&sites.find(s=>s.id===cur))sel.value=cur;
+ draw();
+ $('flowT').innerHTML=tbl('Flow').length?'<thead><tr><th>Site</th><th>Date</th><th>Visit</th><th>Head rise (cm)</th><th>Velocity (m/s)</th><th>Width (m)</th><th>Depth (m)</th><th>Flow (litres/s)</th></tr></thead><tbody>'+
+  [...tbl('Flow')].sort(byDate).reverse().map(f=>{const x=flowOf(f);return `<tr><td>${esc(siteName(f.site_id))}</td><td>${esc(f.date)}</td><td>${esc(f.visit)}</td><td>${esc(f.head_rise_cm)}</td><td>${x.v}</td><td>${esc(f.width_m)}</td><td>${esc(f.depth_m)}</td><td><b>${x.q}</b></td></tr>`}).join('')+'</tbody>':'<tbody><tr><td>'+empty('No flow readings yet.','Flow')+'</td></tr></tbody>';
+}
 const tr=$('trend'),tip=$('tip');
-const draw=()=>{const s=sites[+$('siteSel').value],W=tr.clientWidth||600,H=260,l=40,r=34,t=14,b=30,max=120;
- const X=i=>l+i*(W-l-r)/5,Y=v=>t+(1-v/max)*(H-t-b);
+function draw(){
+ const id=$('siteSel').value,pts=tbl('Clarity').filter(r=>r.site_id===id&&avg2(r)!=null).sort(byDate);
+ const W=tr.clientWidth||600,H=260,l=40,r=34,t=14,b=30,max=120;
+ tr.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ if(!pts.length){tr.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--mut)">No readings for this site yet</text>`;tr.onpointermove=null;return}
+ const n=pts.length,X=i=>n===1?(l+W-r)/2:l+i*(W-l-r)/(n-1),Y=v=>t+(1-Math.min(v,max)/max)*(H-t-b);
  let g='';[0,40,60,120].forEach(v=>{g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`});
  g+=`<text x="${W-r}" y="${Y(40)-5}" text-anchor="end" font-size="12" fill="var(--mut)">very muddy below 40</text>`;
- visits.forEach((d,i)=>g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">${d}</text>`);
- g+=`<polyline fill="none" stroke="var(--s1)" stroke-width="2" points="${s.hist.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
- g+=s.hist.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"/><rect x="${X(i)-20}" y="${t}" width="40" height="${H-t-b}" fill="transparent" data-i="${i}"/>`).join('');
- tr.setAttribute('viewBox',`0 0 ${W} ${H}`);tr.innerHTML=g;
- tr.onpointermove=e=>{const i=e.target.dataset?.i;if(i==null){tip.style.opacity=0;return}tip.textContent=`${visits[i]}: ${s.hist[i]} cm`;tip.style.left=X(+i)/W*100+'%';tip.style.top=Y(s.hist[i])+'px';tip.style.opacity=1};
- tr.onpointerleave=()=>tip.style.opacity=0};
-$('siteSel').value=3;$('siteSel').onchange=draw;const ro=new ResizeObserver(draw);ro.observe(tr);
-$('flowT').innerHTML='<thead><tr><th>Site</th><th>Head rise (cm)</th><th>Velocity (m/s)</th><th>Width (m)</th><th>Depth (m)</th><th>Flow (litres/s)</th></tr></thead><tbody>'+
- sites.map(s=>{const v=Math.sqrt(2*9.81*s.dh/100);return `<tr><td>${esc(s.name)}</td><td>${s.dh}</td><td>${v.toFixed(2)}</td><td>${s.w}</td><td>${s.dep}</td><td><b>${Math.round(v*s.w*s.dep*1000)}</b></td></tr>`}).join('')+'</tbody>';
+ const step=Math.ceil(n/6);pts.forEach((p,i)=>{if(i%step===0||i===n-1)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">${esc(String(p.date).slice(5))}</text>`});
+ if(n>1)g+=`<polyline fill="none" stroke="var(--s1)" stroke-width="2" points="${pts.map((p,i)=>X(i)+','+Y(avg2(p))).join(' ')}"/>`;
+ g+=pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(avg2(p))}" r="5" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"/><rect x="${X(i)-16}" y="${t}" width="32" height="${H-t-b}" fill="transparent" data-i="${i}"/>`).join('');
+ tr.innerHTML=g;
+ tr.onpointermove=e=>{const i=e.target.dataset?.i;if(i==null){tip.style.opacity=0;return}const p=pts[i];tip.textContent=`${p.date} · ${p.visit}: ${Math.round(avg2(p))} cm`;tip.style.left=X(+i)/W*100+'%';tip.style.top=Y(avg2(p))+'px';tip.style.opacity=1};
+ tr.onpointerleave=()=>tip.style.opacity=0;
+}
+$('siteSel').onchange=draw;const ro=new ResizeObserver(()=>{if(DATA)draw()});ro.observe(tr);
 
-// enterprises
-$('entHead').textContent='Mentoring has started; training is next month';
-$('entK').innerHTML=[['60','Entrepreneurs enrolled','15 per district'],['0/60','Completed 5-day training','January'],[mentors.reduce((a,m)=>a+m.c,0),'Mentoring contacts','Target: every enterprise, every month'],['0%','Growth plans done','Target 75%']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span><br><em>${k[2]}</em></div>`).join('');
-$('ment').innerHTML=mentors.map(m=>bar(m.n+' · '+m.d,m.c,8,'',m.c<4?'var(--s2)':'var(--s3)')).join('');
-$('test').innerHTML=D.map(d=>`<div class="r"><span>${d}</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="v note">After Jan</span></div>`).join('');
-$('entT').innerHTML='<thead><tr><th>Enterprise</th><th>District</th><th>Activity</th><th>Mentor</th><th>Contacts</th><th>Growth plan</th></tr></thead><tbody>'+
- ents.map(e=>`<tr><td>${esc(e.n)}</td><td>${e.d}</td><td>${e.k}</td><td>${e.m}</td><td>${e.c}</td><td>${e.plan?'<span class="tag w">Draft</span>':'<span class="tag">Not started</span>'}</td></tr>`).join('')+'</tbody>';
+function renderEnt(){
+ const ppl=tbl('People'),ents=tbl('Enterprises'),ent=ppl.filter(p=>p.role==='Entrepreneur'),col=ppl.filter(p=>p.role==='Data collector');
+ const f=a=>a.length?Math.round(a.filter(p=>p.sex==='Female').length/a.length*100)+'% female':'';
+ const mt=tbl('Mentoring').filter(m=>thisMonth(m.date));
+ $('entK').innerHTML=[[col.length+'/60','Data collectors registered',f(col)],[ent.length+'/60','Entrepreneurs registered',f(ent)],[ent.filter(p=>p.trained==='Yes').length,'Completed 5-day training',''],[ents.length,'Enterprises',ents.filter(e=>e.growth_plan==='Done').length+' with growth plan'],[mt.length,'Mentoring contacts','This month']].map(x=>`<div class="kpi"><b>${esc(x[0])}</b><span>${esc(x[1])}</span>${x[2]?`<br><em>${esc(x[2])}</em>`:''}</div>`).join('');
+ const roles=['Data collector','Drone pilot','Mentor','Entrepreneur'];
+ $('pplT').innerHTML=ppl.length?`<thead><tr><th>District</th>${roles.map(r=>`<th>${r}s</th>`).join('')}</tr></thead><tbody>`+D.map(d=>`<tr><td>${d}</td>${roles.map(r=>`<td>${ppl.filter(p=>p.district===d&&p.role===r).length}</td>`).join('')}</tr>`).join('')+'</tbody>':'<tbody><tr><td>'+empty('No people registered yet.','People')+'</td></tr></tbody>';
+ const bym={};mt.forEach(m=>{bym[m.mentor]=(bym[m.mentor]||0)+1});
+ const ks=Object.keys(bym).sort((a,b)=>bym[b]-bym[a]);
+ $('ment').innerHTML=ks.length?ks.map(k=>bar(k,bym[k],Math.max(...Object.values(bym)),'','var(--s3)',1)).join(''):empty('No mentoring contacts this month.','Mentoring');
+ $('entT').innerHTML=ents.length?'<thead><tr><th>Enterprise</th><th>District</th><th>Activity</th><th>Members</th><th>Mentor</th><th>Contacts this month</th><th>Growth plan</th><th>Registered</th></tr></thead><tbody>'+
+  ents.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.district)}</td><td>${esc(e.activity)}</td><td>${esc(e.members)}</td><td>${esc(e.mentor)}</td><td>${mt.filter(m=>m.enterprise_id===e.id).length}</td><td><span class="tag ${e.growth_plan==='Done'?'g':e.growth_plan==='Draft'?'w':''}">${esc(e.growth_plan||'Not started')}</span></td><td>${esc(e.registered)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>'+empty('No enterprises registered yet.','Enterprises')+'</td></tr></tbody>';
+}
 
-// organogram
-const N=(t,s,c='')=>`<div class="node ${c}"><b>${t}</b><span>${s}</span></div>`;
-$('org').innerHTML=N('UNICEF Lesotho','Funder · reviews reports, read-only dashboard')+'<div class="vl"></div>'+
- N('POT Project Director and board','Oversight · approves budget and reports')+'<div class="vl"></div>'+
- N('Mpho Lebesa','Project Manager / Technical Lead · signs off data and reports','lead2')+'<div class="vl"></div>'+
- `<div class="row">${N("Katleho Samuel 'Mefane",'Programs Officer · system admin, forms, data quality')}${N('Majara Majara','Finance Officer · allowances, budget tracking')}${N('Videographer','Photos, documentary, booklet')}</div><div class="vl"></div>`+
- `<div class="row">${dcs.map(d=>N(d[0],'District Field Coordinator · '+d[1]+' · district TBC')).join('')}</div><div class="vl"></div>`+
- `<div class="row">${N('60 youth data collectors','15 per district · clarity, flow, scorecards, photos')}${N('6 drone pilots','Baseline and endline flights')}${N('8 mentors','2 per district · mentoring logs')}${N('60 young entrepreneurs','15 per district · training and growth plans')}</div>`;
-$('twg').innerHTML=['ReNOKA: sites, indicators, receives handover','Ministry of Agriculture, Food Security and Nutrition: grazing and range indicators','Ministry of Trade, Industry and Business Development: enterprise advice','Ministry of Gender, Youth and Social Development: recruitment, safeguarding','Department of Water Affairs: workshop facilitation','District administrators, councils and chiefs: site access'].map(x=>`<li>${esc(x)}</li>`).join('');
-const caps=['Submit field forms','See own district','See all districts','Approve or reject records','Edit forms and indicators','Manage users','See finance and allowances','See safeguarding reports','Export data and reports'];
-const roles=[['System admin (Programs Officer)',[1,1,1,1,1,1,0,0,1]],['Project Manager',[0,1,1,1,1,1,1,1,1]],['Finance Officer',[0,0,1,0,0,0,1,0,1]],['District coordinator',[1,1,0,1,0,0,0,0,0]],['Data collector',[1,0,0,0,0,0,0,0,0]],['Drone pilot',[1,0,0,0,0,0,0,0,0]],['Mentor',[1,1,0,0,0,0,0,0,0]],['Partner or funder (read-only)',[0,0,1,0,0,0,0,0,1]],['Public page',[0,0,0,0,0,0,0,0,0]]];
-$('perm').innerHTML=`<thead><tr><th>Role</th>${caps.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`+roles.map(r=>`<tr><td><b>${r[0]}</b></td>${r[1].map(v=>`<td class="${v?'yes':'no'}">${v?'Yes':'·'}</td>`).join('')}</tr>`).join('')+'</tbody>';
+function renderTeam(){
+ const ppl=tbl('People'),c=r=>ppl.filter(p=>p.role===r).length;
+ const N=(t,s,cl='')=>`<div class="node ${cl}"><b>${t}</b><span>${s}</span></div>`;
+ $('org').innerHTML=N('UNICEF Lesotho','Funder · reviews reports')+'<div class="vl"></div>'+
+  N('POT Project Director and board','Oversight · approves budget and reports')+'<div class="vl"></div>'+
+  N('Mpho Lebesa','Project Manager / Technical Lead','lead2')+'<div class="vl"></div>'+
+  `<div class="row">${N("Katleho Samuel 'Mefane",'Programs Officer · data system and quality')}${N('Majara Majara','Finance Officer')}${N('Videographer','Documentation')}</div><div class="vl"></div>`+
+  `<div class="row">${['Nomaqekha Shea','Matlhaku Nchai','Palesa Thetele','Portia Mavhungu'].map(n=>N(n,'District Field Coordinator · district TBC')).join('')}</div><div class="vl"></div>`+
+  `<div class="row">${N('Youth data collectors',c('Data collector')+' of 60 registered')}${N('Drone pilots',c('Drone pilot')+' of 6 registered')}${N('Mentors',c('Mentor')+' of 8 registered')}${N('Young entrepreneurs',c('Entrepreneur')+' of 60 registered')}</div>`;
+ const cms=ppl.filter(p=>p.role==='Catchment manager (ReNOKA)').sort((x,y)=>D.indexOf(x.district)-D.indexOf(y.district));
+ $('cm').innerHTML=cms.length?'<table><thead><tr><th>District</th><th>Name</th><th>Phone</th></tr></thead><tbody>'+cms.map(p=>`<tr><td>${esc(p.district)}${p.notes?'<br><span class="note">'+esc(p.notes)+'</span>':''}</td><td>${esc(p.name)}</td><td>${esc(p.phone).replace(/\//g,' / ')}</td></tr>`).join('')+'</tbody></table>':'<p class="note">Add them under Add data, Person, role Catchment manager (ReNOKA).</p>';
+ $('twg').innerHTML=['ReNOKA','Ministry of Agriculture, Food Security and Nutrition','Ministry of Trade, Industry and Business Development','Ministry of Gender, Youth and Social Development','Department of Water Affairs','District administrators, councils and chiefs'].map(x=>`<li>${esc(x)}</li>`).join('');
+}
 
-// quality
-const qr=[96,91,88,95];
-$('qHead').textContent='93% of records pass every check; Thaba-Tseka needs follow-up';
-$('qd').innerHTML=D.map((d,i)=>bar(d,qr[i],100,'%',qr[i]<90?'var(--s2)':'var(--s1)',1)).join('');
-const flags=[['Clarity tube','TT-A','Readings 44 and 61 cm','Readings differ by 17 cm'],['Photo point','LE-B','2 photos','GPS 820 m from site'],['Community scorecard','MK-A','12 participants','Consent not recorded'],['Clarity tube','TT-B','Reading 130 cm','Outside tube range'],['Wetland scorecard','BE-B','Vegetation 70%','Sent 3 days late']];
-$('flagT').innerHTML='<thead><tr><th>Form</th><th>Site</th><th>Record</th><th>Problem</th><th>Action</th></tr></thead><tbody>'+flags.map(f=>`<tr><td>${f[0]}</td><td>${f[1]}</td><td>${f[2]}</td><td><span class="tag w">${f[3]}</span></td><td class="note">Coordinator to confirm or re-measure</td></tr>`).join('')+'</tbody>';
-$('coll').innerHTML=[...collectors].sort((a,b)=>b.c-a.c).slice(0,10).map(c=>bar(c.n+' · '+c.d,c.c,22,'','var(--s1)',1)).join('');
+function renderQuality(){
+ const fl=flags(),tot=fieldTotal(),bad=new Set(fl.map(f=>f.r.id));
+ $('qHead').textContent=tot?`${Math.round((1-bad.size/tot)*100)}% of ${tot} records pass every check`:'No records to check yet';
+ const distOf=r=>r.district||(tbl('Sites').find(s=>s.id===r.site_id)||{}).district;
+ $('qd').innerHTML=tot?D.map(d=>{const rs=[];['Sites','Clarity','Flow','Condition'].forEach(t=>tbl(t).forEach(r=>{if(distOf(r)===d)rs.push(r)}));if(!rs.length)return `<div class="r"><span>${d}</span><div class="track"></div><span class="v note">No records</span></div>`;const p=Math.round(rs.filter(r=>!bad.has(r.id)).length/rs.length*100);return bar(d,p,100,'%',p<90?'var(--s2)':'var(--s1)',1)}).join(''):empty('Nothing to check yet.');
+ $('flagT').innerHTML=fl.length?'<thead><tr><th>Record</th><th>Site or name</th><th>Date</th><th>Problem</th></tr></thead><tbody>'+fl.map(f=>`<tr><td>${esc(SCHEMA[f.type].label)}</td><td>${esc(f.type==='Sites'?f.r.name:siteName(f.r.site_id))}</td><td>${esc(f.r.date||String(f.r.created).slice(0,10))}</td><td><span class="tag w">${esc(f.p)}</span></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No problems found.</td></tr></tbody>';
+}
 
-// flow
-$('steps').innerHTML=[['1. Phone','KoboCollect app on Android, offline, GPS and photos, Sesotho and English'],['2. KoboToolbox','Stores every record; free nonprofit plan'],['3. Webhook','A REST Service pushes each new record instantly'],['4. Backend','Supabase: a function checks quality, saves to a Postgres database'],['5. Dashboard','This page updates live; partners see read-only views']].map(s=>`<div class="step"><b>${s[0]}</b><p>${s[1]}</p></div>`).join('');
-const fl=[['F1 Site register','Once per site','Name, district, GPS boundary, fixed photo points','Coordinator'],['F2 Clarity tube','Every visit','Two readers, two readings, photo of tube, weather','Data collectors'],['F3 Velocity head rod','Every visit','Depth, head rise, channel width; velocity and flow calculated','Data collectors'],['F4 Wetland scorecard','Baseline, monthly, endline','Vegetation, bare ground, gullies, water, grazing, invasive plants','Data collectors'],['F5 Photo point','Every visit','Fixed-direction photos with GPS','Data collectors'],['F6 Community scorecard','Monthly','Group views by women, herders, youth; consent','Coordinator'],['F7 Drone flight log','Baseline, endline','Pilot, permit, area, image upload link','Drone pilots'],['F8 Attendance','Every training','Scan QR on participant card; feeds allowance list','Coordinators'],['F9 Enterprise profile and test','Enrolment, before and after training','Business details, test scores, growth plan','Mentors'],['F10 Mentoring log','Each contact','Date, topic, next step','Mentors'],['F11 Safeguarding and incident','When needed','Confidential; only Project Manager sees it','Anyone']];
-$('formsT').innerHTML='<thead><tr><th>Form</th><th>When</th><th>What it captures</th><th>Who fills it</th></tr></thead><tbody>'+fl.map(f=>`<tr>${f.map((x,i)=>`<td>${i?esc(x):'<b>'+esc(x)+'</b>'}</td>`).join('')}</tr>`).join('')+'</tbody>';
+/* ---------- add data ---------- */
+let TYPE='Sites';
+$('types').innerHTML=Object.keys(SCHEMA).map(t=>`<button type="button" data-t="${t}">${SCHEMA[t].label}</button>`).join('');
+$('types').onclick=e=>{const b=e.target.closest('button');if(b)pickType(b.dataset.t)};
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-type]');if(a)pickType(a.dataset.type)});
+function opts(kind){
+ if(kind==='site'){const s=tbl('Sites');return s.length?'<option value="">Choose a site</option>'+s.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${esc(x.district)}</option>`).join(''):'<option value="">Register a site first</option>'}
+ if(kind==='ent'){const s=tbl('Enterprises');return s.length?'<option value="">Choose an enterprise</option>'+s.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''):'<option value="">Register an enterprise first</option>'}
+ return kind.slice(4).split('|').map(o=>`<option value="${esc(o)}">${esc(o||'—')}</option>`).join('');
+}
+function pickType(t,go=true){
+ TYPE=t;document.querySelectorAll('#types button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+ const S=SCHEMA[t];$('typeHelp').textContent=S.help;
+ $('recForm').innerHTML=S.f.map(([k,l,ty,req])=>{const id='f_'+k,lab=`<label for="${id}">${esc(l)}${req?'':' <span class="hint">(optional)</span>'}</label>`;
+  if(ty==='area')return `<div class="wide">${lab}<textarea id="${id}" name="${k}" rows="2"></textarea></div>`;
+  if(ty==='site'||ty==='ent'||ty.startsWith('sel:'))return `<div>${lab}<select id="${id}" name="${k}">${opts(ty)}</select></div>`;
+  return `<div>${lab}<input id="${id}" name="${k}" ${ty==='num'?'type="number" step="any" inputmode="decimal"':ty==='date'?`type="date" value="${today()}" max="${today()}"`:'type="text"'}></div>`}).join('')+(t==='Clarity'||t==='Flow'?'<div class="calc" id="calc"></div>':'');
+ $('saveMsg').textContent='';calc();renderRecent();
+ if(go&&location.hash!=='#add')location.hash='add';
+}
+function calc(){
+ const c=$('calc');if(!c)return;const v=k=>num(($('f_'+k)||{}).value);
+ if(TYPE==='Clarity'){const a=v('reading1_cm'),b=v('reading2_cm');if(a==null||b==null){c.textContent='';return}const m=(a+b)/2;c.textContent=`Average ${m.toFixed(1)} cm · ${stat(m)[1]}`+(Math.abs(a-b)>10?` · Readings differ by ${Math.abs(a-b)} cm: please measure again`:'')}
+ if(TYPE==='Flow'){const f=flowOf({head_rise_cm:v('head_rise_cm'),width_m:v('width_m'),depth_m:v('depth_m')});c.textContent=f.v==='–'?'':`Velocity ${f.v} m/s · Flow ${f.q} litres/s`}
+}
+$('recForm').addEventListener('input',calc);
+$('saveBtn').onclick=()=>{
+ const S=SCHEMA[TYPE],rec={};let miss=[];
+ S.f.forEach(([k,l,ty,req])=>{const el=$('f_'+k);rec[k]=el?el.value.trim():'';if(req&&!rec[k])miss.push(l)});
+ if(miss.length){$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Please fill in: '+miss.join(', ');return}
+ if(TYPE==='People'&&num(rec.age)!=null&&num(rec.age)<18){$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Do not register anyone under 18.';return}
+ const b=$('saveBtn');b.disabled=true;$('saveMsg').style.color='var(--mut)';$('saveMsg').textContent='Saving…';
+ call('addRecord',[TOKEN,TYPE,rec]).then(()=>{$('saveMsg').style.color='var(--acc)';$('saveMsg').textContent='Saved.';
+  S.f.forEach(([k,l,ty])=>{const el=$('f_'+k);if(el&&!['date','site_id','visit','district','role','type','enterprise_id','mentor'].includes(k))el.value=''});calc();
+  return call('getData',[TOKEN]).then(d=>{DATA=d;render()})})
+ .catch(err=>{$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Not saved: '+(err.message||err)}).finally(()=>b.disabled=false);
+};
+function renderRecent(){
+ const S=SCHEMA[TYPE],rows=[...tbl(TYPE)].sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+ $('recentHead').textContent=`${S.label} records (${rows.length})`;
+ const show=S.f.filter(f=>f[2]!=='area').slice(0,6);
+ const val=(r,[k,l,ty])=>ty==='site'?siteName(r[k]):ty==='ent'?entName(r[k]):r[k];
+ $('recentT').innerHTML=rows.length?`<thead><tr>${show.map(f=>`<th>${esc(f[1])}</th>`).join('')}<th>Source</th><th></th></tr></thead><tbody>`+rows.map(r=>`<tr>${show.map(f=>`<td>${esc(val(r,f))}</td>`).join('')}<td>${r.source==='kobo'?'Kobo':'Dashboard'}</td><td><button class="del" type="button" data-id="${esc(r.id)}">Delete</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No records yet.</td></tr></tbody>';
+}
+$('recentT').onclick=e=>{const b=e.target.closest('.del');if(!b)return;
+ if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete for good?';setTimeout(()=>{b.classList.remove('sure');b.textContent='Delete'},4000);return}
+ b.disabled=true;b.textContent='Deleting…';call('deleteRecord',[TOKEN,TYPE,b.dataset.id]).then(()=>call('getData',[TOKEN])).then(d=>{DATA=d;render()}).catch(err=>{b.disabled=false;b.textContent='Not deleted: '+(err.message||err)});
+};
 
-// routing
-const views=['overview','sites','water','enterprise','team','quality','flow'];
-const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'overview';views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(v==='water')draw()};
+/* ---------- static: data flow ---------- */
+$('steps').innerHTML=[['1. Add data','On this dashboard (Add data), or on phones with KoboCollect, which works offline'],['2. Apps Script','Checks the login and saves each record'],['3. Google Sheet','One tab per record type; POT owns the data'],['4. Dashboard','Refreshes every 20 seconds while open'],['5. Reports','Download the sheet for UNICEF, ReNOKA and partners']].map(s=>`<div class="step"><b>${s[0]}</b><p>${s[1]}</p></div>`).join('');
+$('tabsT').innerHTML='<thead><tr><th>Tab</th><th>What it holds</th><th>Columns</th></tr></thead><tbody>'+Object.keys(SCHEMA).map(t=>`<tr><td><b>${t}</b></td><td>${esc(SCHEMA[t].help)}</td><td class="note">${SCHEMA[t].f.map(f=>f[0]).join(', ')}</td></tr>`).join('')+'</tbody>';
+
+/* ---------- routing ---------- */
+const views=['overview','add','sites','water','enterprise','team','quality','flow'];
+const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'overview';views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(v==='water'&&DATA)draw()};
 addEventListener('hashchange',route);route();
+pickType(TYPE,false);
+
+/* ---------- start ---------- */
+TOKEN=getTok();
+if(TOKEN)start();else showLogin(API_URL.indexOf('PASTE')===0?'The backend is not connected yet. See How data flows.':'');
 }
 </script>
 </body>
