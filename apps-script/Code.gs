@@ -1,5 +1,5 @@
 /**
- * Wetlands MEL backend (free, Google Apps Script + Google Sheets).
+ * Wetlands Monitoring, Evaluation and Learning backend (free, Google Apps Script + Google Sheets).
  * Plant One Tree (POT): youth-led wetlands restoration, Berea, Leribe, Mokhotlong, Thaba-Tseka.
  *
  * - Login: the same username and password as yoma.plantonetree.eco (only a SHA-256 fingerprint is stored).
@@ -211,7 +211,7 @@ function koboHook_(e) {
 /** Run once from the editor: creates the tabs and asks for permission to use the sheet. */
 function setup() {
   const ss = book_();
-  ss.rename('Wetlands MEL data (POT)');
+  ss.rename('Wetlands Monitoring, Evaluation and Learning data (POT)');
   Object.keys(TABLES).forEach(tab_);
   const first = ss.getSheetByName('Sheet1');
   if (first && first.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(first);
