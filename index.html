@@ -230,7 +230,7 @@ main{padding:24px 0 60px}.view{display:none}.view.on{display:block}
  <div class="two" style="margin-top:8px">
   <div class="panel"><h3>Pass rate by district</h3><div class="bars" id="qd"></div></div>
   <div class="panel"><h3>Checks</h3><ul style="padding-left:18px;margin:0;font-size:14px;line-height:1.7">
-   <li>Two clarity readings differ by more than 10 cm</li><li>Reading outside the tube's range (0 to 120 cm)</li><li>Record not linked to a site</li><li>Site without GPS, or GPS outside Lesotho</li><li>Date in the future or missing</li><li>Percentages outside 0 to 100</li></ul></div>
+   <li>Two clarity readings differ by more than 10 cm</li><li>Reading outside the tube's range (0 to 120 cm)</li><li>Record not linked to a site</li><li>Site without GPS, or GPS outside Lesotho</li><li>Date in the future or missing</li><li>Percentages outside 0 to 100</li><li>Phone numbers that are not 8 digits</li></ul></div>
  </div>
  <h3 style="margin-top:24px">Records to check</h3>
  <div class="scroll"><table class="stack" id="flagT"></table></div>
@@ -273,7 +273,7 @@ const SCHEMA={
  Condition:{label:'Wetland scorecard',help:'Estimate cover by eye across the whole wetland.',f:[
   ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['vegetation_pct','Vegetation cover (%)','num',1],['bare_pct','Bare ground (%)','num',1],['gullies','Active gullies (count)','num',1],['water','Water presence','sel:Standing water|Saturated|Moist|Dry',1],['grazing','Grazing pressure','sel:Low|Medium|High',1],['invasive','Invasive plants seen','sel:No|Yes'],['notes','Notes','area']]},
  People:{label:'Person',help:'Data collectors, drone pilots, mentors, entrepreneurs and officers. Do not register anyone under 18.',f:[
-  ['name','Full name','text',1],['role','Role','sel:Data collector|Drone pilot|Mentor|Entrepreneur|District coordinator|Catchment manager (ReNOKA)|Government officer|POT staff',1],['district','District','sel:'+D.join('|'),1],['phone','Phone','text'],['sex','Sex','sel:Female|Male',1],['age','Age','num'],['oriented','Orientation done','sel:No|Yes'],['trained','5-day training done','sel:No|Yes'],['pre_test','Pre-test score (%)','num'],['post_test','Post-test score (%)','num'],['notes','Notes','area']]},
+  ['name','Full name','text',1],['role','Role','sel:Data collector|Drone pilot|Mentor|Entrepreneur|District coordinator|Catchment manager (ReNOKA)|Government officer|POT staff',1],['district','District','sel:'+D.join('|'),1],['phone','Phone','text'],['sex','Sex','sel:Female|Male',1],['age','Age','num'],['oriented','Orientation done','sel:No|Yes'],['trained','5-day training done','sel:No|Yes'],['pre_test','Pre-test score (%)','num'],['post_test','Post-test score (%)','num'],['shoe_size','Shoe size','text'],['coat_size','Raincoat size','sel:|XS|S|M|L|XL|XXL|XXXL'],['notes','Notes','area']]},
  Enterprises:{label:'Enterprise',help:'Youth-led green enterprises taking part in incubation and mentoring.',f:[
   ['name','Enterprise name','text',1],['district','District','sel:'+D.join('|'),1],['activity','Activity','text'],['members','Members','num'],['mentor','Mentor','text'],['growth_plan','Growth plan','sel:Not started|Draft|Done'],['registered','Business registered','sel:No|Yes'],['notes','Notes','area']]},
  Mentoring:{label:'Mentoring contact',help:'One record per mentoring contact with an enterprise.',f:[
@@ -331,6 +331,7 @@ const sitesWith=visit=>{const s=new Set();['Clarity','Condition','Flow'].forEach
 function flags(){
  const out=[],ids=new Set(tbl('Sites').map(s=>s.id)),t=today();
  const chk=(type,r,p)=>out.push({type,r,p});
+ tbl('People').forEach(p=>{const ph=String(p.phone||'').split('/').map(x=>x.replace(/\D/g,'')).filter(Boolean);if(ph.some(x=>x.length!==8))chk('People',p,'Phone number not 8 digits')});
  tbl('Sites').forEach(s=>{const la=num(s.lat),lo=num(s.lon);if(la==null||lo==null)chk('Sites',s,'No GPS');else if(la>-28.5||la<-30.8||lo<26.9||lo>29.6)chk('Sites',s,'GPS outside Lesotho')});
  ['Clarity','Flow','Condition'].forEach(tp=>tbl(tp).forEach(r=>{
   if(!ids.has(r.site_id))chk(tp,r,'Not linked to a site');
@@ -342,7 +343,7 @@ function flags(){
  }));
  return out;
 }
-const fieldTotal=()=>['Clarity','Flow','Condition','Sites'].reduce((a,t)=>a+tbl(t).length,0);
+const fieldTotal=()=>['Clarity','Flow','Condition','Sites','People'].reduce((a,t)=>a+tbl(t).length,0);
 
 /* ---------- render ---------- */
 function render(){if(!DATA)return;renderOverview();renderSites();renderWater();renderEnt();renderTeam();renderQuality();renderRecent()}
@@ -464,8 +465,8 @@ function renderQuality(){
  const fl=flags(),tot=fieldTotal(),bad=new Set(fl.map(f=>f.r.id));
  $('qHead').textContent=tot?`${Math.round((1-bad.size/tot)*100)}% of ${tot} records pass every check`:'No records to check yet';
  const distOf=r=>r.district||(tbl('Sites').find(s=>s.id===r.site_id)||{}).district;
- $('qd').innerHTML=tot?D.map(d=>{const rs=[];['Sites','Clarity','Flow','Condition'].forEach(t=>tbl(t).forEach(r=>{if(distOf(r)===d)rs.push(r)}));if(!rs.length)return `<div class="r"><span>${d}</span><div class="track"></div><span class="v note">No records</span></div>`;const p=Math.round(rs.filter(r=>!bad.has(r.id)).length/rs.length*100);return bar(d,p,100,'%',p<90?'var(--s2)':'var(--s1)',1)}).join(''):empty('Nothing to check yet.');
- $('flagT').innerHTML=fl.length?'<thead><tr><th>Record</th><th>Site or name</th><th>Date</th><th>Problem</th></tr></thead><tbody>'+fl.map(f=>`<tr><td>${esc(SCHEMA[f.type].label)}</td><td>${esc(f.type==='Sites'?f.r.name:siteName(f.r.site_id))}</td><td>${esc(f.r.date||String(f.r.created).slice(0,10))}</td><td><span class="tag w">${esc(f.p)}</span></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No problems found.</td></tr></tbody>';
+ $('qd').innerHTML=tot?D.map(d=>{const rs=[];['Sites','Clarity','Flow','Condition','People'].forEach(t=>tbl(t).forEach(r=>{if(distOf(r)===d)rs.push(r)}));if(!rs.length)return `<div class="r"><span>${d}</span><div class="track"></div><span class="v note">No records</span></div>`;const p=Math.round(rs.filter(r=>!bad.has(r.id)).length/rs.length*100);return bar(d,p,100,'%',p<90?'var(--s2)':'var(--s1)',1)}).join(''):empty('Nothing to check yet.');
+ $('flagT').innerHTML=fl.length?'<thead><tr><th>Record</th><th>Site or name</th><th>Date</th><th>Problem</th></tr></thead><tbody>'+fl.map(f=>`<tr><td>${esc(SCHEMA[f.type].label)}</td><td>${esc(f.type==='Sites'||f.type==='People'?f.r.name+(f.r.district?' · '+f.r.district:''):siteName(f.r.site_id))}</td><td>${esc(f.r.date||String(f.r.created).slice(0,10))}</td><td><span class="tag w">${esc(f.p)}</span></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No problems found.</td></tr></tbody>';
 }
 
 /* ---------- add data ---------- */

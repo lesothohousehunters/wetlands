@@ -27,7 +27,7 @@ const TABLES = {
   Clarity:     ['date', 'site_id', 'visit', 'reader1', 'reading1_cm', 'reader2', 'reading2_cm', 'weather', 'notes'],
   Flow:        ['date', 'site_id', 'visit', 'depth_m', 'head_rise_cm', 'width_m', 'notes'],
   Condition:   ['date', 'site_id', 'visit', 'vegetation_pct', 'bare_pct', 'gullies', 'water', 'grazing', 'invasive', 'notes'],
-  People:      ['name', 'role', 'district', 'phone', 'sex', 'age', 'oriented', 'trained', 'pre_test', 'post_test', 'notes'],
+  People:      ['name', 'role', 'district', 'phone', 'sex', 'age', 'oriented', 'trained', 'pre_test', 'post_test', 'shoe_size', 'coat_size', 'notes'],
   Enterprises: ['name', 'district', 'activity', 'members', 'mentor', 'growth_plan', 'registered', 'notes'],
   Mentoring:   ['date', 'enterprise_id', 'mentor', 'topic', 'next_step'],
   Activities:  ['date', 'type', 'district', 'participants', 'female', 'notes']
