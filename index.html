@@ -6,6 +6,7 @@
 <title>Wetlands Monitoring, Evaluation and Learning</title>
 <meta name="claude:search" content="The sign-in page and monitoring backend for a youth-led wetlands restoration project. After signing in, staff add real field records such as water clarity, flow, wetland condition, people, enterprises and mentoring, and see live results, a site map, data quality checks and an organogram. Brown and lime Plant One Tree colours with the POT logo; also called an M&E dashboard or monitoring, evaluation and learning platform.">
 <link rel="icon" href="data:image/webp;base64,UklGRjwDAABXRUJQVlA4IDADAADQEACdASpAAEAAPm0wk0akIyGhKBgNUIANiWQAz1wmgJkcPuwD4FH3Ab53n0uhm6jn0APLW9mH9sPSjeUoMDtULhJlrQI9Uf9Uxms3glhfj2uJpv+klTT/Jgdwjy2fo5z4Wm1mwlz65vkEDgkNnqhThgm8u7lDlNBv/0vOU0Y/A/V//dTL8D5PEEjmm7jcgAD+/xIhzqMnUJTRdh3J6zCffUqcPB4hfdSJPVuxOVvEuIBdAe5d3l5AsL8FK1Q8L5s3O4bWYujtZjZ54aK1p/EkonEjQfB3Z3/IYGhPyJUC4KPLi2CJXzeYhFotzEWnB0Oz3jdCtqEOxx8ffay1lgLx4bbtKS6Abqx8xdIf23Kf/8fuMdt8kCmX+DaQ4WNFZ/G3H91bQVBl7DHorZ+1mE5ss9xP0V/Dt8iJGPA0hWaqH6ySnv5pOWvVNvWTUGICLea1N+moQA5RT2Osh1oDi8uBDnMooYARbnJhlnfgLCoHYfmvl1VNO+ZMdjA3jAZSI5Jb2gwExVlWQFJC3/evIvPkdfxBW/KCjrV/aYvDZPrS5Isez4DcXYY/3fZES2xqk8Yr+2wUUk1ARl3A+j+8eIDXxGQWV7vtBFuqetZEdla/Mbn/0jP6lutmToP7Tlweg0R04tyBnbpTMpclWXQfmzdlsMbByWFf6lFjycAy7Q5v6YYTWXDnroLFCYn8llXmqOEoH3QGmLEYT7wk1om7lpc65/ThCciAc3FpAykc8X7k/A1d0LgkRBeI2q9dp3mYjKOO7zkmKjx73vL75pyzN9UwYdYxZ5uP9dzLwVtIDe/LYzhrDoPTffOZQumeBUX+B/M2IpvJla+8gi9yGdy7igYP1bt+FuOEktxybgJKuBEnUA4Ek5IM3eSr72EmxZ5eihe83B15oXN7dE3lQmh1g8tG0DnPTR8seY7TBDrrlQqIUeJKlr4LI752MamFqbJ7sxPXxSEbVGVQuHG0yTh/Zmx5VsjYaWPwOIFk6ZCC7zsENl7EjfGN6cCRj/P83CZyBkF37GdbI1OY3tDenVHshdovYR+mXY1lE7hvGaqNUxhyB8qBjuUHFW/A4UyE8PuQAAA=">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -158,15 +159,17 @@ main{padding:24px 0 60px}.view{display:none}.view.on{display:block}
 <style>
 .mapgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
 @media(max-width:860px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
-#map{width:100%;height:auto;display:block}
-#map .pin{cursor:pointer}#map .pin:focus{outline:none}#map .pin:focus circle{stroke:var(--acc);stroke-width:4}
+#lmap{width:100%;height:520px;border-radius:10px;z-index:0}
+@media(max-width:600px){#lmap{height:400px}}
+.leaflet-container{font:inherit}.dlabel{background:none;border:0;box-shadow:none;font-weight:600;color:#1d1710;text-shadow:0 0 3px #fff,0 0 3px #fff}.dlabel.proj{font-size:14px}.dlabel.other{font-size:11px;color:#5a5047}
+.leaflet-tooltip.dlabel::before{display:none}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 </style>
 <section class="view" id="v-sites">
  <h2 id="sitesHead">Monitoring wetlands</h2>
- <p class="note">Target: 8 sites, 2 per district. Sites appear on the map once their GPS is entered. The map outline is schematic.</p>
+ <p class="note">Target: 8 sites, 2 per district. Sites appear on the map once their GPS is entered. Switch between Map and Satellite with the layer button on the map; the four project districts are highlighted.</p>
  <div class="mapgrid">
-  <div class="panel"><svg id="map" viewBox="0 0 600 520" role="img" aria-label="Schematic map of Lesotho with the monitoring sites"></svg>
+  <div class="panel"><div id="lmap" role="region" aria-label="Map of Lesotho with district boundaries and monitoring sites"></div>
    <div class="legend"><span><i style="background:var(--good)"></i>Clarity 60 cm or more</span><span><i style="background:var(--warn)"></i>40 to 59 cm</span><span><i style="background:var(--bad)"></i>Below 40 cm</span><span><i style="background:var(--mut)"></i>No reading yet</span></div></div>
   <div class="panel" id="siteCard"></div>
  </div>
@@ -263,6 +266,7 @@ main{padding:24px 0 60px}.view{display:none}.view.on{display:block}
 </section>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 // PASTE the Apps Script web app link here (it ends in /exec):
@@ -390,16 +394,38 @@ function renderOverview(){
   return `<li><span class="note">${esc(String(r.created).slice(5,16).replace('T',' '))}</span><span><b>${esc(SCHEMA[t].label)}</b> · ${d} ${tg}<br><span class="note">${r.source==='kobo'?'From KoboToolbox':'Added on dashboard'}</span></span></li>`}).join(''):'<li><span></span><span class="note">Records will appear here as they are added.</span></li>';
 }
 
-const lso=[[27.0,-29.6],[27.4,-29.0],[27.75,-28.9],[28.1,-28.65],[28.6,-28.6],[29.0,-28.9],[29.35,-29.1],[29.45,-29.4],[29.2,-29.9],[28.6,-30.1],[28.2,-30.55],[27.9,-30.6],[27.4,-30.3],[27.2,-30.0]];
-const px=([lo,la])=>[(lo-26.9)/2.7*600,(-28.5-la)/2.2*520];
+/* ---------- map (Leaflet: Map and Satellite) ---------- */
+let LMAP=null,SITES_LAYER=null;
+function initMap(){
+ if(LMAP||typeof L==='undefined')return;
+ LMAP=L.map('lmap',{zoomSnap:0.25,scrollWheelZoom:false}).fitBounds([[-30.68,27.01],[-28.57,29.46]]);
+ const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
+ const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}),
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]);
+ osm.addTo(LMAP);
+ L.control.layers({'Map':osm,'Satellite':sat},null,{collapsed:false}).addTo(LMAP);
+ L.control.scale({imperial:false}).addTo(LMAP);
+ LMAP.attributionControl.addAttribution('District boundaries © amCharts');
+ SITES_LAYER=L.layerGroup().addTo(LMAP);
+ fetch('districts.json').then(r=>r.json()).then(g=>{
+  L.geoJSON(g,{style:f=>{const p=D.includes(f.properties.name);return{color:p?'#5a3e2b':'#7a6e62',weight:p?2.5:1,fillColor:p?'#c3d75e':'#ffffff',fillOpacity:p?0.28:0.04,dashArray:p?null:'4 4'}},
+   onEachFeature:(f,l)=>{const p=D.includes(f.properties.name);l.bindTooltip(f.properties.name,{permanent:true,direction:'center',className:'dlabel '+(p?'proj':'other')})}}).addTo(LMAP);
+ }).catch(()=>{});
+ drawSitesOnMap();
+}
+function drawSitesOnMap(){
+ if(!LMAP||!SITES_LAYER)return;SITES_LAYER.clearLayers();
+ tbl('Sites').filter(s=>num(s.lat)!=null&&num(s.lon)!=null).forEach(s=>{
+  const c=latest(tbl('Clarity'),s.id),st=stat(c?avg2(c):null);
+  const col={g:'#0aac23',w:'#fbb315',b:'#dc3c3d','':'#8a8078'}[st[0]];
+  L.circleMarker([+s.lat,+s.lon],{radius:10,color:'#fff',weight:3,fillColor:col,fillOpacity:1}).bindTooltip(s.name).on('click',()=>showSite(s.id)).addTo(SITES_LAYER);
+ });
+}
 let SEL=null;
 function renderSites(){
  const sites=tbl('Sites');
  $('sitesHead').textContent=sites.length?`${sites.length} of 8 monitoring wetlands registered`:'No sites registered yet';
- const pins=sites.filter(s=>num(s.lat)!=null&&num(s.lon)!=null);
- $('map').innerHTML=`<path d="M${lso.map(p=>px(p).map(n=>n.toFixed(0)).join(',')).join('L')}Z" fill="color-mix(in srgb,var(--lime) 22%,transparent)" stroke="var(--mut)" stroke-width="1.5"/>`+
-  [['Berea',27.55,-29.32],['Leribe',28.2,-28.7],['Thaba-Tseka',28.55,-29.75],['Mokhotlong',29.15,-28.88]].map(([d,lo,la])=>{const [x,y]=px([lo,la]);return `<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--mut)">${d}</text>`}).join('')+
-  pins.map(s=>{const [x,y]=px([+s.lon,+s.lat]),c=latest(tbl('Clarity'),s.id);return `<g class="pin" tabindex="0" role="button" data-id="${esc(s.id)}" aria-label="${esc(s.name)}"><circle cx="${x}" cy="${y}" r="13" fill="${stat(c?avg2(c):null)[2]}" stroke="var(--bg)" stroke-width="3"/><text x="${x}" y="${y+28}" text-anchor="middle" font-size="12" fill="var(--ink)">${esc(s.name)}</text></g>`}).join('');
+ drawSitesOnMap();
  if(!sites.length){$('siteCard').innerHTML=empty('Register the 8 wetlands to see them here.','Sites')}
  else{if(!SEL||!sites.find(s=>s.id===SEL))SEL=sites[0].id;showSite(SEL)}
  $('condT').innerHTML=tbl('Condition').length?'<thead><tr><th>Site</th><th>Date</th><th>Visit</th><th>Score</th><th>Vegetation</th><th>Bare ground</th><th>Gullies</th><th>Water</th><th>Grazing</th></tr></thead><tbody>'+
@@ -413,8 +439,6 @@ function showSite(id){
  <div class="kpis" style="margin:12px 0"><div class="kpi"><b>${v==null?'–':Math.round(v)+' cm'}</b><span>Latest clarity</span><br><span class="tag ${st[0]}">${st[1]}</span></div><div class="kpi"><b>${cd?score(cd):'–'}</b><span>Condition score</span></div><div class="kpi"><b>${visits}</b><span>Field records</span></div></div>
  <table><tr><th>Vegetation cover</th><td>${cd?esc(cd.vegetation_pct)+'%':'–'}</td></tr><tr><th>Bare ground</th><td>${cd?esc(cd.bare_pct)+'%':'–'}</td></tr><tr><th>Active gullies</th><td>${cd?esc(cd.gullies):'–'}</td></tr><tr><th>Water presence</th><td>${cd?esc(cd.water):'–'}</td></tr><tr><th>Grazing pressure</th><td>${cd?esc(cd.grazing):'–'}</td></tr><tr><th>Latest flow</th><td>${f?flowOf(f).q+' litres/s':'–'}</td></tr><tr><th>Baseline</th><td>${['Clarity','Condition'].some(t=>tbl(t).some(r=>r.site_id===id&&r.visit==='Baseline'))?'Done':'Not yet'}</td></tr><tr><th>Endline</th><td>${['Clarity','Condition'].some(t=>tbl(t).some(r=>r.site_id===id&&r.visit==='Endline'))?'Done':'Due February 2027'}</td></tr></table>`;
 }
-$('map').addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)showSite(g.dataset.id)});
-$('map').addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showSite(g.dataset.id)}});
 
 const flowOf=f=>{const h=num(f.head_rise_cm),w=num(f.width_m),d=num(f.depth_m);const v=h==null?null:Math.sqrt(2*9.81*h/100);return{v:v==null?'–':v.toFixed(2),q:v==null||w==null||d==null?'–':Math.round(v*w*d*1000)}};
 function renderWater(){
@@ -570,7 +594,7 @@ $('tabsT').innerHTML='<thead><tr><th>Tab</th><th>What it holds</th><th>Columns</
 
 /* ---------- routing ---------- */
 const views=['overview','add','sites','water','enterprise','ppe','team','quality','flow'];
-const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'overview';views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(v==='water'&&DATA)draw()};
+const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'overview';views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(v==='water'&&DATA)draw();if(v==='sites'){initMap();setTimeout(()=>LMAP&&LMAP.invalidateSize(),50)}};
 addEventListener('hashchange',route);route();
 pickType(TYPE,false);
 
