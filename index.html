@@ -500,7 +500,7 @@ function renderOverview(){
 
 /* ---------- map (Leaflet: Map and Satellite) ---------- */
 let LMAP=null,SITES_LAYER=null,FITTED=false;
-const LBL={'Berea':[-29.22,27.85],'Leribe':[-28.93,28.18],'Mokhotlong':[-29.25,29.0],'Thaba-Tseka':[-29.55,28.62],'Butha-Buthe':[-28.82,28.55],'Maseru':[-29.55,27.75],'Mafeteng':[-29.75,27.35],"Mohale's Hoek":[-30.15,27.75],'Quthing':[-30.35,27.9],"Qacha's Nek":[-30.0,28.55]};const LSO_B=[[-30.68,27.01],[-28.57,29.46]];
+const LBL={'Berea':[-29.3,27.98],'Leribe':[-29.0,28.3],'Mokhotlong':[-29.47,28.98],'Thaba-Tseka':[-29.7,28.45],'Butha-Buthe':[-28.82,28.55],'Maseru':[-29.55,27.75],'Mafeteng':[-29.75,27.35],"Mohale's Hoek":[-30.15,27.75],'Quthing':[-30.35,27.9],"Qacha's Nek":[-30.0,28.55]};const LSO_B=[[-30.68,27.01],[-28.57,29.46]];
 function fitMap(){if(!LMAP)return;LMAP.invalidateSize();if(!FITTED&&$('lmap').clientWidth>0){LMAP.fitBounds(LSO_B);FITTED=true}}
 function initMap(){
  if(LMAP||typeof L==='undefined')return;
