@@ -18,6 +18,8 @@ const CONFIG = {
   SESSION_HOURS: 6,
   // 3) Secret word for the KoboToolbox REST Service link (?kobo=...). Change it before using Kobo.
   KOBO_KEY: 'change-me',
+  // 4) The YOMA Wetlands PPE registration Google Form (raincoat and gumboot sizes).
+  PPE_FORM_ID: '1XSyYGlUj8n0zuwEXj2W_NMkJwP_YvxyUsxArOpyq65c',
   CACHE_SECONDS: 15
 };
 
@@ -140,6 +142,7 @@ function getData(token) {
   if (hit) return JSON.parse(hit);
   const out = { updated: new Date().toISOString() };
   Object.keys(TABLES).forEach(function (t) { out[t] = readTab_(t); });
+  try { out.PPE = readPPE_(); } catch (err) { out.PPE = []; out.PPE_error = String(err.message || err); }
   try { cache.put('data', JSON.stringify(out), CONFIG.CACHE_SECONDS); } catch (err) { /* too big for cache */ }
   return out;
 }
@@ -187,6 +190,29 @@ function deleteRecord(token, type, id) {
   }
 }
 
+/* ---------- PPE registration form ---------- */
+/** Answers from the PPE Google Form, matched by question title. */
+function readPPE_() {
+  if (!CONFIG.PPE_FORM_ID) return [];
+  const pick = function (title) {
+    const t = title.toLowerCase();
+    if (/name/.test(t)) return 'name';
+    if (/district/.test(t)) return 'district';
+    if (/rain|coat/.test(t)) return 'coat_size';
+    if (/gum|boot|shoe/.test(t)) return 'boot_size';
+    if (/phone|contact|cell/.test(t)) return 'phone';
+    return '';
+  };
+  return FormApp.openById(CONFIG.PPE_FORM_ID).getResponses().map(function (r) {
+    const o = { submitted: Utilities.formatDate(r.getTimestamp(), 'Africa/Maseru', "yyyy-MM-dd'T'HH:mm") };
+    r.getItemResponses().forEach(function (ir) {
+      const k = pick(ir.getItem().getTitle());
+      if (k) o[k] = String(ir.getResponse()).trim();
+    });
+    return o;
+  });
+}
+
 /* ---------- KoboToolbox ---------- */
 /**
  * In Kobo: Project > Settings > REST Services > Register a new service.
@@ -220,6 +246,7 @@ function setup() {
   const ss = book_();
   ss.rename('Wetlands Monitoring, Evaluation and Learning data (POT)');
   Object.keys(TABLES).forEach(tab_);
+  Logger.log('PPE form responses: ' + readPPE_().length);
   const first = ss.getSheetByName('Sheet1');
   if (first && first.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(first);
   Logger.log('Tabs ready: ' + Object.keys(TABLES).join(', '));
