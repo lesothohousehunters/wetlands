@@ -314,7 +314,7 @@ function showLogin(msg){
  document.body.classList.add('locked');
  $('lgErr').textContent=msg||'';$('lgGo').disabled=false;$('lgGo').textContent='Sign in';
 }
-function start(){document.body.classList.remove('locked');load();if(timer)clearInterval(timer);timer=setInterval(load,EVERY)}
+function start(){document.body.classList.remove('locked');route();load();if(timer)clearInterval(timer);timer=setInterval(load,EVERY)}
 function load(){
  if(document.hidden||!TOKEN)return;
  call('getData',[TOKEN]).then(d=>{DATA=d;$('dot').className='dot';$('status').textContent='Live · updated '+new Date().toTimeString().slice(0,5);render()})
@@ -395,10 +395,11 @@ function renderOverview(){
 }
 
 /* ---------- map (Leaflet: Map and Satellite) ---------- */
-let LMAP=null,SITES_LAYER=null;
+let LMAP=null,SITES_LAYER=null,FITTED=false;const LSO_B=[[-30.68,27.01],[-28.57,29.46]];
+function fitMap(){if(!LMAP)return;LMAP.invalidateSize();if(!FITTED&&$('lmap').clientWidth>0){LMAP.fitBounds(LSO_B);FITTED=true}}
 function initMap(){
  if(LMAP||typeof L==='undefined')return;
- LMAP=L.map('lmap',{zoomSnap:0.25,scrollWheelZoom:false}).fitBounds([[-30.68,27.01],[-28.57,29.46]]);
+ LMAP=L.map('lmap',{zoomSnap:0.25,scrollWheelZoom:false}).fitBounds(LSO_B);
  const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
  const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}),
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]);
@@ -594,7 +595,7 @@ $('tabsT').innerHTML='<thead><tr><th>Tab</th><th>What it holds</th><th>Columns</
 
 /* ---------- routing ---------- */
 const views=['overview','add','sites','water','enterprise','ppe','team','quality','flow'];
-const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'overview';views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(v==='water'&&DATA)draw();if(v==='sites'){initMap();setTimeout(()=>LMAP&&LMAP.invalidateSize(),50)}};
+const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'overview';views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(v==='water'&&DATA)draw();if(v==='sites'&&!document.body.classList.contains('locked')){initMap();setTimeout(fitMap,60)}};
 addEventListener('hashchange',route);route();
 pickType(TYPE,false);
 
