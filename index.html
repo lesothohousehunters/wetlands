@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wetlands MEL backend</title>
-<meta name="claude:search" content="A prototype monitoring backend for a youth-led wetlands restoration project, with a live data feed, a map of monitoring sites, water clarity and flow analytics, an enterprise tracker, an organogram with user roles, and data quality checks. It looks like an operations dashboard with tabs, charts and tables on a deep teal header. Also called an M&E dashboard, MEL platform or project control room.">
+<meta name="claude:search" content="A prototype monitoring backend for a youth-led wetlands restoration project, with a live data feed, a map of monitoring sites, water clarity and flow analytics, an enterprise tracker, an organogram with user roles, and data quality checks. It looks like an operations dashboard with tabs, charts and tables on a brown header with the POT logo. Also called an M&E dashboard, MEL platform or project control room.">
+<link rel="icon" href="data:image/webp;base64,UklGRjwDAABXRUJQVlA4IDADAADQEACdASpAAEAAPm0wk0akIyGhKBgNUIANiWQAz1wmgJkcPuwD4FH3Ab53n0uhm6jn0APLW9mH9sPSjeUoMDtULhJlrQI9Uf9Uxms3glhfj2uJpv+klTT/Jgdwjy2fo5z4Wm1mwlz65vkEDgkNnqhThgm8u7lDlNBv/0vOU0Y/A/V//dTL8D5PEEjmm7jcgAD+/xIhzqMnUJTRdh3J6zCffUqcPB4hfdSJPVuxOVvEuIBdAe5d3l5AsL8FK1Q8L5s3O4bWYujtZjZ54aK1p/EkonEjQfB3Z3/IYGhPyJUC4KPLi2CJXzeYhFotzEWnB0Oz3jdCtqEOxx8ffay1lgLx4bbtKS6Abqx8xdIf23Kf/8fuMdt8kCmX+DaQ4WNFZ/G3H91bQVBl7DHorZ+1mE5ss9xP0V/Dt8iJGPA0hWaqH6ySnv5pOWvVNvWTUGICLea1N+moQA5RT2Osh1oDi8uBDnMooYARbnJhlnfgLCoHYfmvl1VNO+ZMdjA3jAZSI5Jb2gwExVlWQFJC3/evIvPkdfxBW/KCjrV/aYvDZPrS5Isez4DcXYY/3fZES2xqk8Yr+2wUUk1ARl3A+j+8eIDXxGQWV7vtBFuqetZEdla/Mbn/0jP6lutmToP7Tlweg0R04tyBnbpTMpclWXQfmzdlsMbByWFf6lFjycAy7Q5v6YYTWXDnroLFCYn8llXmqOEoH3QGmLEYT7wk1om7lpc65/ThCciAc3FpAykc8X7k/A1d0LgkRBeI2q9dp3mYjKOO7zkmKjx73vL75pyzN9UwYdYxZ5uP9dzLwVtIDe/LYzhrDoPTffOZQumeBUX+B/M2IpvJla+8gi9yGdy7igYP1bt+FuOEktxybgJKuBEnUA4Ek5IM3eSr72EmxZ5eihe83B15oXN7dE3lQmh1g8tG0DnPTR8seY7TBDrrlQqIUeJKlr4LI752MamFqbJ7sxPXxSEbVGVQuHG0yTh/Zmx5VsjYaWPwOIFk6ZCC7zsENl7EjfGN6cCRj/P83CZyBkF37GdbI1OY3tDenVHshdovYR+mXY1lE7hvGaqNUxhyB8qBjuUHFW/A4UyE8PuQAAA=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1517);--ink:light-dark(#0f1e20,#e8f0ef);--mut:light-dark(#5a6b6c,#9fb2b1);--line:light-dark(#e2e9e8,#243437);--card:light-dark(#f4f8f7,#132124);--deep:light-dark(#0e3b3f,#0a2b2e);--acc:light-dark(#d2861c,#f0a63c);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--good:#0aac23;--warn:#fbb315;--bad:light-dark(#dc3c3d,#eb6263)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1517);--ink:light-dark(#0f1e20,#e8f0ef);--mut:light-dark(#5a6b6c,#9fb2b1);--line:light-dark(#e2e9e8,#243437);--card:light-dark(#f4f8f7,#132124);--deep:light-dark(#5a3e2b,#3a281c);--acc:light-dark(#4f7a1a,#b8d43a);--lime:#c3d75e;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--good:#0aac23;--warn:#fbb315;--bad:light-dark(#dc3c3d,#eb6263)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -28,20 +29,20 @@ button,select,input{font:inherit;color:inherit}
 <body>
 
 <style>
-header{background:var(--deep);color:#eaf6f4}
+header{background:var(--deep);color:#fbf6ef;border-bottom:4px solid var(--lime)}
 .top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:16px 0 10px}
-.brand{font-family:"Space Grotesk";font-size:20px;font-weight:600}.brand small{display:block;font:13px Inter;color:#a8cdc8;font-weight:400}
-.live{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfe8e4}
+.brand{display:flex;align-items:center;gap:14px;font-family:"Space Grotesk";font-size:20px;font-weight:600}.brand small{display:block;font:13px Inter;color:#e6d9ca;font-weight:400}.logo{width:56px;height:56px;border-radius:50%;background:#fff;flex:none;padding:3px}
+.live{display:flex;align-items:center;gap:8px;font-size:14px;color:#eadfd2}
 .dot{width:10px;height:10px;border-radius:50%;background:#3ee07a;box-shadow:0 0 0 0 #3ee07a88;animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 10px #3ee07a00}}
 nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
-nav a{flex:none;color:#cfe8e4;text-decoration:none;padding:12px 14px;font-size:15px;border-bottom:3px solid transparent;min-height:44px}
-nav a[aria-current]{color:#fff;border-color:var(--acc);font-weight:600}
+nav a{flex:none;color:#eadfd2;text-decoration:none;padding:12px 14px;font-size:15px;border-bottom:3px solid transparent;min-height:44px}
+nav a[aria-current]{color:#fff;border-color:var(--lime);font-weight:600}
 </style>
 <header>
  <div class="wrap">
   <div class="top">
-   <div class="brand">Wetlands MEL · Plant One Tree<small>Youth-led wetlands restoration · Berea, Leribe, Mokhotlong, Thaba-Tseka · Dec 2026 – Feb 2027</small></div>
+   <div class="brand"><img class="logo" src="data:image/webp;base64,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" alt="Plant One Tree (POT) logo"><div>Wetlands MEL · Plant One Tree<small>Youth-led wetlands restoration · Berea, Leribe, Mokhotlong, Thaba-Tseka · Dec 2026 – Feb 2027</small></div></div>
    <div class="live"><span class="dot"></span><span id="liveTxt">Live · syncing from KoboToolbox</span></div>
   </div>
   <nav id="nav">
@@ -143,7 +144,7 @@ select{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--l
 <style>
 .org{display:flex;flex-direction:column;align-items:center;gap:0}
 .node{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-align:center;font-size:14px;max-width:260px}
-.node b{display:block;font-size:15px}.node span{color:var(--mut);font-size:13px}.node.lead2{background:var(--deep);color:#eaf6f4;border-color:var(--deep)}.node.lead2 span{color:#a8cdc8}
+.node b{display:block;font-size:15px}.node span{color:var(--mut);font-size:13px}.node.lead2{background:var(--deep);color:#fbf6ef;border-color:var(--deep)}.node.lead2 span{color:#e6d9ca}
 .vl{width:2px;height:18px;background:var(--line)}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;width:100%;position:relative;padding-top:18px;border-top:2px solid var(--line)}
 .row .node{max-width:none}
