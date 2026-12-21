@@ -15,7 +15,7 @@ const CONFIG = {
   // 2) Login: identical to the YOMA dashboard.
   LOGIN_USER: 'yoma@plantonetree.eco',
   PASSWORD_SHA256: '88949db1057176466d9f01f0b9ef3a2d9ef38bae02400af62657b7932bb4d45b',
-  SESSION_HOURS: 6,
+  SESSION_HOURS: 336, // 14 days, so field phones stay signed in offline
   // 3) Secret word for the KoboToolbox REST Service link (?kobo=...). Change it before using Kobo.
   KOBO_KEY: 'change-me',
   // 4) The YOMA Wetlands PPE registration Google Form (raincoat and gumboot sizes).
@@ -79,17 +79,30 @@ function login(user, pass) {
     throw new Error('Wrong username or password');
   }
   const token = Utilities.getUuid();
-  CacheService.getScriptCache().put('tok_' + token, '1', Math.min(21600, CONFIG.SESSION_HOURS * 3600));
+  const props = PropertiesService.getScriptProperties(), now = Date.now();
+  Object.keys(props.getProperties()).forEach(function (k) {
+    if (k.indexOf('tok_') === 0 && Number(props.getProperty(k)) < now) props.deleteProperty(k);
+  });
+  props.setProperty('tok_' + token, String(now + CONFIG.SESSION_HOURS * 3600 * 1000));
+  CacheService.getScriptCache().put('tok_' + token, '1', 21600);
   return token;
 }
 
 function logout(token) {
-  if (token) CacheService.getScriptCache().remove('tok_' + token);
+  if (token) {
+    CacheService.getScriptCache().remove('tok_' + token);
+    PropertiesService.getScriptProperties().deleteProperty('tok_' + token);
+  }
   return true;
 }
 
 function checkToken_(token) {
-  if (!token || !CacheService.getScriptCache().get('tok_' + token)) throw new Error('SIGN_IN_NEEDED');
+  if (!token) throw new Error('SIGN_IN_NEEDED');
+  const cache = CacheService.getScriptCache();
+  if (cache.get('tok_' + token)) return;
+  const until = Number(PropertiesService.getScriptProperties().getProperty('tok_' + token) || 0);
+  if (until < Date.now()) throw new Error('SIGN_IN_NEEDED');
+  cache.put('tok_' + token, '1', 21600);
 }
 
 /* ---------- data ---------- */

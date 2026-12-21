@@ -6,6 +6,9 @@
 <title>Wetlands Monitoring, Evaluation and Learning</title>
 <meta name="claude:search" content="The sign-in page and monitoring backend for a youth-led wetlands restoration project. After signing in, staff add real field records such as water clarity, flow, wetland condition, people, enterprises and mentoring, and see live results, a site map, data quality checks and an organogram. Brown and lime Plant One Tree colours with the POT logo; also called an M&E dashboard or monitoring, evaluation and learning platform.">
 <link rel="icon" href="data:image/webp;base64,UklGRjwDAABXRUJQVlA4IDADAADQEACdASpAAEAAPm0wk0akIyGhKBgNUIANiWQAz1wmgJkcPuwD4FH3Ab53n0uhm6jn0APLW9mH9sPSjeUoMDtULhJlrQI9Uf9Uxms3glhfj2uJpv+klTT/Jgdwjy2fo5z4Wm1mwlz65vkEDgkNnqhThgm8u7lDlNBv/0vOU0Y/A/V//dTL8D5PEEjmm7jcgAD+/xIhzqMnUJTRdh3J6zCffUqcPB4hfdSJPVuxOVvEuIBdAe5d3l5AsL8FK1Q8L5s3O4bWYujtZjZ54aK1p/EkonEjQfB3Z3/IYGhPyJUC4KPLi2CJXzeYhFotzEWnB0Oz3jdCtqEOxx8ffay1lgLx4bbtKS6Abqx8xdIf23Kf/8fuMdt8kCmX+DaQ4WNFZ/G3H91bQVBl7DHorZ+1mE5ss9xP0V/Dt8iJGPA0hWaqH6ySnv5pOWvVNvWTUGICLea1N+moQA5RT2Osh1oDi8uBDnMooYARbnJhlnfgLCoHYfmvl1VNO+ZMdjA3jAZSI5Jb2gwExVlWQFJC3/evIvPkdfxBW/KCjrV/aYvDZPrS5Isez4DcXYY/3fZES2xqk8Yr+2wUUk1ARl3A+j+8eIDXxGQWV7vtBFuqetZEdla/Mbn/0jP6lutmToP7Tlweg0R04tyBnbpTMpclWXQfmzdlsMbByWFf6lFjycAy7Q5v6YYTWXDnroLFCYn8llXmqOEoH3QGmLEYT7wk1om7lpc65/ThCciAc3FpAykc8X7k/A1d0LgkRBeI2q9dp3mYjKOO7zkmKjx73vL75pyzN9UwYdYxZ5uP9dzLwVtIDe/LYzhrDoPTffOZQumeBUX+B/M2IpvJla+8gi9yGdy7igYP1bt+FuOEktxybgJKuBEnUA4Ek5IM3eSr72EmxZ5eihe83B15oXN7dE3lQmh1g8tG0DnPTR8seY7TBDrrlQqIUeJKlr4LI752MamFqbJ7sxPXxSEbVGVQuHG0yTh/Zmx5VsjYaWPwOIFk6ZCC7zsENl7EjfGN6cCRj/P83CZyBkF37GdbI1OY3tDenVHshdovYR+mXY1lE7hvGaqNUxhyB8qBjuUHFW/A4UyE8PuQAAA=">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5a3e2b">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -177,12 +180,13 @@ td.click{color:var(--acc);font-weight:600;text-decoration:underline;text-underli
 #lmap{width:100%;height:520px;border-radius:10px;z-index:0}
 @media(max-width:600px){#lmap{height:400px}}
 .leaflet-container{font:inherit}.leaflet-popup-content{font-size:14px;line-height:1.7}
+.dl{white-space:nowrap;transform:translate(-50%,-50%);font:600 12px/1 Inter,sans-serif;color:#4a4038;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}.dl.p{font:800 15px/1 'Space Grotesk',Inter,sans-serif;color:#2b1d12;text-transform:uppercase;letter-spacing:.04em;background:#c3d75e;padding:5px 9px;border-radius:6px;border:2px solid #3a281c;text-shadow:none;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .stop{width:30px;height:30px;border-radius:50%;background:#d2861c;color:#fff;font:700 14px/26px Inter,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}.stop.home{background:#5a3e2b}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 </style>
 <section class="view" id="v-sites">
  <h2 id="sitesHead">Monitoring wetlands</h2>
- <p class="note">Target: 8 sites, 2 per district. The four districts we visit are outlined in bold; the orange route shows the 26–30 December field trip (town positions are approximate). Click a district, stop or site for details, and switch between Map and Satellite at the top right.</p>
+ <p class="note">Target: 8 sites, 2 per district. The four districts we visit are outlined in bold; the orange route shows the 26–30 December field trip (town positions are approximate). Click a district, stop or site for details, and switch between Map and Satellite at the top right. Each name appears once; turn on Towns and villages to see place names instead of district names.</p>
  <div class="mapgrid">
   <div class="panel"><div id="lmap" role="region" aria-label="Map of Lesotho with district boundaries and monitoring sites"></div>
    <div class="legend"><span><i style="background:#c3d75e;border:2px solid #3a281c;border-radius:3px"></i><b>Districts we visit</b></span><span><i style="background:#d2861c"></i>Field trip stops 1–4, 26–30 Dec</span><span><i style="background:var(--good)"></i>Clarity 60 cm or more</span><span><i style="background:var(--warn)"></i>40 to 59 cm</span><span><i style="background:var(--bad)"></i>Below 40 cm</span><span><i style="background:var(--mut)"></i>No reading yet</span></div></div>
@@ -276,6 +280,13 @@ td.click{color:var(--acc);font-weight:600;text-decoration:underline;text-underli
  <h2>Where the data goes</h2>
  <p class="note">Everything is free: Google Sheets, Google Apps Script and GitHub Pages, with KoboToolbox for field phones.</p>
  <div class="steps" id="steps"></div>
+ <h3>Working without internet</h3>
+ <ul style="font-size:15px;line-height:1.7;margin-top:0">
+  <li><b>Before the trip:</b> open wetlands.plantonetree.eco and sign in once while connected. The phone keeps the site, the site list and the map of the areas you have viewed. Sign-in lasts 14 days on that device.</li>
+  <li><b>In the field:</b> Add data works with no signal. Each record is <b>saved on the phone</b> and marked "Waiting to send"; the header shows how many are waiting. GPS works without internet.</li>
+  <li><b>Back in signal:</b> waiting records are sent automatically, in order, as soon as the phone is online. Do not clear the browser's data or use a private window before they are sent.</li>
+  <li><b>Larger teams:</b> youth data collectors can use the KoboCollect app instead (offline forms with photos and GPS); its records arrive here through the KoboToolbox link.</li>
+ </ul>
  <h3>Google Sheet tabs</h3>
  <div class="scroll"><table class="stack" id="tabsT"></table></div>
 </section>
@@ -323,6 +334,29 @@ function call(fn,args){
   .then(r=>r.json()).then(j=>{if(j.error)throw new Error(j.error);return j.result});
 }
 const getTok=()=>{try{return localStorage.getItem('wetTok')||''}catch(e){return ''}};
+/* ---------- working offline ---------- */
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const outbox=()=>LS.get('wetOutbox',[]);
+const isNet=err=>!navigator.onLine||/Failed to fetch|NetworkError|Load failed|network/i.test(String(err&&err.message||err));
+function setStatus(){
+ const n=outbox().length,off=!navigator.onLine;
+ $('dot').className='dot'+(off||n?' off':'');
+ $('status').textContent=(off?'Offline':'Live'+(DATA&&DATA.updated?' · updated '+new Date().toTimeString().slice(0,5):''))+(n?` · ${n} record${n>1?'s':''} waiting to send`:'');
+}
+function cacheLists(d){LS.set('wetLists',{Sites:(d.Sites||[]).map(s=>({id:s.id,name:s.name,district:s.district,lat:s.lat,lon:s.lon})),Enterprises:(d.Enterprises||[]).map(e=>({id:e.id,name:e.name,district:e.district}))})}
+function offlineData(){const c=LS.get('wetLists',{});const d={offline:true,PPE:[]};Object.keys(SCHEMA).forEach(t=>d[t]=c[t]||[]);return d}
+let FLUSHING=false;
+async function flush(){
+ if(FLUSHING||!navigator.onLine||!TOKEN)return;let q=outbox();if(!q.length)return;FLUSHING=true;
+ try{
+  while(q.length){const it=q[0];
+   try{await call('addRecord',[TOKEN,it.type,it.rec]);q.shift();LS.set('wetOutbox',q)}
+   catch(err){const m=String(err.message||err);if(m.indexOf('SIGN_IN_NEEDED')>=0){TOKEN='';setTok('');showLogin(`Sign in again to send ${q.length} record${q.length>1?'s':''} saved on this device.`)}break}
+  }
+ }finally{FLUSHING=false;setStatus()}
+ if(!outbox().length&&TOKEN)load();
+}
+addEventListener('online',()=>{setStatus();flush();load()});addEventListener('offline',setStatus);
 const setTok=v=>{try{v?localStorage.setItem('wetTok',v):localStorage.removeItem('wetTok')}catch(e){}};
 
 function showLogin(msg){
@@ -330,19 +364,23 @@ function showLogin(msg){
  document.body.classList.add('locked');
  $('lgErr').textContent=msg||'';$('lgGo').disabled=false;$('lgGo').textContent='Sign in';
 }
-function start(){document.body.classList.remove('locked');route();load();if(timer)clearInterval(timer);timer=setInterval(load,EVERY)}
+function start(){document.body.classList.remove('locked');route();setStatus();load();if(timer)clearInterval(timer);timer=setInterval(load,EVERY)}
 function load(){
  if(document.hidden||!TOKEN)return;
- call('getData',[TOKEN]).then(d=>{DATA=d;$('dot').className='dot';$('status').textContent='Live · updated '+new Date().toTimeString().slice(0,5);render()})
- .catch(err=>{const m=err.message||String(err);if(m.indexOf('SIGN_IN_NEEDED')>=0){TOKEN='';setTok('');showLogin('Please sign in again.');return}
+ if(!navigator.onLine){if(!DATA){DATA=offlineData();render()}setStatus();return}
+ if(outbox().length&&!FLUSHING){flush();return}
+ call('getData',[TOKEN]).then(d=>{DATA=d;cacheLists(d);setStatus();render()})
+ .catch(err=>{const m=err.message||String(err);if(m.indexOf('SIGN_IN_NEEDED')>=0){TOKEN='';setTok('');showLogin(outbox().length?'Sign in again to send the records saved on this device.':'Please sign in again.');return}
+  if(isNet(err)){if(!DATA){DATA=offlineData();render()}setStatus();return}
   $('dot').className='dot off';$('status').textContent='Cannot load: '+m});
 }
 $('lgShow').onclick=function(){const p=$('lgPass');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'Show':'Hide'};
 $('lgForm').onsubmit=ev=>{
  ev.preventDefault();
  const b=$('lgGo');b.disabled=true;b.textContent='Signing in…';$('lgErr').textContent='';
- call('login',[$('lgUser').value,$('lgPass').value]).then(tok=>{TOKEN=tok;setTok(tok);$('lgPass').value='';start()})
- .catch(err=>{const m=err.message||String(err);showLogin(m.indexOf('Wrong')>=0?'Wrong username or password.':'Cannot sign in: '+m)});
+ if(!navigator.onLine){showLogin('You are offline. Sign in once while connected; this device then keeps working offline for 14 days.');return}
+ call('login',[$('lgUser').value,$('lgPass').value]).then(tok=>{TOKEN=tok;setTok(tok);$('lgPass').value='';start();flush()})
+ .catch(err=>{const m=err.message||String(err);showLogin(m.indexOf('Wrong')>=0?'Wrong username or password.':isNet(err)?'No internet connection. Try again when connected.':'Cannot sign in: '+m)});
 };
 $('signOut').onclick=()=>{if(TOKEN)call('logout',[TOKEN]).catch(()=>{});TOKEN='';setTok('');DATA=null;showLogin('')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
@@ -461,23 +499,28 @@ function renderOverview(){
 }
 
 /* ---------- map (Leaflet: Map and Satellite) ---------- */
-let LMAP=null,SITES_LAYER=null,FITTED=false;const LSO_B=[[-30.68,27.01],[-28.57,29.46]];
+let LMAP=null,SITES_LAYER=null,FITTED=false;
+const LBL={'Berea':[-29.22,27.85],'Leribe':[-28.93,28.18],'Mokhotlong':[-29.25,29.0],'Thaba-Tseka':[-29.55,28.62],'Butha-Buthe':[-28.82,28.55],'Maseru':[-29.55,27.75],'Mafeteng':[-29.75,27.35],"Mohale's Hoek":[-30.15,27.75],'Quthing':[-30.35,27.9],"Qacha's Nek":[-30.0,28.55]};const LSO_B=[[-30.68,27.01],[-28.57,29.46]];
 function fitMap(){if(!LMAP)return;LMAP.invalidateSize();if(!FITTED&&$('lmap').clientWidth>0){LMAP.fitBounds(LSO_B);FITTED=true}}
 function initMap(){
  if(LMAP||typeof L==='undefined')return;
  LMAP=L.map('lmap',{zoomSnap:0.25,scrollWheelZoom:false}).fitBounds(LSO_B);
- const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
- const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}),
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]);
+ // base maps WITHOUT place names, so every name on the map is drawn once, by us
+ const osm=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'});
+ const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'});
+ const places=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',pane:'shadowPane'});
+ const NAMES=L.layerGroup();
  osm.addTo(LMAP);
  L.control.scale({imperial:false}).addTo(LMAP);
  LMAP.attributionControl.addAttribution('District boundaries © amCharts');
  SITES_LAYER=L.layerGroup().addTo(LMAP);
  fetch('districts.json').then(r=>r.json()).then(g=>{
   L.geoJSON(g,{style:f=>{const p=D.includes(f.properties.name);return{color:p?'#3a281c':'#8a8078',weight:p?4:1,fillColor:p?'#c3d75e':'#1d1710',fillOpacity:p?0.4:0.22,dashArray:p?null:'4 4'}},
-   onEachFeature:(f,l)=>{const n=f.properties.name,p=D.includes(n);l.bindTooltip(n+(p?' · project district':''),{sticky:true});
+   onEachFeature:(f,l)=>{const n=f.properties.name,p=D.includes(n);
+    L.marker(LBL[n]||l.getBounds().getCenter(),{interactive:false,keyboard:false,icon:L.divIcon({className:'dl'+(p?' p':''),html:esc(n),iconSize:null})}).addTo(NAMES);
     l.on('mouseover',()=>l.setStyle({weight:p?6:2,fillOpacity:p?0.55:0.3}));l.on('mouseout',()=>l.setStyle({weight:p?4:1,fillOpacity:p?0.4:0.22}));
     l.on('click',e=>L.popup({maxWidth:300}).setLatLng(e.latlng).setContent(districtPopup(n)).openOn(LMAP));}}).addTo(LMAP);
+ NAMES.addTo(LMAP);
  }).catch(()=>{});
  // field trip 26-30 December 2026: numbered stops and route
  const T=[['Maseru','Start and finish','26 and 30 Dec',-29.310,27.480,0],['Berea · Teyateyaneng','Travel, overnight and district activities','26–27 Dec',-29.149,27.749,1],['Leribe · Hlotse','Travel and district activities','28 Dec',-28.871,28.044,2],['Thaba-Tseka','District activities','29 Dec',-29.522,28.608,3],['Mokhotlong','District activities, then return to Maseru','29–30 Dec',-29.289,29.065,4]];
@@ -486,7 +529,8 @@ function initMap(){
  T.forEach(t=>L.marker([t[3],t[4]],{icon:L.divIcon({className:'',html:`<div class="stop${t[5]?'':' home'}">${t[5]||'M'}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),title:t[0],keyboard:true})
   .bindPopup(`<b>${t[5]?'Stop '+t[5]+' · ':''}${esc(t[0])}</b><br>${esc(t[2])}<br>${esc(t[1])}`).addTo(tripL));
  tripL.addTo(LMAP);LMAP._trip=tripL;
- L.control.layers({'Map':osm,'Satellite':sat},{'Field trip 26–30 Dec':tripL},{collapsed:false}).addTo(LMAP);
+ L.control.layers({'Map':osm,'Satellite':sat},{'District names':NAMES,'Field trip 26–30 Dec':tripL,'Towns and villages':places},{collapsed:false}).addTo(LMAP);
+ LMAP.on('overlayadd',e=>{if(e.layer===places&&LMAP.hasLayer(NAMES))LMAP.removeLayer(NAMES)});LMAP.on('overlayremove',e=>{if(e.layer===places&&!LMAP.hasLayer(NAMES))NAMES.addTo(LMAP)});
  drawSitesOnMap();
 }
 function districtPopup(d){
@@ -644,6 +688,7 @@ function pickType(t,go=true){
   if(ty==='area')return `<div class="wide">${lab}<textarea id="${id}" name="${k}" rows="2"></textarea></div>`;
   if(ty==='site'||ty==='ent'||ty.startsWith('sel:'))return `<div>${lab}<select id="${id}" name="${k}">${opts(ty)}</select></div>`;
   return `<div>${lab}<input id="${id}" name="${k}" ${ty==='num'?'type="number" step="any" inputmode="decimal"':ty==='date'?`type="date" value="${today()}" max="${today()}"`:'type="text"'}></div>`}).join('')+(t==='Clarity'||t==='Flow'?'<div class="calc" id="calc"></div>':'');
+ if(t==='Sites')$('recForm').insertAdjacentHTML('beforeend','<div class="wide"><button type="button" class="save" id="gpsBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">Use my phone\'s GPS for latitude and longitude</button> <span class="note" id="gpsMsg">Works without internet; stand in the middle of the wetland.</span></div>');
  $('saveMsg').textContent='';calc();renderRecent();
  if(go&&location.hash!=='#add')location.hash='add';
 }
@@ -653,31 +698,42 @@ function calc(){
  if(TYPE==='Flow'){const f=flowOf({head_rise_cm:v('head_rise_cm'),width_m:v('width_m'),depth_m:v('depth_m')});c.textContent=f.v==='–'?'':`Velocity ${f.v} m/s · Flow ${f.q} litres/s`}
 }
 $('recForm').addEventListener('input',calc);
+$('recForm').addEventListener('click',e=>{if(e.target.id!=='gpsBtn')return;const m=$('gpsMsg');
+ if(!navigator.geolocation){m.textContent='This device cannot give a GPS position.';return}
+ m.textContent='Finding position…';navigator.geolocation.getCurrentPosition(p=>{$('f_lat').value=p.coords.latitude.toFixed(5);$('f_lon').value=p.coords.longitude.toFixed(5);m.textContent=`Position set (accurate to about ${Math.round(p.coords.accuracy)} m).`},
+ err=>{m.textContent='No GPS position: '+err.message},{enableHighAccuracy:true,timeout:30000,maximumAge:0})});
 $('saveBtn').onclick=()=>{
  const S=SCHEMA[TYPE],rec={};let miss=[];
  S.f.forEach(([k,l,ty,req])=>{const el=$('f_'+k);rec[k]=el?el.value.trim():'';if(req&&!rec[k])miss.push(l)});
  if(miss.length){$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Please fill in: '+miss.join(', ');return}
  if(TYPE==='People'&&num(rec.age)!=null&&num(rec.age)<18){$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Do not register anyone under 18.';return}
  const b=$('saveBtn');b.disabled=true;$('saveMsg').style.color='var(--mut)';$('saveMsg').textContent='Saving…';
- call('addRecord',[TOKEN,TYPE,rec]).then(()=>{$('saveMsg').style.color='var(--acc)';$('saveMsg').textContent='Saved.';
-  S.f.forEach(([k,l,ty])=>{const el=$('f_'+k);if(el&&!['date','site_id','visit','district','role','type','enterprise_id','mentor'].includes(k))el.value=''});calc();
-  return call('getData',[TOKEN]).then(d=>{DATA=d;render()})})
- .catch(err=>{$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Not saved: '+(err.message||err)}).finally(()=>b.disabled=false);
+ const clear=()=>{S.f.forEach(([k,l,ty])=>{const el=$('f_'+k);if(el&&!['date','site_id','visit','district','role','type','enterprise_id','mentor'].includes(k))el.value=''});calc()};
+ const keep=why=>{const q=outbox();q.push({type:TYPE,rec,at:new Date().toISOString(),id:'q'+Date.now()});LS.set('wetOutbox',q);clear();
+  $('saveMsg').style.color='var(--acc)';$('saveMsg').textContent=`Saved on this device${why}. It will be sent automatically when there is internet.`;setStatus();renderRecent()};
+ if(!navigator.onLine){keep(' (no internet)');b.disabled=false;return}
+ call('addRecord',[TOKEN,TYPE,rec]).then(()=>{$('saveMsg').style.color='var(--acc)';$('saveMsg').textContent='Saved.';clear();
+  return call('getData',[TOKEN]).then(d=>{DATA=d;cacheLists(d);render()})})
+ .catch(err=>{const m=String(err.message||err);
+  if(isNet(err))keep(' (connection lost)');
+  else if(m.indexOf('SIGN_IN_NEEDED')>=0){keep('');TOKEN='';setTok('');showLogin('Your sign-in expired. Sign in again to send the records saved on this device.')}
+  else{$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Not saved: '+m}}).finally(()=>b.disabled=false);
 };
 function renderRecent(){
- const S=SCHEMA[TYPE],rows=[...tbl(TYPE)].sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+ const S=SCHEMA[TYPE],waiting=outbox().filter(q=>q.type===TYPE).map(q=>({...q.rec,id:q.id,created:q.at,source:'device'})),rows=[...waiting,...[...tbl(TYPE)].sort((a,b)=>String(b.created).localeCompare(String(a.created)))];
  $('recentHead').textContent=`${S.label} records (${rows.length})`;
  const show=S.f.filter(f=>f[2]!=='area').slice(0,6);
  const val=(r,[k,l,ty])=>ty==='site'?siteName(r[k]):ty==='ent'?entName(r[k]):r[k];
- $('recentT').innerHTML=rows.length?`<thead><tr>${show.map(f=>`<th>${esc(f[1])}</th>`).join('')}<th>Source</th><th></th></tr></thead><tbody>`+rows.map(r=>`<tr${dra(dk(()=>openRecord(TYPE,r)))}>${show.map(f=>`<td>${esc(val(r,f))}</td>`).join('')}<td>${r.source==='kobo'?'Kobo':'Dashboard'}</td><td><button class="del" type="button" data-id="${esc(r.id)}">Delete</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No records yet.</td></tr></tbody>';
+ $('recentT').innerHTML=rows.length?`<thead><tr>${show.map(f=>`<th>${esc(f[1])}</th>`).join('')}<th>Source</th><th></th></tr></thead><tbody>`+rows.map(r=>`<tr${dra(dk(()=>openRecord(TYPE,r)))}>${show.map(f=>`<td>${esc(val(r,f))}</td>`).join('')}<td>${r.source==='device'?'<span class="tag w">Waiting to send</span>':r.source==='kobo'?'Kobo':r.source==='import'?'Imported':'Dashboard'}</td><td><button class="del" type="button" data-id="${esc(r.id)}">Delete</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No records yet.</td></tr></tbody>';
 }
 $('recentT').onclick=e=>{const b=e.target.closest('.del');if(!b)return;
  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete for good?';setTimeout(()=>{b.classList.remove('sure');b.textContent='Delete'},4000);return}
+ if(b.dataset.id.startsWith('q')){LS.set('wetOutbox',outbox().filter(q=>q.id!==b.dataset.id));setStatus();renderRecent();return}
  b.disabled=true;b.textContent='Deleting…';call('deleteRecord',[TOKEN,TYPE,b.dataset.id]).then(()=>call('getData',[TOKEN])).then(d=>{DATA=d;render()}).catch(err=>{b.disabled=false;b.textContent='Not deleted: '+(err.message||err)});
 };
 
 /* ---------- static: data flow ---------- */
-$('steps').innerHTML=[['1. Add data','On this dashboard (Add data), or on phones with KoboCollect, which works offline'],['2. Apps Script','Checks the login and saves each record'],['3. Google Sheet','One tab per record type; POT owns the data'],['4. Dashboard','Refreshes every 20 seconds while open'],['5. Reports','Download the sheet for UNICEF, ReNOKA and partners']].map(s=>`<div class="step"><b>${s[0]}</b><p>${s[1]}</p></div>`).join('');
+$('steps').innerHTML=[['1. Add data','On this dashboard (Add data) or with KoboCollect. Both work without internet: records wait on the device and send themselves later'],['2. Apps Script','Checks the login and saves each record'],['3. Google Sheet','One tab per record type; POT owns the data'],['4. Dashboard','Refreshes every 20 seconds while open'],['5. Reports','Download the sheet for UNICEF, ReNOKA and partners']].map(s=>`<div class="step"><b>${s[0]}</b><p>${s[1]}</p></div>`).join('');
 $('tabsT').innerHTML='<thead><tr><th>Tab</th><th>What it holds</th><th>Columns</th></tr></thead><tbody>'+Object.keys(SCHEMA).map(t=>`<tr><td><b>${t}</b></td><td>${esc(SCHEMA[t].help)}</td><td class="note">${SCHEMA[t].f.map(f=>f[0]).join(', ')}</td></tr>`).join('')+'</tbody>';
 
 /* ---------- routing ---------- */
@@ -687,6 +743,7 @@ addEventListener('hashchange',route);route();
 pickType(TYPE,false);
 
 /* ---------- start ---------- */
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 TOKEN=getTok();
 if(TOKEN)start();else showLogin(API_URL.indexOf('PASTE')===0?'The backend is not connected yet. See How data flows.':'');
 }
