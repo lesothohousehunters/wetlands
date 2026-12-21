@@ -81,7 +81,7 @@ nav a[aria-current]{color:#fff;border-color:var(--lime);font-weight:600}
    <div class="live"><span class="dot" id="dot"></span><span id="status">Connecting…</span><button class="out" id="signOut" type="button">Sign out</button></div>
   </div>
   <nav id="nav">
-   <a href="#overview">Overview</a><a href="#add">Add data</a><a href="#sites">Sites &amp; map</a><a href="#water">Water</a><a href="#enterprise">Youth &amp; enterprises</a><a href="#team">Organogram</a><a href="#quality">Data quality</a><a href="#flow">How data flows</a>
+   <a href="#overview">Overview</a><a href="#add">Add data</a><a href="#sites">Sites &amp; map</a><a href="#water">Water</a><a href="#enterprise">Youth &amp; enterprises</a><a href="#ppe">PPE</a><a href="#team">Organogram</a><a href="#quality">Data quality</a><a href="#flow">How data flows</a>
   </nav>
  </div>
 </header>
@@ -204,6 +204,20 @@ main{padding:24px 0 60px}.view{display:none}.view.on{display:block}
  </div>
  <h3 style="margin-top:24px">Enterprise register</h3>
  <div class="scroll"><table class="stack" id="entT"></table></div>
+</section>
+
+<section class="view" id="v-ppe">
+ <h2 id="ppeHead">PPE registration</h2>
+ <p class="note">Live from the "YOMA Wetlands PPE Reg Form" (Google Form). Budget: protective gear for 60 youth data collectors (15 per district) and 6 POT staff.</p>
+ <div class="kpis" id="ppeK"></div>
+ <div class="two">
+  <div class="panel"><h3>Registrations by district</h3><div class="bars" id="ppeD"></div></div>
+  <div class="panel"><h3>Order list (project districts)</h3><div class="scroll"><table id="ppeO"></table></div><p class="note">Counts only people in Berea, Leribe, Mokhotlong and Thaba-Tseka, after removing duplicates.</p></div>
+ </div>
+ <h3 style="margin-top:24px">To check</h3>
+ <div class="scroll"><table class="stack" id="ppeC"></table></div>
+ <div class="sel" style="margin-top:24px"><h3 style="margin:0">All registrations</h3><input id="ppeQ" type="search" placeholder="Search name, district or phone" aria-label="Search registrations" style="min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:16px;flex:1;max-width:340px"></div>
+ <div class="scroll"><table class="stack" id="ppeT"></table></div>
 </section>
 
 <style>
@@ -346,7 +360,7 @@ function flags(){
 const fieldTotal=()=>['Clarity','Flow','Condition','Sites','People'].reduce((a,t)=>a+tbl(t).length,0);
 
 /* ---------- render ---------- */
-function render(){if(!DATA)return;renderOverview();renderSites();renderWater();renderEnt();renderTeam();renderQuality();renderRecent()}
+function render(){if(!DATA)return;renderOverview();renderSites();renderWater();renderEnt();renderPPE();renderTeam();renderQuality();renderRecent()}
 
 function renderOverview(){
  const sites=tbl('Sites'),base=sitesWith('Baseline'),end=sitesWith('Endline'),ppl=tbl('People');
@@ -469,6 +483,38 @@ function renderQuality(){
  $('flagT').innerHTML=fl.length?'<thead><tr><th>Record</th><th>Site or name</th><th>Date</th><th>Problem</th></tr></thead><tbody>'+fl.map(f=>`<tr><td>${esc(SCHEMA[f.type].label)}</td><td>${esc(f.type==='Sites'||f.type==='People'?f.r.name+(f.r.district?' · '+f.r.district:''):siteName(f.r.site_id))}</td><td>${esc(f.r.date||String(f.r.created).slice(0,10))}</td><td><span class="tag w">${esc(f.p)}</span></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No problems found.</td></tr></tbody>';
 }
 
+/* ---------- PPE ---------- */
+const digits=v=>String(v||'').replace(/\D/g,'');
+const normD=v=>{const t=String(v||'').toLowerCase().replace(/[^a-z]/g,'');return ({berea:'Berea',leribe:'Leribe',mokhotlong:'Mokhotlong',thabatseka:'Thaba-Tseka'})[t]||String(v||'').trim()};
+function ppeRows(){
+ const all=(DATA.PPE||[]).map(r=>({...r,district:normD(r.district),key:digits(r.phone).slice(-8)||String(r.name||'').toLowerCase().replace(/\s+/g,' ').trim()}));
+ const seen={},uniq=[],dups=[];
+ all.sort((a,b)=>String(a.submitted).localeCompare(String(b.submitted))).forEach(r=>{if(seen[r.key]){dups.push(r);seen[r.key]=r;const i=uniq.findIndex(u=>u.key===r.key);uniq[i]=r}else{seen[r.key]=r;uniq.push(r)}});
+ return{all,uniq,dups};
+}
+function renderPPE(){
+ if(DATA.PPE_error){$('ppeHead').textContent='PPE form not connected';$('ppeK').innerHTML=`<div class="empty">${esc(DATA.PPE_error)}</div>`;return}
+ const {all,uniq,dups}=ppeRows(),inP=uniq.filter(r=>D.includes(r.district)),out=uniq.filter(r=>!D.includes(r.district));
+ const col=tbl('People').filter(p=>p.role==='Data collector'),keys=new Set(col.map(p=>digits(p.phone).split('').slice(-8).join('')).filter(Boolean));
+ const notOnList=inP.filter(r=>!keys.has(digits(r.phone).slice(-8))),ppeKeys=new Set(uniq.map(r=>digits(r.phone).slice(-8)));
+ const missing=col.filter(p=>!ppeKeys.has(digits(p.phone).slice(-8)));
+ $('ppeHead').textContent=all.length?`${inP.length} people in the four project districts have registered for PPE`:'No PPE registrations yet';
+ $('ppeK').innerHTML=[[all.length,'Form responses',''],[uniq.length,'Different people',dups.length+' repeat submissions'],[inP.length+'/60','In project districts',''],[out.length,'Other districts','Outside the project area'],[col.length?missing.length:'–','Data collectors not yet registered',col.length?'of '+col.length+' on the youth list':'']].map(x=>`<div class="kpi"><b>${esc(x[0])}</b><span>${esc(x[1])}</span>${x[2]?`<br><em>${esc(x[2])}</em>`:''}</div>`).join('');
+ const byD={};uniq.forEach(r=>byD[r.district]=(byD[r.district]||0)+1);
+ $('ppeD').innerHTML=D.map(d=>bar(d,byD[d]||0,15,'',(byD[d]||0)>15?'var(--s2)':'var(--s1)')).join('')+Object.keys(byD).filter(d=>!D.includes(d)).map(d=>bar(d+' (outside project)',byD[d],15,'','var(--mut)',1)).join('');
+ const sizes=(k,order)=>{const c={};inP.forEach(r=>{const v=String(r[k]||'?').toUpperCase();c[v]=(c[v]||0)+1});return Object.keys(c).sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||(+a-+b)}).map(v=>[v,c[v]])};
+ const co=sizes('coat_size',['XS','S','M','L','XL','XXL','XXXL']),bo=sizes('boot_size',[]);
+ $('ppeO').innerHTML='<thead><tr><th>Raincoats</th><th>Qty</th><th>Gumboots</th><th>Qty</th></tr></thead><tbody>'+Array.from({length:Math.max(co.length,bo.length)},(_,i)=>`<tr><td>${co[i]?esc(co[i][0]):''}</td><td>${co[i]?co[i][1]:''}</td><td>${bo[i]?'Size '+esc(bo[i][0]):''}</td><td>${bo[i]?bo[i][1]:''}</td></tr>`).join('')+`<tr><td><b>Total</b></td><td><b>${inP.length}</b></td><td><b>Total</b></td><td><b>${inP.length}</b></td></tr></tbody>`;
+ const chk=[...dups.map(r=>[r,'Submitted more than once (latest answer kept)']),...out.map(r=>[r,'District outside the project']),...uniq.filter(r=>digits(r.phone).length&&digits(r.phone).length!==8&&digits(r.phone).length!==11).map(r=>[r,'Phone number not 8 digits']),...(col.length?notOnList.map(r=>[r,'Not on the youth leader list']):[]),...missing.map(p=>[{name:p.name,district:p.district,phone:p.phone,submitted:''},'On the youth list, no PPE registration'])];
+ $('ppeC').innerHTML=chk.length?'<thead><tr><th>Name</th><th>District</th><th>Phone</th><th>Issue</th></tr></thead><tbody>'+chk.map(([r,p])=>`<tr><td>${esc(r.name)}</td><td>${esc(r.district)}</td><td>${esc(r.phone)}</td><td><span class="tag w">${esc(p)}</span></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">Nothing to check.</td></tr></tbody>';
+ drawPPE();
+}
+function drawPPE(){
+ const q=$('ppeQ').value.toLowerCase(),rows=ppeRows().all.filter(r=>!q||[r.name,r.district,r.phone].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(b.submitted).localeCompare(String(a.submitted)));
+ $('ppeT').innerHTML=rows.length?'<thead><tr><th>Submitted</th><th>Name</th><th>District</th><th>Raincoat</th><th>Gumboots</th><th>Phone</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(String(r.submitted).replace('T',' '))}</td><td>${esc(r.name)}</td><td>${esc(r.district)}</td><td>${esc(r.coat_size)}</td><td>${esc(r.boot_size)}</td><td>${esc(r.phone)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No matches.</td></tr></tbody>';
+}
+$('ppeQ').addEventListener('input',()=>{if(DATA)drawPPE()});
+
 /* ---------- add data ---------- */
 let TYPE='Sites';
 $('types').innerHTML=Object.keys(SCHEMA).map(t=>`<button type="button" data-t="${t}">${SCHEMA[t].label}</button>`).join('');
@@ -523,7 +569,7 @@ $('steps').innerHTML=[['1. Add data','On this dashboard (Add data), or on phones
 $('tabsT').innerHTML='<thead><tr><th>Tab</th><th>What it holds</th><th>Columns</th></tr></thead><tbody>'+Object.keys(SCHEMA).map(t=>`<tr><td><b>${t}</b></td><td>${esc(SCHEMA[t].help)}</td><td class="note">${SCHEMA[t].f.map(f=>f[0]).join(', ')}</td></tr>`).join('')+'</tbody>';
 
 /* ---------- routing ---------- */
-const views=['overview','add','sites','water','enterprise','team','quality','flow'];
+const views=['overview','add','sites','water','enterprise','ppe','team','quality','flow'];
 const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'overview';views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(v==='water'&&DATA)draw()};
 addEventListener('hashchange',route);route();
 pickType(TYPE,false);
