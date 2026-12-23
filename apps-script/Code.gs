@@ -309,14 +309,26 @@ const VISITS = ['Baseline (December)', 'Monitoring (January)', 'Endline (Februar
 const DISTRICTS_ = ['Berea', 'Leribe', 'Mokhotlong', 'Thaba-Tseka'];
 const NOT_LISTED = 'Not on the list (write it below)';
 
+/** Google Forms refuse two identical choices, so people with the same name get (F)/(M) or a number. */
+function unique_(labels, extra) {
+  const count = {};
+  labels.forEach(function (l) { count[l] = (count[l] || 0) + 1; });
+  const seen = {};
+  return labels.map(function (l, i) {
+    let v = count[l] > 1 && extra[i] ? l + ' (' + extra[i] + ')' : l;
+    while (seen[v]) v = v + ' ' + (seen[v] + 1);
+    seen[v] = (seen[v] || 0) + 1;
+    return v;
+  });
+}
 function siteChoices_() {
-  const s = readTab_('Sites').map(function (x) { return x.name + ' · ' + x.district; }).sort();
-  return s.concat([NOT_LISTED]);
+  const rows = readTab_('Sites').sort(function (a, b) { return (a.name + a.district).localeCompare(b.name + b.district); });
+  return unique_(rows.map(function (x) { return x.name + ' · ' + x.district; }), rows.map(function (x) { return x.village; })).concat([NOT_LISTED]);
 }
 function collectorChoices_() {
-  const p = readTab_('People').filter(function (x) { return x.role === 'Data collector'; })
-    .map(function (x) { return x.name + ' · ' + x.district; }).sort();
-  return p.concat([NOT_LISTED]);
+  const rows = readTab_('People').filter(function (x) { return x.role === 'Data collector'; })
+    .sort(function (a, b) { return (a.district + a.name).localeCompare(b.district + b.name); });
+  return unique_(rows.map(function (x) { return x.name + ' · ' + x.district; }), rows.map(function (x) { return x.sex ? String(x.sex).charAt(0) : ''; })).concat([NOT_LISTED]);
 }
 
 function addCommon_(form) {
@@ -405,11 +417,11 @@ function onFieldForm(e) {
   const val = function (k) { return a[k] === undefined || a[k] === null ? '' : String(a[k]).trim(); };
   let collector = val('Your name');
   if (collector === NOT_LISTED) collector = val('Your name if not on the list');
-  collector = collector.split(' · ')[0];
+  collector = collector.replace(/ · [^·]*$/, '').trim();
   let site = val('Site'), siteId = '', note = '';
   if (site === NOT_LISTED) { note = 'Site written in: ' + val('Site name if not on the list'); }
   else {
-    const nm = site.split(' · ')[0], dist = site.split(' · ')[1];
+    const nm = site.split(' · ')[0], dist = String(site.split(' · ')[1] || '').replace(/ \(.*$/, '');
     const hit = readTab_('Sites').filter(function (x) { return x.name === nm && (!dist || x.district === dist); })[0];
     if (hit) siteId = hit.id; else note = 'Site not found: ' + site;
   }
