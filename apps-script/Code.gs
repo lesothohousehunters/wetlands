@@ -33,7 +33,9 @@ const TABLES = {
   Enterprises: ['name', 'district', 'activity', 'members', 'mentor', 'growth_plan', 'registered', 'notes'],
   Mentoring:   ['date', 'enterprise_id', 'mentor', 'topic', 'next_step'],
   Activities:  ['date', 'type', 'district', 'participants', 'female', 'notes'],
-  Media:       ['date', 'site_id', 'district', 'pilot', 'kind', 'title', 'file_id', 'mime', 'size_mb', 'notes']
+  Media:       ['date', 'site_id', 'district', 'pilot', 'kind', 'title', 'file_id', 'mime', 'size_mb', 'notes'],
+  // Sizes corrected by phone after the PPE form (the form answers stay as they were).
+  PPEFix:      ['key', 'name', 'boot_size', 'coat_size', 'notes']
 };
 const META = ['id', 'created', 'source'];
 
