@@ -86,7 +86,7 @@ nav a[aria-current]{color:#fff;border-color:var(--lime);font-weight:600}
    <div class="live"><span class="dot" id="dot"></span><span id="status">Connecting…</span><button class="out" id="signOut" type="button">Sign out</button></div>
   </div>
   <nav id="nav">
-   <a href="#overview">Overview</a><a href="#add">Add data</a><a href="#sites">Sites &amp; map</a><a href="#water">Water</a><a href="#health">Wetland health</a><a href="#enterprise">Youth &amp; enterprises</a><a href="#media">Photos &amp; videos</a><a href="#ppe">PPE</a><a href="#team">Organogram</a><a href="#quality">Data quality</a><a href="#flow">How data flows</a>
+   <a href="#overview">Overview</a><a href="#add">Add data</a><a href="#sites">Sites &amp; map</a><a href="#health">Wetland health</a><a href="#enterprise">Youth &amp; enterprises</a><a href="#media">Photos &amp; videos</a><a href="#ppe">PPE</a><a href="#team">Organogram</a><a href="#quality">Data quality</a><a href="#flow">How data flows</a>
   </nav>
  </div>
 </header>
@@ -377,8 +377,8 @@ footer.site a,.glass .foot a{color:var(--lime);font-weight:600}
  <h3>Google Forms for the 60 data collectors</h3>
  <div id="formsFlow"></div>
  <h3 id="paper">Paper backup forms (print)</h3>
- <p class="note" style="margin-top:0">Every data collector carries a set. The fields match the Add data forms exactly, so paper records can be typed in the same evening. Print the guide once per person and several copies of F2, F3 and F4 per site visit.</p>
- <div class="pdfs"><a class="pdf" href="forms/F5_Wetlands_Monitoring_Form.pdf" target="_blank" rel="noopener"><b>F5 Wetlands Monitoring Form (4 pages)</b></a><a class="pdf" href="forms/Wetlands_field_forms_pack.pdf" target="_blank" rel="noopener">Full pack (all 7 pages)</a><a class="pdf" href="forms/GUIDE_How_to_record.pdf" target="_blank" rel="noopener">Guide: how to record</a><a class="pdf" href="forms/F1_Site_visit.pdf" target="_blank" rel="noopener">F1 Site visit and register</a><a class="pdf" href="forms/F2_Clarity_tube.pdf" target="_blank" rel="noopener">F2 Clarity tube</a><a class="pdf" href="forms/F3_Velocity_head_rod.pdf" target="_blank" rel="noopener">F3 Velocity head rod</a><a class="pdf" href="forms/F4_Wetland_scorecard.pdf" target="_blank" rel="noopener">F4 Wetland scorecard</a><a class="pdf" href="forms/F8_Attendance.pdf" target="_blank" rel="noopener">F8 Attendance register</a><a class="pdf" href="forms/F10_Mentoring_log.pdf" target="_blank" rel="noopener">F10 Mentoring log</a></div>
+ <p class="note" style="margin-top:0">Every data collector carries printed copies of the Wetlands Monitoring Form (one per wetland per visit). The on-screen form under Add data is laid out exactly like it, so paper forms can be typed in the same evening.</p>
+ <div class="pdfs"><a class="pdf" href="forms/F5_Wetlands_Monitoring_Form.pdf" target="_blank" rel="noopener"><b>F5 Wetlands Monitoring Form (4 pages)</b></a><a class="pdf" href="forms/F8_Attendance.pdf" target="_blank" rel="noopener">F8 Attendance register</a><a class="pdf" href="forms/F10_Mentoring_log.pdf" target="_blank" rel="noopener">F10 Mentoring log</a></div>
  <h3>Working without internet</h3>
  <ul style="font-size:15px;line-height:1.7;margin-top:0">
   <li><b>Before the trip:</b> open wetlands.plantonetree.eco and sign in once while connected. The phone keeps the site, the site list and the map of the areas you have viewed. Sign-in lasts 14 days on that device.</li>
@@ -439,11 +439,11 @@ const MONF=[
 const SCHEMA={
  Sites:{label:'Site',help:'Register each of the 8 wetlands once. Enter GPS in decimal degrees, e.g. -29.15 and 27.78.',f:[
   ['name','Site name','text',1],['district','District','sel:'+D.join('|'),1],['village','Village or area','text'],['lat','Latitude','num'],['lon','Longitude','num'],['notes','Notes','area']]},
- Clarity:{label:'Clarity tube',help:'Two people each read where the black disc disappears. Enter both readings in cm.',f:[
+ Clarity:{label:'Clarity tube',noForm:true,help:'Two people each read where the black disc disappears. Enter both readings in cm.',f:[
   ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['collector','Data collector','text'],['reader1','Reader 1','text'],['reading1_cm','Reading 1 (cm)','num',1],['reader2','Reader 2','text'],['reading2_cm','Reading 2 (cm)','num',1],['weather','Weather','sel:|Sunny|Cloudy|Rain in last 24 hours|Rain now'],['notes','Notes','area']]},
- Flow:{label:'Velocity head rod',help:'Depth with the rod edge-on; head rise is how much higher the water climbs when the rod is turned flat.',f:[
+ Flow:{label:'Velocity head rod',noForm:true,help:'Depth with the rod edge-on; head rise is how much higher the water climbs when the rod is turned flat.',f:[
   ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['collector','Data collector','text'],['depth_m','Water depth (m)','num',1],['head_rise_cm','Head rise (cm)','num',1],['width_m','Channel width (m)','num',1],['notes','Notes','area']]},
- Condition:{label:'Wetland scorecard',help:'Estimate cover by eye across the whole wetland.',f:[
+ Condition:{label:'Wetland scorecard',noForm:true,help:'Estimate cover by eye across the whole wetland.',f:[
   ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['collector','Data collector','text'],['vegetation_pct','Vegetation cover (%)','num',1],['bare_pct','Bare ground (%)','num',1],['gullies','Active gullies (count)','num',1],['water','Water presence','sel:Standing water|Saturated|Moist|Dry',1],['grazing','Grazing pressure','sel:Low|Medium|High',1],['invasive','Invasive plants seen','sel:No|Yes'],['notes','Notes','area']]},
  Monitoring:{label:'Wetlands monitoring form',help:'The Wetlands Monitoring Form exactly as printed (4 pages), one per wetland per visit. Fill what you measured; leave the rest empty.',f:MONF},
  People:{label:'Person',help:'Data collectors, drone pilots, mentors, entrepreneurs and officers. Do not register anyone under 18.',f:[
@@ -529,9 +529,9 @@ let DR={},DRN=0;const dk=fn=>{const k='k'+(++DRN);DR[k]=fn;return k};
 const dra=k=>k?` role="button" tabindex="0" data-drill="${k}"`:'';
 const kpi=(x,k)=>`<div class="kpi${k?' click':''}"${dra(k)}><b>${esc(x[0])}</b><span>${esc(x[1])}</span>${x[2]?`<br><em>${esc(x[2])}</em>`:''}</div>`;
 const bar=(l,v,t,u='',col='var(--s1)',only,k)=>`<div class="r${k?' click':''}"${dra(k)}><span>${esc(l)}</span><div class="track"><div class="fill" style="width:${t?Math.min(100,v/t*100):0}%;background:${col}"></div></div><span class="v">${only?esc(v+u):esc(v+u+' / '+t+u)}</span></div>`;
-const empty=(t,link)=>`<div class="empty">${esc(t)}${link?` <a href="#add" data-type="${link}">Add ${esc(SCHEMA[link].label.toLowerCase())} records</a>`:''}</div>`;
+const empty=(t,link)=>`<div class="empty">${esc(t)}${link&&!SCHEMA[link].noForm?` <a href="#add" data-type="${link}">Add ${esc(SCHEMA[link].label.toLowerCase())} records</a>`:''}</div>`;
 const thisMonth=d=>String(d||'').slice(0,7)===today().slice(0,7);
-const sitesWith=visit=>{const s=new Set();['Clarity','Condition','Flow'].forEach(t=>tbl(t).forEach(r=>{if(r.visit===visit&&r.site_id)s.add(r.site_id)}));return s.size};
+const sitesWith=visit=>{const s=new Set();['Clarity','Condition','Flow','Monitoring'].forEach(t=>tbl(t).forEach(r=>{if(r.visit===visit&&r.site_id)s.add(r.site_id)}));return s.size};
 
 /* ---------- drill-down panel ---------- */
 let LASTF=null;
@@ -610,8 +610,8 @@ function renderOverview(){
  $('headline').textContent=!any?'No field data yet':base?`Baseline done at ${base} of 8 wetlands`+(muddy.length?`; ${muddy.length} read below 40 cm clarity`:''):`${sites.length} of 8 sites registered; baseline not started`;
  $('sub').innerHTML=!any?'Start by registering the 8 wetlands, then add clarity, flow and scorecard records from each visit. <a href="#add" style="color:var(--acc);font-weight:600">Add data</a>':muddy.length?'Muddiest: '+esc(muddy.map(s=>s.name).join(', '))+'. Check grazing and gullies at these sites first.':'';
  const ents=tbl('Enterprises'),mt=tbl('Mentoring').filter(m=>thisMonth(m.date));
- const baseSites=sites.filter(s=>['Clarity','Condition','Flow'].some(t=>tbl(t).some(r=>r.site_id===s.id&&r.visit==='Baseline')));
- const endSites=sites.filter(s=>['Clarity','Condition','Flow'].some(t=>tbl(t).some(r=>r.site_id===s.id&&r.visit==='Endline')));
+ const baseSites=sites.filter(s=>['Clarity','Condition','Flow','Monitoring'].some(t=>tbl(t).some(r=>r.site_id===s.id&&r.visit==='Baseline')));
+ const endSites=sites.filter(s=>['Clarity','Condition','Flow','Monitoring'].some(t=>tbl(t).some(r=>r.site_id===s.id&&r.visit==='Endline')));
  const fieldList=[];['Sites','Clarity','Flow','Condition','Monitoring','People'].forEach(t=>tbl(t).forEach(r=>fieldList.push({t,r})));
  const K={sites:dk(()=>showRecs('Sites registered','Sites',sites)),base:dk(()=>showRecs('Sites with baseline','Sites',baseSites)),end:dk(()=>showRecs('Sites with endline','Sites',endSites)),
   col:dk(()=>showPeople('Youth data collectors',col,col.filter(p=>p.oriented==='Yes').length+' oriented')),tot:dk(()=>showMixed('All records',fieldList)),pass:dk(()=>showFlags('Records to check',fl)),

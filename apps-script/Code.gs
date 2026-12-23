@@ -632,6 +632,22 @@ function monFromForm_(a) {
   return rec;
 }
 
+/** Closes the old F2, F3 and F4 Google Forms (they stop taking answers) and takes them off the dashboard. */
+function closeOldForms() {
+  const props = PropertiesService.getScriptProperties();
+  const list = JSON.parse(props.getProperty('FORMS') || '[]');
+  const f5 = list.filter(function (x) { return x.type === 'Monitoring'; })[0];
+  const old = list.filter(function (x) { return x.type !== 'Monitoring'; });
+  old.forEach(function (x) {
+    const f = FormApp.openById(x.id);
+    f.setAcceptingResponses(false).setCustomClosedFormMessage('This form is closed. Please use the Wetlands Monitoring Form' + (f5 ? ': ' + f5.short : '.'));
+    Logger.log('Closed: ' + x.title);
+  });
+  props.setProperty('OLD_FORMS', JSON.stringify(old));
+  props.setProperty('FORMS', JSON.stringify(f5 ? [f5] : []));
+  CacheService.getScriptCache().remove('data');
+}
+
 /** Keeps the site and data collector lists in the forms up to date. */
 function refreshFormLists() {
   const list = JSON.parse(PropertiesService.getScriptProperties().getProperty('FORMS') || '[]');
