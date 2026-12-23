@@ -86,7 +86,7 @@ nav a[aria-current]{color:#fff;border-color:var(--lime);font-weight:600}
    <div class="live"><span class="dot" id="dot"></span><span id="status">Connecting…</span><button class="out" id="signOut" type="button">Sign out</button></div>
   </div>
   <nav id="nav">
-   <a href="#overview">Overview</a><a href="#add">Add data</a><a href="#sites">Sites &amp; map</a><a href="#water">Water</a><a href="#enterprise">Youth &amp; enterprises</a><a href="#media">Photos &amp; videos</a><a href="#ppe">PPE</a><a href="#team">Organogram</a><a href="#quality">Data quality</a><a href="#flow">How data flows</a>
+   <a href="#overview">Overview</a><a href="#add">Add data</a><a href="#sites">Sites &amp; map</a><a href="#water">Water</a><a href="#health">Wetland health</a><a href="#enterprise">Youth &amp; enterprises</a><a href="#media">Photos &amp; videos</a><a href="#ppe">PPE</a><a href="#team">Organogram</a><a href="#quality">Data quality</a><a href="#flow">How data flows</a>
   </nav>
  </div>
 </header>
@@ -147,6 +147,10 @@ td.click{color:var(--acc);font-weight:600;text-decoration:underline;text-underli
 </section>
 
 <style>
+.fh{grid-column:1/-1;margin:14px 0 -4px;padding-top:12px;border-top:1px solid var(--line);font-size:16px;color:var(--deep)}
+.multi{grid-column:1/-1;border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;display:flex;flex-wrap:wrap;gap:4px 16px;margin:0}
+.multi legend{font-size:14px;font-weight:600;padding:0 4px}.sub{grid-column:1/-1;font-weight:700;font-size:15px;margin:6px 0 -8px}
+.form .multi label{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px;font-weight:400;margin:0}.form .multi input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0;margin:0;flex:none}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px 16px}
 .form label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
 .form .hint{font-weight:400;color:var(--mut);font-size:13px}
@@ -218,6 +222,18 @@ td.click{color:var(--acc);font-weight:600;text-decoration:underline;text-underli
  <h3 style="margin-top:24px">Flow (velocity head rod)</h3>
  <p class="note" style="margin-top:0">Velocity = √(2 × 9.81 × head rise in metres). Flow = velocity × channel width × depth.</p>
  <div class="scroll"><table class="stack" id="flowT"></table></div>
+</section>
+
+<section class="view" id="v-health">
+ <h2 id="hHead">Wetland health</h2>
+ <p class="note">From the Wetlands Monitoring Form (paper, Google Form F5, or Add data). Tables use each wetland's latest form. pH between 6.5 and 8.5 and dissolved oxygen of at least 5 mg/L are the usual healthy ranges for surface water.</p>
+ <div class="kpis" id="hK"></div>
+ <h3 style="margin-top:8px">Latest form for each wetland</h3>
+ <div class="scroll"><table class="stack" id="hT"></table></div>
+ <div class="two" style="margin-top:20px">
+  <div class="panel"><h3>Impacts seen</h3><p class="note" style="margin-top:0">Wetlands where each impact was ticked on the latest form.</p><div class="bars" id="hImp"></div></div>
+  <div class="panel"><h3>Animals in the wetlands</h3><p class="note" style="margin-top:0">Wetlands where each animal was seen or left signs (dung, tracks, burrows, nests).</p><div class="bars" id="hAn"></div></div>
+ </div>
 </section>
 
 <section class="view" id="v-enterprise">
@@ -344,7 +360,7 @@ footer.site a,.glass .foot a{color:var(--lime);font-weight:600}
  <div id="formsFlow"></div>
  <h3 id="paper">Paper backup forms (print)</h3>
  <p class="note" style="margin-top:0">Every data collector carries a set. The fields match the Add data forms exactly, so paper records can be typed in the same evening. Print the guide once per person and several copies of F2, F3 and F4 per site visit.</p>
- <div class="pdfs"><a class="pdf" href="forms/Wetlands_field_forms_pack.pdf" target="_blank" rel="noopener">Full pack (all 7 pages)</a><a class="pdf" href="forms/GUIDE_How_to_record.pdf" target="_blank" rel="noopener">Guide: how to record</a><a class="pdf" href="forms/F1_Site_visit.pdf" target="_blank" rel="noopener">F1 Site visit and register</a><a class="pdf" href="forms/F2_Clarity_tube.pdf" target="_blank" rel="noopener">F2 Clarity tube</a><a class="pdf" href="forms/F3_Velocity_head_rod.pdf" target="_blank" rel="noopener">F3 Velocity head rod</a><a class="pdf" href="forms/F4_Wetland_scorecard.pdf" target="_blank" rel="noopener">F4 Wetland scorecard</a><a class="pdf" href="forms/F8_Attendance.pdf" target="_blank" rel="noopener">F8 Attendance register</a><a class="pdf" href="forms/F10_Mentoring_log.pdf" target="_blank" rel="noopener">F10 Mentoring log</a></div>
+ <div class="pdfs"><a class="pdf" href="forms/F5_Wetlands_Monitoring_Form.pdf" target="_blank" rel="noopener"><b>F5 Wetlands Monitoring Form (4 pages)</b></a><a class="pdf" href="forms/Wetlands_field_forms_pack.pdf" target="_blank" rel="noopener">Full pack (all 7 pages)</a><a class="pdf" href="forms/GUIDE_How_to_record.pdf" target="_blank" rel="noopener">Guide: how to record</a><a class="pdf" href="forms/F1_Site_visit.pdf" target="_blank" rel="noopener">F1 Site visit and register</a><a class="pdf" href="forms/F2_Clarity_tube.pdf" target="_blank" rel="noopener">F2 Clarity tube</a><a class="pdf" href="forms/F3_Velocity_head_rod.pdf" target="_blank" rel="noopener">F3 Velocity head rod</a><a class="pdf" href="forms/F4_Wetland_scorecard.pdf" target="_blank" rel="noopener">F4 Wetland scorecard</a><a class="pdf" href="forms/F8_Attendance.pdf" target="_blank" rel="noopener">F8 Attendance register</a><a class="pdf" href="forms/F10_Mentoring_log.pdf" target="_blank" rel="noopener">F10 Mentoring log</a></div>
  <h3>Working without internet</h3>
  <ul style="font-size:15px;line-height:1.7;margin-top:0">
   <li><b>Before the trip:</b> open wetlands.plantonetree.eco and sign in once while connected. The phone keeps the site, the site list and the map of the areas you have viewed. Sign-in lasts 14 days on that device.</li>
@@ -375,6 +391,26 @@ let DATA=null,TOKEN='',timer=null;
 
 /* ---------- record types ---------- */
 const VISITS=['Baseline','Monitoring','Endline'];
+const PTS=['Point 1','Point 2','Point 3 (wetland mouth)'],STN=['Station 1','Station 2','Station 3'];
+const ANIM=[['cattle','Cattle'],['horse','Horse'],['donkey','Donkey'],['sheep','Sheep'],['goat','Goat'],['icerat','Ice rats'],['birds','Birds'],['other','Other']];
+const IMPACTS=['Animal grazing','Quarrying','Clearing of vegetation','Crop fields within the wetland','Dumping of sand, dirt, gravel','Fire','Roads construction or access road','Animal trailing or trampling'];
+const WQ=[['temp','Temperature (°C)'],['ph','pH'],['cond','Conductivity (µS)'],['tds','TDS (mg/L or ppm)'],['do','Dissolved oxygen (mg/L)'],['sal','Salinity']];
+const MONF=[
+ ['_h1','Wetland details','h'],['date','Date','date',1],['site_id','Wetland (site)','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['collector','Observer','text',1],
+ ['classification','Wetland classification','text'],['system_type','Type of system','text'],['catchment','Catchment','text'],['slope_aspect','Slope aspect','sel:|North|North-east|East|South-east|South|South-west|West|North-west|Flat'],
+ ['area_ha','Area (hectares)','num'],['elevation_m','Elevation (m)','num'],['lat','Coordinates S (latitude, e.g. -29.15)','num'],['lon','Coordinates E (longitude, e.g. 28.95)','num'],
+ ['_h2','Weather and surface water','h'],['weather','Weather conditions','multi:Clear|Cloudy|Rainy|Snow|Rain within 24 to 48 hours'],['water_appearance','Surface water appearance','multi:Clear|Muddy|Oily|Foamy|Scum|Milky/Grey|Green|Brown|Black'],
+ ['_h3','In situ water quality','h'],...WQ.flatMap(([k,l])=>[['_s'+k,l,'h2'],...PTS.map((pt,i)=>[k+'_'+(i+1),l+' · '+pt,'num',0,pt])]),
+ ['_h4','Wetland buffer (within 30 m of the wetland)','h'],['buffer_veg','Natural vegetation cover','sel:|Excellent|Good|Fair'],['buffer_bank','Bank stability, no erosion','sel:|Excellent|Good|Fair'],
+ ['_h5','Impacts to the wetland','h'],['impacts','Impacts seen','multi:'+IMPACTS.join('|')],['impacts_other','Other impact, specify','text'],
+ ['_h6','Vegetation survey','h'],['veg_cover_pct','Vegetation cover (%)','num'],['dominant_species','Dominant species','text'],['other_species','Other species','text'],
+ ['_h7','Wetland health','h'],['status','Wetland status','sel:|Healthy|Fair|Degraded'],['health_signs','Visual signs for this decision (health or degradation signs)','area'],['mitigation','Mitigation measures needed, and how they can be implemented','area'],
+ ['_h8','Vertebrate presence: how each animal was observed, and how many were seen','h'],...ANIM.flatMap(([k,l])=>[['_a'+k,l,'h2'],['obs_'+k,l+': how observed','multi:Dung|Tracks|Sightings|Burrows|Nests',0,'How observed'],['n_'+k,l+': number seen (estimate)','num',0,'Number seen (estimate)']]),['animals_other','Other animal, specify','text'],
+ ['_h9','Soil survey','h'],['soil_colour','Colour (from colour chart)','text'],['soil_wetness','Degree of wetness','sel:|Wet|Damp|Sticky'],['soil_texture','Texture','sel:|Clay|Sandy|Sticky|Other'],['soil_structure','Structure','sel:|Not defined|Blocky|Angular blocky|Other'],
+ ['soil_layers','Defined layers in the soil? If so, describe','area'],['soil_organisms','Organisms living in the soil','text'],['soil_mottling','Mottling (concentrated red or yellow soil)?','text'],
+ ['_h10','Water source (visual survey)','h'],['water_source','Water source','multi:Precipitation|Groundwater|Stream/River/Lake'],['water_source_other','Other source, specify','text'],
+ ['_h11','Hydrology survey','h'],...STN.flatMap((st,i)=>[['_t'+i,st,'h2'],['depth_'+(i+1),st+': depth of surface water (cm)','num',0,'Depth of surface water (cm)'],['hole_'+(i+1),st+': if no surface water, is water filling the hole?','sel:|Yes|No',0,'If no surface water, is water filling the hole?'],['movement_'+(i+1),st+': surface water movement','sel:|Slow|Fast|None',0,'Surface water movement'],['indicators_'+(i+1),st+': if no water, hydrology indicators','multi:Water marks|Drift lines|Sediment deposit|Water-stained leaves|Drainage patterns',0,'If no water, hydrology indicators']]),
+ ['_h12','Comments','h'],['comments','Further comments on the wetland','area']];
 const SCHEMA={
  Sites:{label:'Site',help:'Register each of the 8 wetlands once. Enter GPS in decimal degrees, e.g. -29.15 and 27.78.',f:[
   ['name','Site name','text',1],['district','District','sel:'+D.join('|'),1],['village','Village or area','text'],['lat','Latitude','num'],['lon','Longitude','num'],['notes','Notes','area']]},
@@ -384,6 +420,7 @@ const SCHEMA={
   ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['collector','Data collector','text'],['depth_m','Water depth (m)','num',1],['head_rise_cm','Head rise (cm)','num',1],['width_m','Channel width (m)','num',1],['notes','Notes','area']]},
  Condition:{label:'Wetland scorecard',help:'Estimate cover by eye across the whole wetland.',f:[
   ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['collector','Data collector','text'],['vegetation_pct','Vegetation cover (%)','num',1],['bare_pct','Bare ground (%)','num',1],['gullies','Active gullies (count)','num',1],['water','Water presence','sel:Standing water|Saturated|Moist|Dry',1],['grazing','Grazing pressure','sel:Low|Medium|High',1],['invasive','Invasive plants seen','sel:No|Yes'],['notes','Notes','area']]},
+ Monitoring:{label:'Wetlands monitoring form',help:'The full Wetlands Monitoring Form (F5, 4 pages), one per wetland per visit. Same order as the paper form. Fill what you measured; leave the rest empty.',f:MONF},
  People:{label:'Person',help:'Data collectors, drone pilots, mentors, entrepreneurs and officers. Do not register anyone under 18.',f:[
   ['name','Full name','text',1],['role','Role','sel:Data collector|Drone pilot|Mentor|Entrepreneur|District coordinator|Catchment manager (ReNOKA)|District focal point|District youth officer|Government officer|POT staff',1],['district','District','sel:'+D.join('|'),1],['phone','Phone','text'],['sex','Sex','sel:Female|Male',1],['age','Age','num'],['oriented','Orientation done','sel:No|Yes'],['trained','5-day training done','sel:No|Yes'],['pre_test','Pre-test score (%)','num'],['post_test','Post-test score (%)','num'],['shoe_size','Shoe size','text'],['coat_size','Raincoat size','sel:|XS|S|M|L|XL|XXL|XXXL'],['notes','Notes','area']]},
  Enterprises:{label:'Enterprise',help:'Youth-led green enterprises taking part in incubation and mentoring.',f:[
@@ -482,7 +519,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 const fval=(r,[k,l,ty])=>ty==='site'?siteName(r[k]):ty==='ent'?entName(r[k]):r[k];
 function recTable(type,arr){
  if(!arr.length)return '<p class="note">No records.</p>';
- const S=SCHEMA[type],cols=S.f.filter(f=>f[2]!=='area').slice(0,7);
+ const S=SCHEMA[type],cols=(type==='Monitoring'?S.f.filter(f=>['date','site_id','visit','collector','status','veg_cover_pct'].includes(f[0])):S.f.filter(f=>f[2]!=='area'&&f[2][0]!=='h')).slice(0,7);
  const extra=type==='Clarity'?[['Average',r=>{const v=avg2(r);return v==null?'':v.toFixed(1)+' cm · '+stat(v)[1]}]]:type==='Condition'?[['Score',r=>score(r)]]:type==='Flow'?[['Flow (l/s)',r=>flowOf(r).q]]:[];
  return '<div class="scroll"><table class="stack"><thead><tr>'+cols.map(f=>`<th>${esc(f[1])}</th>`).join('')+extra.map(x=>`<th>${x[0]}</th>`).join('')+'</tr></thead><tbody>'+
   arr.map(r=>`<tr${dra(dk(()=>openRecord(type,r)))}>`+cols.map(f=>`<td>${esc(fval(r,f))}</td>`).join('')+extra.map(x=>`<td>${esc(x[1](r))}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -500,13 +537,14 @@ function showPPE(title,arr,sub){
 }
 function openRecord(type,r){
  const S=SCHEMA[type],fl=flags().filter(f=>f.r.id===r.id);
- let h='<table>'+S.f.map(f=>`<tr><th style="width:40%">${esc(f[1])}</th><td>${f[2]==='site'&&r[f[0]]?`<button class="lnk" type="button"${dra(dk(()=>{closePanel();location.hash='sites';setTimeout(()=>showSite(r[f[0]]),80)}))}>${esc(fval(r,f))}</button>`:esc(fval(r,f))||'<span class="note">–</span>'}</td></tr>`).join('');
+ let h='<table>'+S.f.filter(f=>type!=='Monitoring'||(f[2]==='h'||String(r[f[0]]??'')!=='')&&f[2]!=='h2').filter((f,i,a)=>f[2]!=='h'||(a[i+1]&&a[i+1][2]!=='h')).map(f=>f[2]==='h'?`<tr><th colspan="2" style="padding-top:14px;color:var(--deep)">${esc(f[1])}</th></tr>`:`<tr><th style="width:40%">${esc(f[1])}</th><td>${f[2]==='site'&&r[f[0]]?`<button class="lnk" type="button"${dra(dk(()=>{closePanel();location.hash='sites';setTimeout(()=>showSite(r[f[0]]),80)}))}>${esc(fval(r,f))}</button>`:esc(fval(r,f))||'<span class="note">–</span>'}</td></tr>`).join('');
  if(type==='Clarity'){const v=avg2(r);h+=`<tr><th>Average</th><td>${v==null?'–':v.toFixed(1)+' cm · '+stat(v)[1]}</td></tr>`}
  if(type==='Condition')h+=`<tr><th>Condition score</th><td>${score(r)} / 100</td></tr>`;
  if(type==='Flow'){const x=flowOf(r);h+=`<tr><th>Velocity</th><td>${x.v} m/s</td></tr><tr><th>Flow</th><td>${x.q} litres/s</td></tr>`}
  h+=`<tr><th>Added</th><td>${esc(String(r.created).replace('T',' '))} · ${r.source==='kobo'?'KoboToolbox':r.source==='google form'?'Google Form':r.source==='import'?'Imported list':'Dashboard'}</td></tr></table>`;
  if(fl.length)h+='<h4>To check</h4>'+fl.map(f=>`<span class="tag w">${esc(f.p)}</span> `).join('');
- if(type==='Sites'){['Clarity','Flow','Condition'].forEach(t=>{const a=tbl(t).filter(x=>x.site_id===r.id).sort(byDate).reverse();h+=`<h4>${SCHEMA[t].label} (${a.length})</h4>`+recTable(t,a)})}
+ if(type==='Monitoring'){const w=wqAvg(r);h+=`<h4>Averages of the 3 points</h4><p style="margin:4px 0">${WQ.map(([k,l])=>w[k]==null?'':`${esc(l)}: <b>${w[k]}</b>`).filter(Boolean).join(' · ')||'<span class="note">No water quality readings.</span>'}</p>`}
+ if(type==='Sites'){['Monitoring','Clarity','Flow','Condition'].forEach(t=>{const a=tbl(t).filter(x=>x.site_id===r.id).sort(byDate).reverse();h+=`<h4>${SCHEMA[t].label} (${a.length})</h4>`+recTable(t,a)})}
  if(type==='Sites'){const m=tbl('Media').filter(x=>x.site_id===r.id);h+=`<h4>Photos and videos (${m.length})</h4>`+(m.length?`<div class="gal">${m.map(x=>tile(x,m)).join('')}</div>`:'<p class="note">None yet.</p>')}
  if(type==='Media'){h=`<div class="gal" style="grid-template-columns:minmax(0,1fr)">${tile(r,[r])}</div>`+h}
  if(type==='Enterprises'){const a=tbl('Mentoring').filter(x=>x.enterprise_id===r.id).sort(byDate).reverse();h+=`<h4>Mentoring contacts (${a.length})</h4>`+recTable('Mentoring',a)}
@@ -520,20 +558,21 @@ function flags(){
  const chk=(type,r,p)=>out.push({type,r,p});
  tbl('People').forEach(p=>{const ph=String(p.phone||'').split('/').map(x=>x.replace(/\D/g,'')).filter(Boolean);if(ph.some(x=>x.length!==8))chk('People',p,'Phone number not 8 digits')});
  tbl('Sites').forEach(s=>{const la=num(s.lat),lo=num(s.lon);if(la==null||lo==null)chk('Sites',s,'No GPS');else if(la>-28.5||la<-30.8||lo<26.9||lo>29.6)chk('Sites',s,'GPS outside Lesotho')});
- ['Clarity','Flow','Condition'].forEach(tp=>tbl(tp).forEach(r=>{
+ ['Clarity','Flow','Condition','Monitoring'].forEach(tp=>tbl(tp).forEach(r=>{
   if(!ids.has(r.site_id))chk(tp,r,'Not linked to a site');
   if(!r.date)chk(tp,r,'No date');else if(r.date>t)chk(tp,r,'Date in the future');
   if(tp==='Clarity'){const a=num(r.reading1_cm),b=num(r.reading2_cm);
    if([a,b].some(x=>x!=null&&(x<0||x>120)))chk(tp,r,'Reading outside 0 to 120 cm');
    if(a!=null&&b!=null&&Math.abs(a-b)>10)chk(tp,r,'Readings differ by '+Math.abs(a-b)+' cm')}
+  if(tp==='Monitoring'){[1,2,3].forEach(i=>{const v=num(r['ph_'+i]);if(v!=null&&(v<0||v>14))chk(tp,r,'pH outside 0 to 14')});const vc=num(r.veg_cover_pct);if(vc!=null&&(vc<0||vc>100))chk(tp,r,'Percentage outside 0 to 100');if(!r.status)chk(tp,r,'Wetland status not given')}
   if(tp==='Condition'&&[r.vegetation_pct,r.bare_pct].some(x=>num(x)!=null&&(num(x)<0||num(x)>100)))chk(tp,r,'Percentage outside 0 to 100');
  }));
  return out;
 }
-const fieldTotal=()=>['Clarity','Flow','Condition','Sites','People'].reduce((a,t)=>a+tbl(t).length,0);
+const fieldTotal=()=>['Clarity','Flow','Condition','Monitoring','Sites','People'].reduce((a,t)=>a+tbl(t).length,0);
 
 /* ---------- render ---------- */
-function render(){if(!DATA)return;DR={};renderOverview();renderSites();renderWater();renderEnt();renderPPE();renderMedia();renderForms();renderTeam();renderQuality();renderRecent()}
+function render(){if(!DATA)return;DR={};renderOverview();renderSites();renderWater();renderHealth();renderEnt();renderPPE();renderMedia();renderForms();renderTeam();renderQuality();renderRecent()}
 
 function renderOverview(){
  const sites=tbl('Sites'),base=sitesWith('Baseline'),end=sitesWith('Endline'),ppl=tbl('People');
@@ -547,7 +586,7 @@ function renderOverview(){
  const ents=tbl('Enterprises'),mt=tbl('Mentoring').filter(m=>thisMonth(m.date));
  const baseSites=sites.filter(s=>['Clarity','Condition','Flow'].some(t=>tbl(t).some(r=>r.site_id===s.id&&r.visit==='Baseline')));
  const endSites=sites.filter(s=>['Clarity','Condition','Flow'].some(t=>tbl(t).some(r=>r.site_id===s.id&&r.visit==='Endline')));
- const fieldList=[];['Sites','Clarity','Flow','Condition','People'].forEach(t=>tbl(t).forEach(r=>fieldList.push({t,r})));
+ const fieldList=[];['Sites','Clarity','Flow','Condition','Monitoring','People'].forEach(t=>tbl(t).forEach(r=>fieldList.push({t,r})));
  const K={sites:dk(()=>showRecs('Sites registered','Sites',sites)),base:dk(()=>showRecs('Sites with baseline','Sites',baseSites)),end:dk(()=>showRecs('Sites with endline','Sites',endSites)),
   col:dk(()=>showPeople('Youth data collectors',col,col.filter(p=>p.oriented==='Yes').length+' oriented')),tot:dk(()=>showMixed('All records',fieldList)),pass:dk(()=>showFlags('Records to check',fl)),
   ent:dk(()=>showPeople('Young entrepreneurs',ent,ent.filter(p=>p.trained==='Yes').length+' trained')),mt:dk(()=>showRecs('Mentoring contacts this month','Mentoring',mt)),ents:dk(()=>showRecs('Enterprises','Enterprises',ents))};
@@ -647,6 +686,22 @@ function showSite(id){
 }
 
 const flowOf=f=>{const h=num(f.head_rise_cm),w=num(f.width_m),d=num(f.depth_m);const v=h==null?null:Math.sqrt(2*9.81*h/100);return{v:v==null?'–':v.toFixed(2),q:v==null||w==null||d==null?'–':Math.round(v*w*d*1000)}};
+
+/* ---------- wetland health (monitoring form) ---------- */
+const wqAvg=r=>{const o={};WQ.forEach(([k])=>{const v=[1,2,3].map(i=>num(r[k+'_'+i])).filter(x=>x!=null);o[k]=v.length?+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(k==='ph'?1:k==='cond'||k==='tds'?0:1):null});return o};
+const stTag=v=>v?`<span class="tag ${v==='Healthy'?'g':v==='Degraded'?'b':'w'}">${esc(v)}</span>`:'<span class="note">–</span>';
+const animSeen=(r,k)=>String(r['obs_'+k]||'').trim()!==''||(num(r['n_'+k])||0)>0;
+function renderHealth(){
+ const all=tbl('Monitoring'),sites=tbl('Sites'),lat=sites.map(s=>({s,r:latest(all,s.id)})).filter(x=>x.r);
+ const by=v=>lat.filter(x=>x.r.status===v).map(x=>x.r);
+ $('hHead').textContent=lat.length?`${lat.length} wetland${lat.length>1?'s':''} assessed: ${by('Healthy').length} healthy, ${by('Fair').length} fair, ${by('Degraded').length} degraded`:'No wetlands monitoring forms yet';
+ $('hK').innerHTML=[[all.length,'Monitoring forms','',dk(()=>showRecs('All wetlands monitoring forms','Monitoring',[...all].sort(byDate).reverse()))],[lat.length+'/'+Math.max(8,sites.length),'Wetlands assessed','',dk(()=>showRecs('Latest form per wetland','Monitoring',lat.map(x=>x.r)))],...['Healthy','Fair','Degraded'].map(v=>[by(v).length,v,'latest form',dk(()=>showRecs(v+' wetlands','Monitoring',by(v)))])].map(x=>kpi(x,x[3])).join('');
+ const fl=(v,lo,hi)=>v==null?'<span class="note">–</span>':(v<lo||v>hi)?`<span class="tag w">${v}</span>`:esc(v);
+ $('hT').innerHTML=lat.length?'<thead><tr><th>Wetland</th><th>District</th><th>Date</th><th>Status</th><th>pH</th><th>Temp (°C)</th><th>Conductivity (µS)</th><th>Dissolved O₂</th><th>Vegetation</th><th>Impacts</th></tr></thead><tbody>'+lat.sort((a,b)=>D.indexOf(a.s.district)-D.indexOf(b.s.district)||a.s.name.localeCompare(b.s.name)).map(({s,r})=>{const w=wqAvg(r),im=String(r.impacts||'').split(';').map(x=>x.trim()).filter(Boolean).concat(r.impacts_other?[r.impacts_other]:[]);return `<tr${dra(dk(()=>openRecord('Monitoring',r)))}><td><b>${esc(s.name)}</b></td><td>${esc(s.district)}</td><td>${esc(r.date)}</td><td>${stTag(r.status)}</td><td>${fl(w.ph,6.5,8.5)}</td><td>${fl(w.temp,-99,99)}</td><td>${fl(w.cond,-1,1e9)}</td><td>${fl(w.do,5,99)}</td><td>${r.veg_cover_pct!==''&&r.veg_cover_pct!=null?esc(r.veg_cover_pct)+'%':'<span class="note">–</span>'}</td><td>${im.length?esc(im.length+': '+im.join(', ')):'<span class="note">None ticked</span>'}</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td>'+empty('No wetlands monitoring forms yet.','Monitoring')+'</td></tr></tbody>';
+ const n=Math.max(lat.length,1);
+ $('hImp').innerHTML=lat.length?IMPACTS.map(i=>{const m=lat.filter(x=>String(x.r.impacts||'').split(';').map(y=>y.trim()).includes(i)).map(x=>x.r);return{i,m}}).sort((a,b)=>b.m.length-a.m.length).map(({i,m})=>bar(i,m.length,n,'',m.length?'var(--s2)':'var(--s1)',0,m.length?dk(()=>showRecs('Impact: '+i,'Monitoring',m)):0)).join(''):empty('No forms yet.');
+ $('hAn').innerHTML=lat.length?ANIM.map(([k,l])=>{const m=lat.filter(x=>animSeen(x.r,k)).map(x=>x.r);return{l,m}}).map(({l,m})=>bar(l,m.length,n,'','var(--s1)',0,m.length?dk(()=>showRecs('Animals: '+l,'Monitoring',m)):0)).join(''):empty('No forms yet.');
+}
 function renderWater(){
  const sites=tbl('Sites'),rows=sites.map(s=>{const c=latest(tbl('Clarity'),s.id);return{s,v:c?avg2(c):null}}).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);
  const low=rows.filter(x=>x.v<40).length;
@@ -713,7 +768,7 @@ function renderQuality(){
  const fl=flags(),tot=fieldTotal(),bad=new Set(fl.map(f=>f.r.id));
  $('qHead').textContent=tot?`${Math.round((1-bad.size/tot)*100)}% of ${tot} records pass every check`:'No records to check yet';
  const distOf=r=>r.district||(tbl('Sites').find(s=>s.id===r.site_id)||{}).district;
- $('qd').innerHTML=tot?D.map(d=>{const rs=[];['Sites','Clarity','Flow','Condition','People'].forEach(t=>tbl(t).forEach(r=>{if(distOf(r)===d)rs.push(r)}));if(!rs.length)return `<div class="r"><span>${d}</span><div class="track"></div><span class="v note">No records</span></div>`;const p=Math.round(rs.filter(r=>!bad.has(r.id)).length/rs.length*100);return bar(d,p,100,'%',p<90?'var(--s2)':'var(--s1)',1,dk(()=>showFlags('Records to check · '+d,fl.filter(f=>distOf(f.r)===d))))}).join(''):empty('Nothing to check yet.');
+ $('qd').innerHTML=tot?D.map(d=>{const rs=[];['Sites','Clarity','Flow','Condition','Monitoring','People'].forEach(t=>tbl(t).forEach(r=>{if(distOf(r)===d)rs.push(r)}));if(!rs.length)return `<div class="r"><span>${d}</span><div class="track"></div><span class="v note">No records</span></div>`;const p=Math.round(rs.filter(r=>!bad.has(r.id)).length/rs.length*100);return bar(d,p,100,'%',p<90?'var(--s2)':'var(--s1)',1,dk(()=>showFlags('Records to check · '+d,fl.filter(f=>distOf(f.r)===d))))}).join(''):empty('Nothing to check yet.');
  $('flagT').innerHTML=fl.length?'<thead><tr><th>Record</th><th>Site or name</th><th>Date</th><th>Problem</th></tr></thead><tbody>'+fl.map(f=>`<tr${dra(dk(()=>openRecord(f.type,f.r)))}><td>${esc(SCHEMA[f.type].label)}</td><td>${esc(f.type==='Sites'||f.type==='People'?f.r.name+(f.r.district?' · '+f.r.district:''):siteName(f.r.site_id))}</td><td>${esc(f.r.date||String(f.r.created).slice(0,10))}</td><td><span class="tag w">${esc(f.p)}</span></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No problems found.</td></tr></tbody>';
 }
 
@@ -792,7 +847,7 @@ $('mGo').onclick=async()=>{
  call('getData',[TOKEN]).then(d=>{DATA=d;cacheLists(d);DR={};render()}).catch(()=>{});
 };
 function renderForms(){
- const F=DATA.FORMS||[],names={Clarity:'F2 Clarity tube',Flow:'F3 Velocity head rod',Condition:'F4 Wetland scorecard'};
+ const F=[...(DATA.FORMS||[])].sort((a,b)=>(a.type==='Monitoring'?0:1)-(b.type==='Monitoring'?0:1)),names={Monitoring:'F5 Wetlands Monitoring Form',Clarity:'F2 Clarity tube',Flow:'F3 Velocity head rod',Condition:'F4 Wetland scorecard'};
  const html=F.length?'<div class="formlinks">'+F.map(f=>`<div class="fl"><b>${esc(names[f.type]||f.title)}</b><a href="${esc(f.short||f.url)}" target="_blank" rel="noopener">${esc(f.short||f.url)}</a><br><button type="button" data-copy="${esc(f.short||f.url)}">Copy link for WhatsApp</button></div>`).join('')+'</div><p class="note" style="margin-top:-8px">Answers arrive on this dashboard the moment they are submitted (marked "Google Form"). The site and name lists in the forms update by themselves. Google Forms need internet when you press Submit; without signal use Add data on this site or the paper forms.</p>':'<p class="note">The Google Forms are being set up.</p>';
  $('formsFlow').innerHTML=html;
  $('formsAdd').innerHTML=F.length?'<p class="note" style="margin:6px 0 0">Data collectors: use the Google Forms instead: '+F.map(f=>`<a href="${esc(f.short||f.url)}" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">${esc(names[f.type]||f.title)}</a>`).join(' · ')+'</p>':'';
@@ -865,11 +920,15 @@ function opts(kind){
 function pickType(t,go=true){
  TYPE=t;document.querySelectorAll('#types button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
  const S=SCHEMA[t];$('typeHelp').textContent=S.help;
- $('recForm').innerHTML=S.f.map(([k,l,ty,req])=>{const id='f_'+k,lab=`<label for="${id}">${esc(l)}${req?'':' <span class="hint">(optional)</span>'}</label>`;
+ $('recForm').innerHTML=S.f.map(([k,l0,ty,req,sh])=>{const l=sh||l0,id='f_'+k,lab=`<label for="${id}">${esc(l)}${req?'':' <span class="hint">(optional)</span>'}</label>`;
+  if(ty==='h')return `<h4 class="wide fh">${esc(l)}</h4>`;
+  if(ty==='h2')return `<div class="sub">${esc(l)}</div>`;
+  if(ty.startsWith('multi:'))return `<fieldset class="wide multi" id="${id}"><legend>${esc(l)}${req?'':' <span class="hint">(optional, tick all that apply)</span>'}</legend>${ty.slice(6).split('|').map(o=>`<label><input type="checkbox" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</fieldset>`;
   if(ty==='area')return `<div class="wide">${lab}<textarea id="${id}" name="${k}" rows="2"></textarea></div>`;
   if(ty==='site'||ty==='ent'||ty.startsWith('sel:'))return `<div>${lab}<select id="${id}" name="${k}">${opts(ty)}</select></div>`;
   return `<div>${lab}<input id="${id}" name="${k}" ${ty==='num'?'type="number" step="any" inputmode="decimal"':ty==='date'?`type="date" value="${today()}" max="${today()}"`:'type="text"'}></div>`}).join('')+(t==='Clarity'||t==='Flow'?'<div class="calc" id="calc"></div>':'');
- if(t==='Sites')$('recForm').insertAdjacentHTML('beforeend','<div class="wide"><button type="button" class="save" id="gpsBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">Use my phone\'s GPS for latitude and longitude</button> <span class="note" id="gpsMsg">Works without internet; stand in the middle of the wetland.</span></div>');
+ if(t==='Sites'||t==='Monitoring')$('recForm').insertAdjacentHTML('beforeend','<div class="wide"><button type="button" class="save" id="gpsBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">Use my phone\'s GPS for the coordinates</button> <span class="note" id="gpsMsg">Works without internet; stand in the middle of the wetland.</span></div>');
+ if(t==='Monitoring'){const g=$('gpsBtn').parentNode,lo=$('f_lon').parentNode;lo.after(g)}
  $('saveMsg').textContent='';calc();renderRecent();
  if(go&&location.hash!=='#add')location.hash='add';
 }
@@ -881,15 +940,16 @@ function calc(){
 $('recForm').addEventListener('input',calc);
 $('recForm').addEventListener('click',e=>{if(e.target.id!=='gpsBtn')return;const m=$('gpsMsg');
  if(!navigator.geolocation){m.textContent='This device cannot give a GPS position.';return}
- m.textContent='Finding position…';navigator.geolocation.getCurrentPosition(p=>{$('f_lat').value=p.coords.latitude.toFixed(5);$('f_lon').value=p.coords.longitude.toFixed(5);m.textContent=`Position set (accurate to about ${Math.round(p.coords.accuracy)} m).`},
+ m.textContent='Finding position…';navigator.geolocation.getCurrentPosition(p=>{$('f_lat').value=p.coords.latitude.toFixed(5);$('f_lon').value=p.coords.longitude.toFixed(5);if($('f_elevation_m')&&p.coords.altitude!=null)$('f_elevation_m').value=Math.round(p.coords.altitude);m.textContent=`Position set (accurate to about ${Math.round(p.coords.accuracy)} m).`},
  err=>{m.textContent='No GPS position: '+err.message},{enableHighAccuracy:true,timeout:30000,maximumAge:0})});
 $('saveBtn').onclick=()=>{
  const S=SCHEMA[TYPE],rec={};let miss=[];
- S.f.forEach(([k,l,ty,req])=>{const el=$('f_'+k);rec[k]=el?el.value.trim():'';if(req&&!rec[k])miss.push(l)});
+ S.f.forEach(([k,l,ty,req])=>{if(ty[0]==='h')return;const el=$('f_'+k);rec[k]=!el?'':ty.startsWith('multi:')?[...el.querySelectorAll('input:checked')].map(c=>c.value).join('; '):el.value.trim();if(req&&!rec[k])miss.push(l)});
+ if(TYPE==='Monitoring'){const bad=[];WQ.forEach(([k])=>[1,2,3].forEach(i=>{const v=num(rec[k+'_'+i]);if(k==='ph'&&v!=null&&(v<0||v>14))bad.push('pH must be 0 to 14')}));if(num(rec.veg_cover_pct)!=null&&(num(rec.veg_cover_pct)<0||num(rec.veg_cover_pct)>100))bad.push('vegetation cover must be 0 to 100%');if(bad.length){$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Please check: '+[...new Set(bad)].join(', ');return}}
  if(miss.length){$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Please fill in: '+miss.join(', ');return}
  if(TYPE==='People'&&num(rec.age)!=null&&num(rec.age)<18){$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Do not register anyone under 18.';return}
  const b=$('saveBtn');b.disabled=true;$('saveMsg').style.color='var(--mut)';$('saveMsg').textContent='Saving…';
- const clear=()=>{S.f.forEach(([k,l,ty])=>{const el=$('f_'+k);if(el&&!['date','site_id','visit','district','role','type','enterprise_id','mentor'].includes(k))el.value=''});calc()};
+ const clear=()=>{S.f.forEach(([k,l,ty])=>{const el=$('f_'+k);if(!el||['date','site_id','visit','district','role','type','enterprise_id','mentor'].includes(k)||(TYPE==='Monitoring'&&k==='collector'))return;if(ty.startsWith('multi:'))el.querySelectorAll('input').forEach(c=>c.checked=false);else el.value=''});calc()};
  const keep=why=>{const q=outbox();q.push({type:TYPE,rec,at:new Date().toISOString(),id:'q'+Date.now()});LS.set('wetOutbox',q);clear();
   $('saveMsg').style.color='var(--acc)';$('saveMsg').textContent=`Saved on this device${why}. It will be sent automatically when there is internet.`;setStatus();renderRecent()};
  if(!navigator.onLine){keep(' (no internet)');b.disabled=false;return}
@@ -915,10 +975,10 @@ $('recentT').onclick=e=>{const b=e.target.closest('.del');if(!b)return;
 
 /* ---------- static: data flow ---------- */
 $('steps').innerHTML=[['1. Add data','On this dashboard (Add data) or with KoboCollect. Both work without internet: records wait on the device and send themselves later'],['2. Apps Script','Checks the login and saves each record'],['3. Google Sheet','One tab per record type; POT owns the data'],['4. Dashboard','Refreshes every 20 seconds while open'],['5. Reports','Download the sheet for UNICEF, ReNOKA and partners']].map(s=>`<div class="step"><b>${s[0]}</b><p>${s[1]}</p></div>`).join('');
-$('tabsT').innerHTML='<thead><tr><th>Tab</th><th>What it holds</th><th>Columns</th></tr></thead><tbody>'+Object.keys(SCHEMA).map(t=>`<tr><td><b>${t}</b></td><td>${esc(SCHEMA[t].help)}</td><td class="note">${SCHEMA[t].f.map(f=>f[0]).join(', ')}</td></tr>`).join('')+'</tbody>';
+$('tabsT').innerHTML='<thead><tr><th>Tab</th><th>What it holds</th><th>Columns</th></tr></thead><tbody>'+Object.keys(SCHEMA).map(t=>`<tr><td><b>${t}</b></td><td>${esc(SCHEMA[t].help)}</td><td class="note">${SCHEMA[t].f.filter(f=>f[2][0]!=='h').map(f=>f[0]).join(', ')}</td></tr>`).join('')+'</tbody>';
 
 /* ---------- routing ---------- */
-const views=['overview','add','sites','water','enterprise','media','ppe','team','quality','flow'];
+const views=['overview','add','sites','water','health','enterprise','media','ppe','team','quality','flow'];
 const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'overview';views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(v==='water'&&DATA)draw();if(v==='sites'&&!document.body.classList.contains('locked')){initMap();setTimeout(fitMap,60)}};
 addEventListener('hashchange',route);route();
 pickType(TYPE,false);

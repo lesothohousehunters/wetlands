@@ -34,6 +34,8 @@ const TABLES = {
   Mentoring:   ['date', 'enterprise_id', 'mentor', 'topic', 'next_step'],
   Activities:  ['date', 'type', 'district', 'participants', 'female', 'notes'],
   Media:       ['date', 'site_id', 'district', 'pilot', 'kind', 'title', 'file_id', 'mime', 'size_mb', 'notes'],
+  // The full 4-page Wetlands Monitoring Form (F5).
+  Monitoring:  ['date', 'site_id', 'visit', 'collector', 'classification', 'system_type', 'catchment', 'slope_aspect', 'area_ha', 'elevation_m', 'lat', 'lon', 'weather', 'water_appearance', 'temp_1', 'temp_2', 'temp_3', 'ph_1', 'ph_2', 'ph_3', 'cond_1', 'cond_2', 'cond_3', 'tds_1', 'tds_2', 'tds_3', 'do_1', 'do_2', 'do_3', 'sal_1', 'sal_2', 'sal_3', 'buffer_veg', 'buffer_bank', 'impacts', 'impacts_other', 'veg_cover_pct', 'dominant_species', 'other_species', 'status', 'health_signs', 'mitigation', 'obs_cattle', 'n_cattle', 'obs_horse', 'n_horse', 'obs_donkey', 'n_donkey', 'obs_sheep', 'n_sheep', 'obs_goat', 'n_goat', 'obs_icerat', 'n_icerat', 'obs_birds', 'n_birds', 'obs_other', 'n_other', 'animals_other', 'soil_colour', 'soil_wetness', 'soil_texture', 'soil_structure', 'soil_layers', 'soil_organisms', 'soil_mottling', 'water_source', 'water_source_other', 'depth_1', 'hole_1', 'movement_1', 'indicators_1', 'depth_2', 'hole_2', 'movement_2', 'indicators_2', 'depth_3', 'hole_3', 'movement_3', 'indicators_3', 'comments'],
   // Sizes corrected by phone after the PPE form (the form answers stay as they were).
   PPEFix:      ['key', 'name', 'boot_size', 'coat_size', 'notes']
 };
@@ -394,6 +396,113 @@ function createFieldForms() {
   list.forEach(function (x) { Logger.log(x.type + ': ' + x.short); });
 }
 
+/* ---------- F5 Wetlands Monitoring Form (Google Form) ---------- */
+const MON_PTS = ['Point 1', 'Point 2', 'Point 3 (wetland mouth)'];
+const MON_STN = ['Station 1', 'Station 2', 'Station 3'];
+const MON_WQ = [['temp', 'Temperature (°C)'], ['ph', 'pH'], ['cond', 'Conductivity (µS)'], ['tds', 'TDS (mg/L or ppm)'], ['do', 'Dissolved oxygen (mg/L)'], ['sal', 'Salinity']];
+const MON_ANIM = [['cattle', 'Cattle'], ['horse', 'Horse'], ['donkey', 'Donkey'], ['sheep', 'Sheep'], ['goat', 'Goat'], ['icerat', 'Ice rats'], ['birds', 'Birds'], ['other', 'Other']];
+const MON_IMPACTS = ['Animal grazing', 'Quarrying', 'Clearing of vegetation', 'Crop fields within the wetland', 'Dumping of sand, dirt, gravel', 'Fire', 'Roads construction or access road', 'Animal trailing or trampling'];
+const MON_OBS = ['Dung', 'Tracks', 'Sightings', 'Burrows', 'Nests'];
+const MON_IND = ['Water marks', 'Drift lines', 'Sediment deposit', 'Water-stained leaves', 'Drainage patterns'];
+
+/** Makes the F5 Google Form once and adds it to the dashboard's form links. Run it from the editor. */
+function createMonitoringForm() {
+  const props = PropertiesService.getScriptProperties();
+  const list = JSON.parse(props.getProperty('FORMS') || '[]');
+  if (list.some(function (x) { return x.type === 'Monitoring'; })) { Logger.log('F5 already exists'); return; }
+  const anyNum = FormApp.createTextValidation().setHelpText('A number, e.g. 7.2').requireNumber().build();
+  const f = FormApp.create('Wetlands · F5 Wetlands Monitoring Form');
+  f.setDescription('Wetlands Monitoring, Evaluation and Learning · Plant One Tree (POT). The same questions as the 4-page paper Wetlands Monitoring Form, one form per wetland per visit. Answer what you measured and skip the rest. You need internet only when you press Submit; with no signal, use the paper form or Add data on wetlands.plantonetree.eco.');
+  addCommon_(f);
+  f.addTextItem().setTitle('Wetland classification');
+  f.addTextItem().setTitle('Type of system');
+  f.addTextItem().setTitle('Catchment');
+  f.addListItem().setTitle('Slope aspect').setChoiceValues(['North', 'North-east', 'East', 'South-east', 'South', 'South-west', 'West', 'North-west', 'Flat']);
+  f.addTextItem().setTitle('Area (hectares)').setValidation(anyNum);
+  f.addTextItem().setTitle('Elevation (m)').setValidation(anyNum);
+  f.addTextItem().setTitle('Coordinates S (latitude)').setHelpText('Decimal degrees with a minus sign, e.g. -29.15432').setValidation(num_(-31, -28, 'A latitude in Lesotho, e.g. -29.15432'));
+  f.addTextItem().setTitle('Coordinates E (longitude)').setHelpText('Decimal degrees, e.g. 28.95210').setValidation(num_(27, 30, 'A longitude in Lesotho, e.g. 28.95210'));
+
+  f.addPageBreakItem().setTitle('Weather and surface water');
+  f.addCheckboxItem().setTitle('Weather conditions').setChoiceValues(['Clear', 'Cloudy', 'Rainy', 'Snow', 'Rain within 24 to 48 hours']);
+  f.addCheckboxItem().setTitle('Surface water appearance').setChoiceValues(['Clear', 'Muddy', 'Oily', 'Foamy', 'Scum', 'Milky/Grey', 'Green', 'Brown', 'Black']);
+
+  f.addPageBreakItem().setTitle('In situ water quality').setHelpText('Point 3 is at the wetland mouth. Leave blank anything you did not measure.');
+  MON_PTS.forEach(function (pt) { MON_WQ.forEach(function (w) { f.addTextItem().setTitle(w[1] + ' · ' + pt).setValidation(w[0] === 'ph' ? num_(0, 14, 'pH is a number from 0 to 14') : anyNum); }); });
+
+  f.addPageBreakItem().setTitle('Wetland buffer and impacts');
+  f.addGridItem().setTitle('Wetland buffer (within 30 m of the wetland)').setRows(['Natural vegetation cover', 'Bank stability, no erosion']).setColumns(['Excellent', 'Good', 'Fair']);
+  f.addCheckboxItem().setTitle('Impacts to the wetland').setChoiceValues(MON_IMPACTS).showOtherOption(true);
+
+  f.addPageBreakItem().setTitle('Vegetation and wetland health');
+  f.addTextItem().setTitle('Vegetation cover (%)').setValidation(num_(0, 100, 'A number from 0 to 100'));
+  f.addTextItem().setTitle('Dominant species');
+  f.addTextItem().setTitle('Other species');
+  f.addMultipleChoiceItem().setTitle('Wetland status').setChoiceValues(['Healthy', 'Fair', 'Degraded']).setRequired(true);
+  f.addParagraphTextItem().setTitle('Visual signs for this decision (health or degradation signs)');
+  f.addParagraphTextItem().setTitle('Mitigation measures needed, and how they can be implemented');
+
+  f.addPageBreakItem().setTitle('Vertebrate presence');
+  f.addCheckboxGridItem().setTitle('How was each animal observed?').setHelpText('Tick every sign you saw. Leave a row empty if the animal was not there.').setRows(MON_ANIM.map(function (a) { return a[1]; })).setColumns(MON_OBS);
+  MON_ANIM.forEach(function (a) { f.addTextItem().setTitle(a[1] + ': number seen (estimate)').setValidation(num_(0, 100000, 'A whole number')); });
+  f.addTextItem().setTitle('Other animal, specify');
+
+  f.addPageBreakItem().setTitle('Soil survey');
+  f.addTextItem().setTitle('Soil colour (from colour chart)');
+  f.addMultipleChoiceItem().setTitle('Soil degree of wetness').setChoiceValues(['Wet', 'Damp', 'Sticky']);
+  f.addMultipleChoiceItem().setTitle('Soil texture').setChoiceValues(['Clay', 'Sandy', 'Sticky']).showOtherOption(true);
+  f.addMultipleChoiceItem().setTitle('Soil structure').setChoiceValues(['Not defined', 'Blocky', 'Angular blocky']).showOtherOption(true);
+  f.addParagraphTextItem().setTitle('Defined layers in the soil? If so, describe');
+  f.addTextItem().setTitle('Organisms living in the soil');
+  f.addTextItem().setTitle('Mottling (concentrated red or yellow soil)?');
+
+  f.addPageBreakItem().setTitle('Water source and hydrology');
+  f.addCheckboxItem().setTitle('Water source').setChoiceValues(['Precipitation', 'Groundwater', 'Stream/River/Lake']).showOtherOption(true);
+  MON_STN.forEach(function (st) { f.addTextItem().setTitle(st + ': depth of surface water (cm)').setValidation(anyNum); });
+  f.addGridItem().setTitle('If no surface water, is water filling the hole?').setRows(MON_STN).setColumns(['Yes', 'No']);
+  f.addGridItem().setTitle('Surface water movement').setRows(MON_STN).setColumns(['Slow', 'Fast', 'None']);
+  f.addCheckboxGridItem().setTitle('If no water, hydrology indicators').setRows(MON_STN).setColumns(MON_IND);
+  f.addParagraphTextItem().setTitle('Further comments on the wetland');
+
+  f.setCollectEmail(false).setLimitOneResponsePerUser(false).setProgressBar(true).setConfirmationMessage('Thank you. Your monitoring form is on the dashboard.');
+  ScriptApp.newTrigger('onFieldForm').forForm(f).onFormSubmit().create();
+  list.push({ type: 'Monitoring', id: f.getId(), title: f.getTitle(), url: f.getPublishedUrl(), short: f.shortenFormUrl(f.getPublishedUrl()), edit: f.getEditUrl() });
+  props.setProperty('FORMS', JSON.stringify(list));
+  CacheService.getScriptCache().remove('data');
+  Logger.log('F5: ' + list[list.length - 1].short);
+}
+
+/** Turns an F5 answer set (title -> raw response) into a Monitoring record. */
+function monFromForm_(a, rec) {
+  const s = function (k) { const v = a[k]; return v === undefined || v === null ? '' : String(v).trim(); };
+  const arr = function (k) { const v = a[k]; return Array.isArray(v) ? v : (v ? [v] : []); };
+  const split = function (k, known) { const v = arr(k), inn = v.filter(function (x) { return known.indexOf(x) >= 0; }), out = v.filter(function (x) { return x && known.indexOf(x) < 0; }); return [inn.join('; '), out.join('; ')]; };
+  rec.classification = s('Wetland classification'); rec.system_type = s('Type of system'); rec.catchment = s('Catchment');
+  rec.slope_aspect = s('Slope aspect'); rec.area_ha = s('Area (hectares)'); rec.elevation_m = s('Elevation (m)');
+  rec.lat = s('Coordinates S (latitude)'); rec.lon = s('Coordinates E (longitude)');
+  rec.weather = arr('Weather conditions').join('; '); rec.water_appearance = arr('Surface water appearance').join('; ');
+  MON_WQ.forEach(function (w) { MON_PTS.forEach(function (pt, i) { rec[w[0] + '_' + (i + 1)] = s(w[1] + ' · ' + pt); }); });
+  const buf = arr('Wetland buffer (within 30 m of the wetland)');
+  rec.buffer_veg = buf[0] || ''; rec.buffer_bank = buf[1] || '';
+  const im = split('Impacts to the wetland', MON_IMPACTS); rec.impacts = im[0]; rec.impacts_other = im[1];
+  rec.veg_cover_pct = s('Vegetation cover (%)'); rec.dominant_species = s('Dominant species'); rec.other_species = s('Other species');
+  rec.status = s('Wetland status'); rec.health_signs = s('Visual signs for this decision (health or degradation signs)'); rec.mitigation = s('Mitigation measures needed, and how they can be implemented');
+  const obs = arr('How was each animal observed?');
+  MON_ANIM.forEach(function (an, i) { const row = obs[i]; rec['obs_' + an[0]] = Array.isArray(row) ? row.join('; ') : (row || ''); rec['n_' + an[0]] = s(an[1] + ': number seen (estimate)'); });
+  rec.animals_other = s('Other animal, specify');
+  rec.soil_colour = s('Soil colour (from colour chart)'); rec.soil_wetness = s('Soil degree of wetness'); rec.soil_texture = s('Soil texture'); rec.soil_structure = s('Soil structure');
+  rec.soil_layers = s('Defined layers in the soil? If so, describe'); rec.soil_organisms = s('Organisms living in the soil'); rec.soil_mottling = s('Mottling (concentrated red or yellow soil)?');
+  const ws = split('Water source', ['Precipitation', 'Groundwater', 'Stream/River/Lake']); rec.water_source = ws[0]; rec.water_source_other = ws[1];
+  const hole = arr('If no surface water, is water filling the hole?'), mov = arr('Surface water movement'), ind = arr('If no water, hydrology indicators');
+  MON_STN.forEach(function (st, i) {
+    rec['depth_' + (i + 1)] = s(st + ': depth of surface water (cm)');
+    rec['hole_' + (i + 1)] = hole[i] || ''; rec['movement_' + (i + 1)] = mov[i] || '';
+    rec['indicators_' + (i + 1)] = Array.isArray(ind[i]) ? ind[i].join('; ') : (ind[i] || '');
+  });
+  rec.comments = s('Further comments on the wetland');
+  return rec;
+}
+
 /** Keeps the site and data collector lists in the forms up to date. */
 function refreshFormLists() {
   const list = JSON.parse(PropertiesService.getScriptProperties().getProperty('FORMS') || '[]');
@@ -443,6 +552,11 @@ function onFieldForm(e) {
     rec.depth_m = (avg(A) / 100).toFixed(3);
     rec.head_rise_cm = Math.max(0, avg(B) - avg(A)).toFixed(1);
     rec.notes = [parts.join('; '), notes].filter(String).join(' · ');
+  } else if (me.type === 'Monitoring') {
+    monFromForm_(a, rec);
+    if (note) rec.comments = [rec.comments, note].filter(String).join(' · ');
+    append_(me.type, rec, 'google form');
+    return;
   } else if (me.type === 'Condition') {
     rec.vegetation_pct = val('Vegetation cover (%)'); rec.bare_pct = val('Bare ground (%)'); rec.gullies = val('Active gullies (count)');
     rec.water = val('Water presence'); rec.grazing = val('Grazing pressure'); rec.invasive = val('Invasive plants seen');
