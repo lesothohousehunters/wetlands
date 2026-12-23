@@ -640,7 +640,9 @@ function closeOldForms() {
   const old = list.filter(function (x) { return x.type !== 'Monitoring'; });
   old.forEach(function (x) {
     const f = FormApp.openById(x.id);
-    f.setAcceptingResponses(false).setCustomClosedFormMessage('This form is closed. Please use the Wetlands Monitoring Form' + (f5 ? ': ' + f5.short : '.'));
+    f.setAcceptingResponses(false);
+    try { f.setCustomClosedFormMessage('This form is closed. Please use the Wetlands Monitoring Form' + (f5 ? ': ' + f5.short : '.')); }
+    catch (err) { try { f.setCustomClosedFormMessage('This form is closed. Please use the Wetlands Monitoring Form.'); } catch (err2) { /* keep Google's default message */ } }
     Logger.log('Closed: ' + x.title);
   });
   props.setProperty('OLD_FORMS', JSON.stringify(old));
