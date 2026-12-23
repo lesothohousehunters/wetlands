@@ -63,6 +63,7 @@ body.locked #login{display:flex}
   <div class="pw"><input id="lgPass" type="password" name="password" autocomplete="current-password" placeholder="Password" required><button type="button" id="lgShow">Show</button></div>
   <button class="go" id="lgGo" type="submit">Sign in</button>
   <div class="err" id="lgErr" role="alert"></div>
+  <div class="foot">© 2026 Plant One Tree. Developed and maintained by <a href="https://statspack.africa/" target="_blank" rel="noopener">STATSPACK</a>.</div>
  </form>
 </div>
 
@@ -85,7 +86,7 @@ nav a[aria-current]{color:#fff;border-color:var(--lime);font-weight:600}
    <div class="live"><span class="dot" id="dot"></span><span id="status">Connecting…</span><button class="out" id="signOut" type="button">Sign out</button></div>
   </div>
   <nav id="nav">
-   <a href="#overview">Overview</a><a href="#add">Add data</a><a href="#sites">Sites &amp; map</a><a href="#water">Water</a><a href="#enterprise">Youth &amp; enterprises</a><a href="#ppe">PPE</a><a href="#team">Organogram</a><a href="#quality">Data quality</a><a href="#flow">How data flows</a>
+   <a href="#overview">Overview</a><a href="#add">Add data</a><a href="#sites">Sites &amp; map</a><a href="#water">Water</a><a href="#enterprise">Youth &amp; enterprises</a><a href="#media">Photos &amp; videos</a><a href="#ppe">PPE</a><a href="#team">Organogram</a><a href="#quality">Data quality</a><a href="#flow">How data flows</a>
   </nav>
  </div>
 </header>
@@ -164,6 +165,7 @@ td.click{color:var(--acc);font-weight:600;text-decoration:underline;text-underli
 <section class="view" id="v-add">
  <h2>Add real data</h2>
  <p class="note">Choose what you are recording. Each record is saved to the project's Google Sheet and shows on the dashboard straight away. Start with the sites, so other records can be linked to them. Typing in a paper form? The fields are in the same order. <a href="#flow" style="color:var(--acc);font-weight:600">Print paper forms</a></p>
+ <div id="formsAdd"></div>
  <div class="types" id="types" role="group" aria-label="Record type"></div>
  <div class="panel">
   <p id="typeHelp" style="margin-top:0"></p>
@@ -253,12 +255,66 @@ td.click{color:var(--acc);font-weight:600;text-decoration:underline;text-underli
 .row .node{max-width:none}
 .side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px}@media(max-width:860px){.side{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+.up{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 16px}
+.up label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.up input,.up select,.up textarea{width:100%;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.drop{grid-column:1/-1;border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;cursor:pointer;color:var(--mut)}
+.drop.over{border-color:var(--deep);background:color-mix(in srgb,var(--lime) 15%,transparent)}
+.prog{list-style:none;padding:0;margin:12px 0 0;font-size:14px}.prog li{margin:8px 0}.prog .track{margin-top:4px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px;margin-top:12px}
+.tile{position:relative;border-radius:12px;overflow:hidden;background:var(--card);cursor:pointer;border:1px solid var(--line);text-align:left;padding:0;font:inherit;color:inherit}
+.tile:hover,.tile:focus-visible{outline:3px solid var(--lime)}
+.tile .th{aspect-ratio:4/3;background:#2b2520 center/cover no-repeat;display:grid;place-items:center;color:#fff;font-size:13px}
+.tile .play{width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center}
+.tile .play::after{content:"";border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.tile .cap{padding:8px 10px;font-size:13px}.tile .cap b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .kind{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px}
+#lb{position:fixed;inset:0;z-index:1100;background:rgba(10,8,6,.92);display:flex;flex-direction:column}
+#lb[hidden]{display:none}
+.lbh{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;color:#fff;flex-wrap:wrap}
+.lbh .t{font-weight:600}.lbh .n{font-size:13px;color:#d9cfc4}
+.lbh button,.lbh a{min-height:44px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:6px 14px;cursor:pointer;font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
+.lbb{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px 16px;min-height:0}
+.lbb .stage{flex:1;height:100%;display:flex;align-items:center;justify-content:center;min-width:0}
+.lbb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lbb iframe{width:100%;height:100%;max-width:1200px;border:0;border-radius:6px;background:#000}
+.lbb .nav{width:48px;height:64px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:28px;cursor:pointer;flex:none}
+footer.site{margin-top:40px;padding:18px 0 26px;border-top:4px solid var(--lime);background:var(--deep);color:#e6d9ca;font-size:14px}
+footer.site a,.glass .foot a{color:var(--lime);font-weight:600}
+.glass .foot{margin-top:18px;font-size:12px;color:#efe6da}
+.formlinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:10px 0 20px}
+.fl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.fl b{display:block;margin-bottom:6px}
+.fl a{color:var(--acc);font-weight:600;word-break:break-all}.fl button{margin-top:8px;min-height:40px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 12px;cursor:pointer}
+</style>
+<section class="view" id="v-media">
+ <h2 id="mediaHead">Drone photos and videos</h2>
+ <p class="note">Drone pilots and field teams upload here. Files go to the project's Google Drive folder and play right in the dashboard. Select any photo or video to open it. New videos can take a few minutes to become playable while Google prepares them.</p>
+ <div class="panel" style="margin-top:12px">
+  <h3>Upload</h3>
+  <div class="up">
+   <label class="drop" id="drop" for="mFiles">Tap to choose photos or videos, or drop them here<br><span class="note">Up to 5 GB per file. Use Wi-Fi for large videos.</span><input id="mFiles" type="file" accept="image/*,video/*" multiple style="display:none"></label>
+   <div><label for="mSite">Site</label><select id="mSite"></select></div>
+   <div><label for="mDist">District</label><select id="mDist"></select></div>
+   <div><label for="mDate">Date taken</label><input id="mDate" type="date"></div>
+   <div><label for="mPilot">Drone pilot or photographer</label><input id="mPilot" type="text"></div>
+   <div><label for="mTitle">Title <span class="note">(optional)</span></label><input id="mTitle" type="text" placeholder="e.g. Baseline flight, north side"></div>
+   <div><label for="mNotes">Notes <span class="note">(optional)</span></label><input id="mNotes" type="text"></div>
+  </div>
+  <div style="margin-top:14px"><button class="save" id="mGo" type="button" disabled>Upload</button><span class="msg" id="mMsg" role="status"></span></div>
+  <ul class="prog" id="mProg"></ul>
+ </div>
+ <div class="sel" style="margin-top:22px"><h3 style="margin:0">Gallery</h3>
+  <select id="gDist" aria-label="Filter by district"></select><select id="gSite" aria-label="Filter by site"></select><select id="gKind" aria-label="Filter by type"><option value="">Photos and videos</option><option>Photo</option><option>Video</option></select></div>
+ <div class="gal" id="gal"></div>
+</section>
+
 <section class="view" id="v-team">
  <h2>Who does what</h2>
  <p class="note">From the concept note. Counts update from the People records. District assignments for the field coordinators are still to be confirmed.</p>
  <div class="side" style="margin-top:14px">
   <div class="org" id="org"></div>
-  <div><div class="panel"><h3>M&amp;E Technical Working Group</h3><p class="note" style="margin-top:0">Meets monthly.</p><ul id="twg" style="padding-left:18px;margin:0;font-size:14px"></ul></div><div class="panel" style="margin-top:16px"><h3>ReNOKA catchment managers</h3><div id="cm"></div></div></div>
+  <div><div class="panel"><h3>M&amp;E Technical Working Group</h3><p class="note" style="margin-top:0">Meets monthly.</p><ul id="twg" style="padding-left:18px;margin:0;font-size:14px"></ul></div><div class="panel" style="margin-top:16px"><h3>ReNOKA catchment managers</h3><div id="cm"></div></div><div class="panel" style="margin-top:16px"><h3>District youth officers</h3><p class="note" style="margin-top:0">Ministry of Gender, Youth and Social Development</p><div id="yo"></div></div></div>
  </div>
 </section>
 
@@ -283,6 +339,8 @@ td.click{color:var(--acc);font-weight:600;text-decoration:underline;text-underli
  <h2>Where the data goes</h2>
  <p class="note">Everything is free: Google Sheets, Google Apps Script and GitHub Pages, with KoboToolbox for field phones.</p>
  <div class="steps" id="steps"></div>
+ <h3>Google Forms for the 60 data collectors</h3>
+ <div id="formsFlow"></div>
  <h3 id="paper">Paper backup forms (print)</h3>
  <p class="note" style="margin-top:0">Every data collector carries a set. The fields match the Add data forms exactly, so paper records can be typed in the same evening. Print the guide once per person and several copies of F2, F3 and F4 per site visit.</p>
  <div class="pdfs"><a class="pdf" href="forms/Wetlands_field_forms_pack.pdf" target="_blank" rel="noopener">Full pack (all 7 pages)</a><a class="pdf" href="forms/GUIDE_How_to_record.pdf" target="_blank" rel="noopener">Guide: how to record</a><a class="pdf" href="forms/F1_Site_visit.pdf" target="_blank" rel="noopener">F1 Site visit and register</a><a class="pdf" href="forms/F2_Clarity_tube.pdf" target="_blank" rel="noopener">F2 Clarity tube</a><a class="pdf" href="forms/F3_Velocity_head_rod.pdf" target="_blank" rel="noopener">F3 Velocity head rod</a><a class="pdf" href="forms/F4_Wetland_scorecard.pdf" target="_blank" rel="noopener">F4 Wetland scorecard</a><a class="pdf" href="forms/F8_Attendance.pdf" target="_blank" rel="noopener">F8 Attendance register</a><a class="pdf" href="forms/F10_Mentoring_log.pdf" target="_blank" rel="noopener">F10 Mentoring log</a></div>
@@ -297,6 +355,8 @@ td.click{color:var(--acc);font-weight:600;text-decoration:underline;text-underli
  <div class="scroll"><table class="stack" id="tabsT"></table></div>
 </section>
 </main>
+<footer class="site"><div class="wrap">© 2026 Plant One Tree. Developed and maintained by <a href="https://statspack.africa/" target="_blank" rel="noopener">STATSPACK</a>.</div></footer>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo or video viewer"><div class="lbh"><div><div class="t" id="lbT"></div><div class="n" id="lbN"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a id="lbOpen" target="_blank" rel="noopener">Open in Google Drive</a><a id="lbDl" target="_blank" rel="noopener">Download</a><button type="button" id="lbInfo">Details</button><button type="button" id="lbX">Close</button></div></div><div class="lbb"><button class="nav" type="button" id="lbP" aria-label="Previous">‹</button><div class="stage" id="lbS"></div><button class="nav" type="button" id="lbNx" aria-label="Next">›</button></div></div>
 <div id="drawer" hidden><div class="dw" role="dialog" aria-modal="true" aria-labelledby="dwT"><div class="dwh"><div><h3 id="dwT" style="margin:0"></h3><p id="dwS" class="note" style="margin:4px 0 0"></p></div><button type="button" id="dwX">Close</button></div><div id="dwB"></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -318,19 +378,21 @@ const SCHEMA={
  Sites:{label:'Site',help:'Register each of the 8 wetlands once. Enter GPS in decimal degrees, e.g. -29.15 and 27.78.',f:[
   ['name','Site name','text',1],['district','District','sel:'+D.join('|'),1],['village','Village or area','text'],['lat','Latitude','num'],['lon','Longitude','num'],['notes','Notes','area']]},
  Clarity:{label:'Clarity tube',help:'Two people each read where the black disc disappears. Enter both readings in cm.',f:[
-  ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['reader1','Reader 1','text'],['reading1_cm','Reading 1 (cm)','num',1],['reader2','Reader 2','text'],['reading2_cm','Reading 2 (cm)','num',1],['weather','Weather','sel:|Sunny|Cloudy|Rain in last 24 hours|Rain now'],['notes','Notes','area']]},
+  ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['collector','Data collector','text'],['reader1','Reader 1','text'],['reading1_cm','Reading 1 (cm)','num',1],['reader2','Reader 2','text'],['reading2_cm','Reading 2 (cm)','num',1],['weather','Weather','sel:|Sunny|Cloudy|Rain in last 24 hours|Rain now'],['notes','Notes','area']]},
  Flow:{label:'Velocity head rod',help:'Depth with the rod edge-on; head rise is how much higher the water climbs when the rod is turned flat.',f:[
-  ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['depth_m','Water depth (m)','num',1],['head_rise_cm','Head rise (cm)','num',1],['width_m','Channel width (m)','num',1],['notes','Notes','area']]},
+  ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['collector','Data collector','text'],['depth_m','Water depth (m)','num',1],['head_rise_cm','Head rise (cm)','num',1],['width_m','Channel width (m)','num',1],['notes','Notes','area']]},
  Condition:{label:'Wetland scorecard',help:'Estimate cover by eye across the whole wetland.',f:[
-  ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['vegetation_pct','Vegetation cover (%)','num',1],['bare_pct','Bare ground (%)','num',1],['gullies','Active gullies (count)','num',1],['water','Water presence','sel:Standing water|Saturated|Moist|Dry',1],['grazing','Grazing pressure','sel:Low|Medium|High',1],['invasive','Invasive plants seen','sel:No|Yes'],['notes','Notes','area']]},
+  ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['collector','Data collector','text'],['vegetation_pct','Vegetation cover (%)','num',1],['bare_pct','Bare ground (%)','num',1],['gullies','Active gullies (count)','num',1],['water','Water presence','sel:Standing water|Saturated|Moist|Dry',1],['grazing','Grazing pressure','sel:Low|Medium|High',1],['invasive','Invasive plants seen','sel:No|Yes'],['notes','Notes','area']]},
  People:{label:'Person',help:'Data collectors, drone pilots, mentors, entrepreneurs and officers. Do not register anyone under 18.',f:[
-  ['name','Full name','text',1],['role','Role','sel:Data collector|Drone pilot|Mentor|Entrepreneur|District coordinator|Catchment manager (ReNOKA)|Government officer|POT staff',1],['district','District','sel:'+D.join('|'),1],['phone','Phone','text'],['sex','Sex','sel:Female|Male',1],['age','Age','num'],['oriented','Orientation done','sel:No|Yes'],['trained','5-day training done','sel:No|Yes'],['pre_test','Pre-test score (%)','num'],['post_test','Post-test score (%)','num'],['shoe_size','Shoe size','text'],['coat_size','Raincoat size','sel:|XS|S|M|L|XL|XXL|XXXL'],['notes','Notes','area']]},
+  ['name','Full name','text',1],['role','Role','sel:Data collector|Drone pilot|Mentor|Entrepreneur|District coordinator|Catchment manager (ReNOKA)|District youth officer|Government officer|POT staff',1],['district','District','sel:'+D.join('|'),1],['phone','Phone','text'],['sex','Sex','sel:Female|Male',1],['age','Age','num'],['oriented','Orientation done','sel:No|Yes'],['trained','5-day training done','sel:No|Yes'],['pre_test','Pre-test score (%)','num'],['post_test','Post-test score (%)','num'],['shoe_size','Shoe size','text'],['coat_size','Raincoat size','sel:|XS|S|M|L|XL|XXL|XXXL'],['notes','Notes','area']]},
  Enterprises:{label:'Enterprise',help:'Youth-led green enterprises taking part in incubation and mentoring.',f:[
   ['name','Enterprise name','text',1],['district','District','sel:'+D.join('|'),1],['activity','Activity','text'],['members','Members','num'],['mentor','Mentor','text'],['growth_plan','Growth plan','sel:Not started|Draft|Done'],['registered','Business registered','sel:No|Yes'],['notes','Notes','area']]},
  Mentoring:{label:'Mentoring contact',help:'One record per mentoring contact with an enterprise.',f:[
   ['date','Date','date',1],['enterprise_id','Enterprise','ent',1],['mentor','Mentor','text',1],['topic','Topic','text'],['next_step','Next step','text']]},
  Activities:{label:'Meeting or training',help:'Inception meetings, orientations, trainings, monitoring visits, workshops and TWG meetings.',f:[
-  ['date','Date','date',1],['type','Type','sel:Inception meeting|Orientation|Training|Monitoring visit|Co-creation workshop|TWG meeting|Other',1],['district','District','sel:All|'+D.join('|'),1],['participants','Participants','num'],['female','Of whom female','num'],['notes','Notes','area']]}
+  ['date','Date','date',1],['type','Type','sel:Inception meeting|Orientation|Training|Monitoring visit|Co-creation workshop|TWG meeting|Other',1],['district','District','sel:All|'+D.join('|'),1],['participants','Participants','num'],['female','Of whom female','num'],['notes','Notes','area']]},
+ Media:{label:'Photo or video',noForm:true,help:'Drone and field photos and videos. Upload them in the Photos and videos tab.',f:[
+  ['date','Date','date'],['site_id','Site','site'],['district','District','text'],['pilot','Drone pilot or photographer','text'],['kind','Type','text'],['title','Title','text'],['size_mb','Size (MB)','text'],['notes','Notes','area']]}
 };
 
 /* ---------- API ---------- */
@@ -441,9 +503,11 @@ function openRecord(type,r){
  if(type==='Clarity'){const v=avg2(r);h+=`<tr><th>Average</th><td>${v==null?'–':v.toFixed(1)+' cm · '+stat(v)[1]}</td></tr>`}
  if(type==='Condition')h+=`<tr><th>Condition score</th><td>${score(r)} / 100</td></tr>`;
  if(type==='Flow'){const x=flowOf(r);h+=`<tr><th>Velocity</th><td>${x.v} m/s</td></tr><tr><th>Flow</th><td>${x.q} litres/s</td></tr>`}
- h+=`<tr><th>Added</th><td>${esc(String(r.created).replace('T',' '))} · ${r.source==='kobo'?'KoboToolbox':r.source==='import'?'Imported list':'Dashboard'}</td></tr></table>`;
+ h+=`<tr><th>Added</th><td>${esc(String(r.created).replace('T',' '))} · ${r.source==='kobo'?'KoboToolbox':r.source==='google form'?'Google Form':r.source==='import'?'Imported list':'Dashboard'}</td></tr></table>`;
  if(fl.length)h+='<h4>To check</h4>'+fl.map(f=>`<span class="tag w">${esc(f.p)}</span> `).join('');
  if(type==='Sites'){['Clarity','Flow','Condition'].forEach(t=>{const a=tbl(t).filter(x=>x.site_id===r.id).sort(byDate).reverse();h+=`<h4>${SCHEMA[t].label} (${a.length})</h4>`+recTable(t,a)})}
+ if(type==='Sites'){const m=tbl('Media').filter(x=>x.site_id===r.id);h+=`<h4>Photos and videos (${m.length})</h4>`+(m.length?`<div class="gal">${m.map(x=>tile(x,m)).join('')}</div>`:'<p class="note">None yet.</p>')}
+ if(type==='Media'){h=`<div class="gal" style="grid-template-columns:minmax(0,1fr)">${tile(r,[r])}</div>`+h}
  if(type==='Enterprises'){const a=tbl('Mentoring').filter(x=>x.enterprise_id===r.id).sort(byDate).reverse();h+=`<h4>Mentoring contacts (${a.length})</h4>`+recTable('Mentoring',a)}
  if(type==='People'){const k=digits(r.phone).slice(-8),pp=(DATA.PPE||[]).filter(x=>k&&digits(x.phone).slice(-8)===k);h+=`<h4>PPE registration</h4>`+(pp.length?pp.map(x=>`<p style="margin:4px 0">Raincoat ${esc(x.coat_size)} · Gumboots ${esc(x.boot_size)} · ${esc(String(x.submitted).replace('T',' '))}</p>`).join(''):'<p class="note">Not registered on the PPE form.</p>')}
  openPanel(r.name||siteName(r.site_id)||S.label,S.label+(r.district?' · '+r.district:''),h);
@@ -468,7 +532,7 @@ function flags(){
 const fieldTotal=()=>['Clarity','Flow','Condition','Sites','People'].reduce((a,t)=>a+tbl(t).length,0);
 
 /* ---------- render ---------- */
-function render(){if(!DATA)return;DR={};renderOverview();renderSites();renderWater();renderEnt();renderPPE();renderTeam();renderQuality();renderRecent()}
+function render(){if(!DATA)return;DR={};renderOverview();renderSites();renderWater();renderEnt();renderPPE();renderMedia();renderForms();renderTeam();renderQuality();renderRecent()}
 
 function renderOverview(){
  const sites=tbl('Sites'),base=sitesWith('Baseline'),end=sitesWith('Endline'),ppl=tbl('People');
@@ -501,7 +565,7 @@ function renderOverview(){
   else if(t==='Mentoring')d=esc(entName(r.enterprise_id))+' · '+esc(r.mentor);
   else if(t==='Activities')d=esc(r.type)+' · '+esc(r.participants||0)+' people';
   else d=esc(siteName(r.site_id))+' · '+esc(r.visit);
-  return `<li class="click"${dra(dk(()=>openRecord(t,r)))}><span class="note">${esc(String(r.created).slice(5,16).replace('T',' '))}</span><span><b>${esc(SCHEMA[t].label)}</b> · ${d} ${tg}<br><span class="note">${r.source==='kobo'?'From KoboToolbox':'Added on dashboard'}</span></span></li>`}).join(''):'<li><span></span><span class="note">Records will appear here as they are added.</span></li>';
+  return `<li class="click"${dra(dk(()=>openRecord(t,r)))}><span class="note">${esc(String(r.created).slice(5,16).replace('T',' '))}</span><span><b>${esc(SCHEMA[t].label)}</b> · ${d} ${tg}<br><span class="note">${r.source==='kobo'?'From KoboToolbox':r.source==='google form'?'From Google Form':r.source==='import'?'Imported list':'Added on dashboard'}</span></span></li>`}).join(''):'<li><span></span><span class="note">Records will appear here as they are added.</span></li>';
 }
 
 /* ---------- map (Leaflet: Map and Satellite) ---------- */
@@ -638,6 +702,8 @@ function renderTeam(){
   `<div class="row">${N('Youth data collectors',c('Data collector')+' of 60 registered','',R('Data collector'))}${N('Drone pilots',c('Drone pilot')+' of 6 registered','',R('Drone pilot'))}${N('Mentors',c('Mentor')+' of 8 registered','',R('Mentor'))}${N('Young entrepreneurs',c('Entrepreneur')+' of 60 registered','',R('Entrepreneur'))}</div>`;
  const cms=ppl.filter(p=>p.role==='Catchment manager (ReNOKA)').sort((x,y)=>D.indexOf(x.district)-D.indexOf(y.district));
  $('cm').innerHTML=cms.length?'<table><thead><tr><th>District</th><th>Name</th><th>Phone</th></tr></thead><tbody>'+cms.map(p=>`<tr${dra(dk(()=>openRecord('People',p)))}><td>${esc(p.district)}${p.notes?'<br><span class="note">'+esc(p.notes)+'</span>':''}</td><td>${esc(p.name)}</td><td>${esc(p.phone).replace(/\//g,' / ')}</td></tr>`).join('')+'</tbody></table>':'<p class="note">Add them under Add data, Person, role Catchment manager (ReNOKA).</p>';
+ const yo=ppl.filter(p=>p.role==='District youth officer').sort((x,y)=>D.indexOf(x.district)-D.indexOf(y.district));
+ $('yo').innerHTML=yo.length?'<table><thead><tr><th>District</th><th>Name</th><th>Phone</th></tr></thead><tbody>'+yo.map(p=>`<tr${dra(dk(()=>openRecord('People',p)))}><td>${esc(p.district)}</td><td>${esc(p.name)}</td><td>${esc(p.phone)||'<span class="note">–</span>'}</td></tr>`).join('')+'</tbody></table>'+(D.filter(d=>!yo.some(p=>p.district===d)).length?`<p class="note">Not yet named: ${D.filter(d=>!yo.some(p=>p.district===d)).join(', ')}</p>`:''):'<p class="note">Add them under Add data, Person, role District youth officer.</p>';
  $('twg').innerHTML=['ReNOKA','Ministry of Agriculture, Food Security and Nutrition','Ministry of Trade, Industry and Business Development','Ministry of Gender, Youth and Social Development','Department of Water Affairs','District administrators, councils and chiefs'].map(x=>`<li>${esc(x)}</li>`).join('');
 }
 
@@ -648,6 +714,88 @@ function renderQuality(){
  $('qd').innerHTML=tot?D.map(d=>{const rs=[];['Sites','Clarity','Flow','Condition','People'].forEach(t=>tbl(t).forEach(r=>{if(distOf(r)===d)rs.push(r)}));if(!rs.length)return `<div class="r"><span>${d}</span><div class="track"></div><span class="v note">No records</span></div>`;const p=Math.round(rs.filter(r=>!bad.has(r.id)).length/rs.length*100);return bar(d,p,100,'%',p<90?'var(--s2)':'var(--s1)',1,dk(()=>showFlags('Records to check · '+d,fl.filter(f=>distOf(f.r)===d))))}).join(''):empty('Nothing to check yet.');
  $('flagT').innerHTML=fl.length?'<thead><tr><th>Record</th><th>Site or name</th><th>Date</th><th>Problem</th></tr></thead><tbody>'+fl.map(f=>`<tr${dra(dk(()=>openRecord(f.type,f.r)))}><td>${esc(SCHEMA[f.type].label)}</td><td>${esc(f.type==='Sites'||f.type==='People'?f.r.name+(f.r.district?' · '+f.r.district:''):siteName(f.r.site_id))}</td><td>${esc(f.r.date||String(f.r.created).slice(0,10))}</td><td><span class="tag w">${esc(f.p)}</span></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No problems found.</td></tr></tbody>';
 }
+
+/* ---------- photos and videos ---------- */
+const thumb=(id,w)=>`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w||480}`;
+function tile(m,list){
+ const k=dk(()=>openLB(list,list.indexOf(m)));
+ return `<button type="button" class="tile"${dra(k)}><span class="kind">${esc(m.kind||'')}</span><span class="th" style="background-image:url('${thumb(m.file_id)}')">${m.kind==='Video'?'<span class="play"></span>':''}</span><span class="cap"><b>${esc(m.title||'Untitled')}</b>${esc(siteName(m.site_id)!=='(no site)'?siteName(m.site_id):m.district||'')} · ${esc(m.date||String(m.created).slice(0,10))}</span></button>`;
+}
+let LB=[],LBI=0,LBF=null;
+function openLB(list,i){LB=list;LBI=Math.max(0,i);LBF=document.activeElement;$('lb').hidden=false;showLB();$('lbX').focus()}
+function showLB(){
+ const m=LB[LBI];if(!m)return;const id=encodeURIComponent(m.file_id);
+ $('lbT').textContent=(m.title||'Untitled')+(LB.length>1?`  (${LBI+1} of ${LB.length})`:'');
+ $('lbN').textContent=[m.kind,siteName(m.site_id)!=='(no site)'?siteName(m.site_id):'',m.district,m.date,m.pilot?'by '+m.pilot:''].filter(Boolean).join(' · ');
+ $('lbOpen').href=`https://drive.google.com/file/d/${id}/view`;$('lbDl').href=`https://drive.google.com/uc?export=download&id=${id}`;
+ $('lbS').innerHTML=m.kind==='Video'?`<iframe src="https://drive.google.com/file/d/${id}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(m.title||'Video')}"></iframe>`:`<img src="${thumb(m.file_id,2000)}" alt="${esc(m.title||'Photo')}">`;
+ $('lbP').style.visibility=LB.length>1?'visible':'hidden';$('lbNx').style.visibility=LB.length>1?'visible':'hidden';
+}
+function closeLB(){$('lb').hidden=true;$('lbS').innerHTML='';if(LBF&&LBF.focus)LBF.focus()}
+$('lbX').onclick=closeLB;$('lbP').onclick=()=>{LBI=(LBI-1+LB.length)%LB.length;showLB()};$('lbNx').onclick=()=>{LBI=(LBI+1)%LB.length;showLB()};
+$('lbInfo').onclick=()=>{const m=LB[LBI];closeLB();openRecord('Media',m)};
+document.addEventListener('keydown',e=>{if($('lb').hidden)return;if(e.key==='Escape')closeLB();if(e.key==='ArrowLeft')$('lbP').click();if(e.key==='ArrowRight')$('lbNx').click()});
+function fillMediaSelects(){
+ const sites=tbl('Sites');
+ const keep=(id,html)=>{const el=$(id),v=el.value;el.innerHTML=html;if([...el.options].some(o=>o.value===v))el.value=v};
+ keep('mSite','<option value="">No particular site</option>'+sites.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${esc(x.district)}</option>`).join(''));
+ keep('mDist','<option value="">Choose district</option>'+D.map(d=>`<option>${d}</option>`).join(''));
+ keep('gDist','<option value="">All districts</option>'+D.map(d=>`<option>${d}</option>`).join(''));
+ keep('gSite','<option value="">All sites</option>'+sites.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''));
+ if(!$('mDate').value)$('mDate').value=today();
+}
+function renderMedia(){
+ fillMediaSelects();
+ const all=[...tbl('Media')].sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+ const d=$('gDist').value,si=$('gSite').value,k=$('gKind').value;
+ const list=all.filter(m=>(!d||m.district===d||(tbl('Sites').find(s=>s.id===m.site_id)||{}).district===d)&&(!si||m.site_id===si)&&(!k||m.kind===k));
+ const v=all.filter(m=>m.kind==='Video').length;
+ $('mediaHead').textContent=all.length?`${all.length-v} photo${all.length-v===1?'':'s'} and ${v} video${v===1?'':'s'}`:'No photos or videos yet';
+ $('gal').innerHTML=list.length?list.map(m=>tile(m,list)).join(''):'<div class="empty">Nothing here yet. Upload the first drone photos or videos above.</div>';
+}
+['gDist','gSite','gKind'].forEach(i=>$(i).addEventListener('change',()=>{if(DATA){DR={};render()}}));
+$('mSite').addEventListener('change',()=>{const s=tbl('Sites').find(x=>x.id===$('mSite').value);if(s)$('mDist').value=s.district});
+let MFILES=[];
+const pickFiles=fl=>{MFILES=[...fl].filter(f=>/^(image|video)\//.test(f.type));$('mGo').disabled=!MFILES.length;$('mMsg').style.color='var(--mut)';$('mMsg').textContent=MFILES.length?`${MFILES.length} file${MFILES.length>1?'s':''} ready (${(MFILES.reduce((a,f)=>a+f.size,0)/1048576).toFixed(1)} MB)`:'Only photos and videos can be uploaded.'};
+$('mFiles').addEventListener('change',e=>pickFiles(e.target.files));
+const drop=$('drop');['dragenter','dragover'].forEach(x=>drop.addEventListener(x,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(x=>drop.addEventListener(x,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>pickFiles(e.dataTransfer.files));
+function putChunk(url,blob,start,total,onp){
+ return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('PUT',url);x.setRequestHeader('Content-Range',`bytes ${start}-${start+blob.size-1}/${total}`);
+  x.upload.onprogress=e=>onp(start+e.loaded);x.onload=()=>{if(x.status===308)res(null);else if(x.status===200||x.status===201){try{res(JSON.parse(x.responseText))}catch(e){res({})}}else rej(new Error('Upload stopped ('+x.status+')'))};
+  x.onerror=()=>rej(new Error('Connection lost during upload'));x.send(blob)});
+}
+async function uploadOne(f,li){
+ const bar=li.querySelector('.fill'),txt=li.querySelector('.pt');
+ const onp=n=>{const p=Math.min(100,n/f.size*100);bar.style.width=p+'%';txt.textContent=`${p.toFixed(0)}% of ${(f.size/1048576).toFixed(1)} MB`};
+ const url=await call('startUpload',[TOKEN,{name:f.name,mime:f.type,size:f.size}]);
+ const CH=8*1024*1024;let start=0,done=null;
+ while(start<f.size){const end=Math.min(f.size,start+CH);let tries=0;
+  for(;;){try{done=await putChunk(url,f.slice(start,end),start,f.size,onp);break}catch(e){if(++tries>3)throw e;await new Promise(r=>setTimeout(r,2000*tries))}}
+  start=end}
+ if(!done||!done.id)throw new Error('Google Drive did not confirm the file');
+ txt.textContent='Saving…';
+ await call('finishUpload',[TOKEN,done.id,{date:$('mDate').value,site_id:$('mSite').value,district:$('mDist').value||((tbl('Sites').find(x=>x.id===$('mSite').value)||{}).district||''),pilot:$('mPilot').value.trim(),title:$('mTitle').value.trim()||f.name.replace(/\.[^.]+$/,''),notes:$('mNotes').value.trim()}]);
+ bar.style.width='100%';txt.textContent='Uploaded';
+}
+$('mGo').onclick=async()=>{
+ if(!navigator.onLine){$('mMsg').style.color='var(--bad)';$('mMsg').textContent='No internet. Upload when you are connected (Wi-Fi is best for videos).';return}
+ if(!$('mDist').value&&!$('mSite').value){$('mMsg').style.color='var(--bad)';$('mMsg').textContent='Choose the site or district first.';return}
+ const b=$('mGo');b.disabled=true;$('mMsg').textContent='';let ok=0;
+ for(const f of MFILES){
+  const li=document.createElement('li');li.innerHTML=`<b>${esc(f.name)}</b> · <span class="pt">Starting…</span><div class="track"><div class="fill" style="width:0%"></div></div>`;$('mProg').prepend(li);
+  try{await uploadOne(f,li);ok++}catch(err){li.querySelector('.pt').textContent='Not uploaded: '+(err.message||err);li.querySelector('.fill').style.background='var(--bad)'}
+ }
+ $('mMsg').style.color='var(--acc)';$('mMsg').textContent=`${ok} of ${MFILES.length} uploaded.`;MFILES=[];$('mFiles').value='';b.disabled=true;
+ call('getData',[TOKEN]).then(d=>{DATA=d;cacheLists(d);DR={};render()}).catch(()=>{});
+};
+function renderForms(){
+ const F=DATA.FORMS||[],names={Clarity:'F2 Clarity tube',Flow:'F3 Velocity head rod',Condition:'F4 Wetland scorecard'};
+ const html=F.length?'<div class="formlinks">'+F.map(f=>`<div class="fl"><b>${esc(names[f.type]||f.title)}</b><a href="${esc(f.short||f.url)}" target="_blank" rel="noopener">${esc(f.short||f.url)}</a><br><button type="button" data-copy="${esc(f.short||f.url)}">Copy link for WhatsApp</button></div>`).join('')+'</div><p class="note" style="margin-top:-8px">Answers arrive on this dashboard the moment they are submitted (marked "Google Form"). The site and name lists in the forms update by themselves. Google Forms need internet when you press Submit; without signal use Add data on this site or the paper forms.</p>':'<p class="note">The Google Forms are being set up.</p>';
+ $('formsFlow').innerHTML=html;
+ $('formsAdd').innerHTML=F.length?'<p class="note" style="margin:6px 0 0">Data collectors: use the Google Forms instead: '+F.map(f=>`<a href="${esc(f.short||f.url)}" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">${esc(names[f.type]||f.title)}</a>`).join(' · ')+'</p>':'';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;navigator.clipboard.writeText(b.dataset.copy).then(()=>{b.textContent='Copied'},()=>{b.textContent='Select and copy the link above'})});
 
 /* ---------- PPE ---------- */
 const digits=v=>String(v||'').replace(/\D/g,'');
@@ -683,7 +831,7 @@ $('ppeQ').addEventListener('input',()=>{if(DATA)drawPPE()});
 
 /* ---------- add data ---------- */
 let TYPE='Sites';
-$('types').innerHTML=Object.keys(SCHEMA).map(t=>`<button type="button" data-t="${t}">${SCHEMA[t].label}</button>`).join('');
+$('types').innerHTML=Object.keys(SCHEMA).filter(t=>!SCHEMA[t].noForm).map(t=>`<button type="button" data-t="${t}">${SCHEMA[t].label}</button>`).join('');
 $('types').onclick=e=>{const b=e.target.closest('button');if(b)pickType(b.dataset.t)};
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-type]');if(a)pickType(a.dataset.type)});
 function opts(kind){
@@ -734,7 +882,7 @@ function renderRecent(){
  $('recentHead').textContent=`${S.label} records (${rows.length})`;
  const show=S.f.filter(f=>f[2]!=='area').slice(0,6);
  const val=(r,[k,l,ty])=>ty==='site'?siteName(r[k]):ty==='ent'?entName(r[k]):r[k];
- $('recentT').innerHTML=rows.length?`<thead><tr>${show.map(f=>`<th>${esc(f[1])}</th>`).join('')}<th>Source</th><th></th></tr></thead><tbody>`+rows.map(r=>`<tr${dra(dk(()=>openRecord(TYPE,r)))}>${show.map(f=>`<td>${esc(val(r,f))}</td>`).join('')}<td>${r.source==='device'?'<span class="tag w">Waiting to send</span>':r.source==='kobo'?'Kobo':r.source==='import'?'Imported':'Dashboard'}</td><td><button class="del" type="button" data-id="${esc(r.id)}">Delete</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No records yet.</td></tr></tbody>';
+ $('recentT').innerHTML=rows.length?`<thead><tr>${show.map(f=>`<th>${esc(f[1])}</th>`).join('')}<th>Source</th><th></th></tr></thead><tbody>`+rows.map(r=>`<tr${dra(dk(()=>openRecord(TYPE,r)))}>${show.map(f=>`<td>${esc(val(r,f))}</td>`).join('')}<td>${r.source==='device'?'<span class="tag w">Waiting to send</span>':r.source==='kobo'?'Kobo':r.source==='google form'?'Google Form':r.source==='import'?'Imported':'Dashboard'}</td><td><button class="del" type="button" data-id="${esc(r.id)}">Delete</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No records yet.</td></tr></tbody>';
 }
 $('recentT').onclick=e=>{const b=e.target.closest('.del');if(!b)return;
  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete for good?';setTimeout(()=>{b.classList.remove('sure');b.textContent='Delete'},4000);return}
@@ -747,7 +895,7 @@ $('steps').innerHTML=[['1. Add data','On this dashboard (Add data) or with KoboC
 $('tabsT').innerHTML='<thead><tr><th>Tab</th><th>What it holds</th><th>Columns</th></tr></thead><tbody>'+Object.keys(SCHEMA).map(t=>`<tr><td><b>${t}</b></td><td>${esc(SCHEMA[t].help)}</td><td class="note">${SCHEMA[t].f.map(f=>f[0]).join(', ')}</td></tr>`).join('')+'</tbody>';
 
 /* ---------- routing ---------- */
-const views=['overview','add','sites','water','enterprise','ppe','team','quality','flow'];
+const views=['overview','add','sites','water','enterprise','media','ppe','team','quality','flow'];
 const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'overview';views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(v==='water'&&DATA)draw();if(v==='sites'&&!document.body.classList.contains('locked')){initMap();setTimeout(fitMap,60)}};
 addEventListener('hashchange',route);route();
 pickType(TYPE,false);
