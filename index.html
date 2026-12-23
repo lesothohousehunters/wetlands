@@ -391,26 +391,32 @@ let DATA=null,TOKEN='',timer=null;
 
 /* ---------- record types ---------- */
 const VISITS=['Baseline','Monitoring','Endline'];
-const PTS=['Point 1','Point 2','Point 3 (wetland mouth)'],STN=['Station 1','Station 2','Station 3'];
-const ANIM=[['cattle','Cattle'],['horse','Horse'],['donkey','Donkey'],['sheep','Sheep'],['goat','Goat'],['icerat','Ice rats'],['birds','Birds'],['other','Other']];
-const IMPACTS=['Animal grazing','Quarrying','Clearing of vegetation','Crop fields within the wetland','Dumping of sand, dirt, gravel','Fire','Roads construction or access road','Animal trailing or trampling'];
-const WQ=[['temp','Temperature (°C)'],['ph','pH'],['cond','Conductivity (µS)'],['tds','TDS (mg/L or ppm)'],['do','Dissolved oxygen (mg/L)'],['sal','Salinity']];
+const PTS=['Point 1','Point 2','Point 3 (Wetland Mouth)'],STN=['Station 1','Station 2','Station 3'];
+const ANIM=[['cattle','Cattle'],['horse','Horse'],['donkey','Donkey'],['sheep','Sheep'],['goat','Goat'],['icerat','Ice rats'],['birds','Birds'],['other','Other-Specify']];
+const IMPACTS=['Animal grazing','Quarrying','Clearing of Vegetation','Crop fields within the wetland','Dumping of Sand, dirt, gravel','Fire','Roads Construction/ Access road','Animal trailing/ trampling'];
+const WQ=[['temp','Temperature (°C)'],['ph','pH'],['cond','Conductivity (µS)'],['tds','TDS (mg/L or ppm)'],['do','Dissolved Oxygen'],['sal','Salinity']];
+const visitOf=d=>({'12':'Baseline','01':'Monitoring','02':'Endline'})[String(d||'').slice(5,7)]||'';
 const MONF=[
- ['_h1','Wetland details','h'],['date','Date','date',1],['site_id','Wetland (site)','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['collector','Observer','text',1],
- ['classification','Wetland classification','text'],['system_type','Type of system','text'],['catchment','Catchment','text'],['slope_aspect','Slope aspect','sel:|North|North-east|East|South-east|South|South-west|West|North-west|Flat'],
- ['area_ha','Area (hectares)','num'],['elevation_m','Elevation (m)','num'],['lat','Coordinates S (latitude, e.g. -29.15)','num'],['lon','Coordinates E (longitude, e.g. 28.95)','num'],
- ['_h2','Weather and surface water','h'],['weather','Weather conditions','multi:Clear|Cloudy|Rainy|Snow|Rain within 24 to 48 hours'],['water_appearance','Surface water appearance','multi:Clear|Muddy|Oily|Foamy|Scum|Milky/Grey|Green|Brown|Black'],
- ['_h3','In situ water quality','h'],...WQ.flatMap(([k,l])=>[['_s'+k,l,'h2'],...PTS.map((pt,i)=>[k+'_'+(i+1),l+' · '+pt,'num',0,pt])]),
- ['_h4','Wetland buffer (within 30 m of the wetland)','h'],['buffer_veg','Natural vegetation cover','sel:|Excellent|Good|Fair'],['buffer_bank','Bank stability, no erosion','sel:|Excellent|Good|Fair'],
- ['_h5','Impacts to the wetland','h'],['impacts','Impacts seen','multi:'+IMPACTS.join('|')],['impacts_other','Other impact, specify','text'],
- ['_h6','Vegetation survey','h'],['veg_cover_pct','Vegetation cover (%)','num'],['dominant_species','Dominant species','text'],['other_species','Other species','text'],
- ['_h7','Wetland health','h'],['status','Wetland status','sel:|Healthy|Fair|Degraded'],['health_signs','Visual signs for this decision (health or degradation signs)','area'],['mitigation','Mitigation measures needed, and how they can be implemented','area'],
- ['_h8','Vertebrate presence: how each animal was observed, and how many were seen','h'],...ANIM.flatMap(([k,l])=>[['_a'+k,l,'h2'],['obs_'+k,l+': how observed','multi:Dung|Tracks|Sightings|Burrows|Nests',0,'How observed'],['n_'+k,l+': number seen (estimate)','num',0,'Number seen (estimate)']]),['animals_other','Other animal, specify','text'],
- ['_h9','Soil survey','h'],['soil_colour','Colour (from colour chart)','text'],['soil_wetness','Degree of wetness','sel:|Wet|Damp|Sticky'],['soil_texture','Texture','sel:|Clay|Sandy|Sticky|Other'],['soil_structure','Structure','sel:|Not defined|Blocky|Angular blocky|Other'],
- ['soil_layers','Defined layers in the soil? If so, describe','area'],['soil_organisms','Organisms living in the soil','text'],['soil_mottling','Mottling (concentrated red or yellow soil)?','text'],
- ['_h10','Water source (visual survey)','h'],['water_source','Water source','multi:Precipitation|Groundwater|Stream/River/Lake'],['water_source_other','Other source, specify','text'],
- ['_h11','Hydrology survey','h'],...STN.flatMap((st,i)=>[['_t'+i,st,'h2'],['depth_'+(i+1),st+': depth of surface water (cm)','num',0,'Depth of surface water (cm)'],['hole_'+(i+1),st+': if no surface water, is water filling the hole?','sel:|Yes|No',0,'If no surface water, is water filling the hole?'],['movement_'+(i+1),st+': surface water movement','sel:|Slow|Fast|None',0,'Surface water movement'],['indicators_'+(i+1),st+': if no water, hydrology indicators','multi:Water marks|Drift lines|Sediment deposit|Water-stained leaves|Drainage patterns',0,'If no water, hydrology indicators']]),
- ['_h12','Comments','h'],['comments','Further comments on the wetland','area']];
+ ['_h1','Wetlands Monitoring Form','h'],['district','District','sel:|'+D.join('|'),1],['site_id','Wetland Name','site',1],['classification','Wetland Classification','text'],['system_type','Type of System','text'],['elevation_m','Elevation (m)','num'],['lat','Coordinates: S (e.g. -29.15432)','num'],
+ ['date','Date','date',1],['collector','Observer','text',1],['catchment','Catchment','text'],['slope_aspect','Slope Aspect','list:North|North-east|East|South-east|South|South-west|West|North-west|Flat'],['area_ha','Area (ha)','num'],['lon','E (e.g. 28.95210)','num'],
+ ['_h2','Weather Conditions','h'],['weather','Weather Conditions','multi:Clear|Cloudy|Rainy|Snow|Rain within 24 to 48 hours'],
+ ['_h2b','Surface Water Appearance','h'],['water_appearance','Surface Water Appearance','multi:Clear|Muddy|Oily|Foamy|Scum|Milky/Grey|Green|Brown|Black'],
+ ['_h3','In Situ Water Quality','h'],...WQ.flatMap(([k,l])=>[['_s'+k,l,'h2'],...PTS.map((pt,i)=>[k+'_'+(i+1),l+' · '+pt,'num',0,pt])]),
+ ['_h4','Wetland Buffer (Within 30m from Wetland)','h'],['buffer_veg','Natural Vegetation cover','sel:|Excellent|Good|Fair'],['buffer_bank','Bank stability-No erosion','sel:|Excellent|Good|Fair'],
+ ['_h5','Impacts to the Wetland','h'],['impacts','Impacts to the Wetland','multi:'+IMPACTS.join('|')],['impacts_other','Other, Specify','text'],
+ ['_h6','Vegetation Survey','h'],['veg_cover_pct','% Vegetation Cover','num'],['dominant_species','Dominant Species','text'],['other_species','Others','text'],
+ ['_h7','Wetland Health','h'],['status','Wetland Status','sel:|Healthy|Fair|Degraded'],['health_signs','Visual Signs for the decision made above (Health or degradation signs)','area'],['mitigation','Any mitigation measures required for the wetland, and how can they be successfully be implemented?','area'],
+ ['_h8','Vertebrate Presence','h'],['animals_present','Animals in Wetland','multi:'+ANIM.map(a=>a[1]).join('|')],['animals_other','Other-Specify','text'],
+ ['_h8b','How were they observed?','h'],...ANIM.flatMap(([k,l])=>[['_a'+k,l,'h2'],['obs_'+k,l+': how observed','multi:Dung|Tracks|Burrows|Nests',0,'Dung, Tracks, Burrows, Nests'],['n_'+k,l+': Sightings (Estimate #)','num',0,'Sightings (Estimate #)']]),
+ ['_h9','Soil Survey','h'],['soil_colour','Colour (from colour chart)','text'],['soil_wetness','Degree of wetness (wet, damp, sticky)','list:Wet|Damp|Sticky'],['soil_texture','Texture (Clay, sandy, sticky)','list:Clay|Sandy|Sticky'],['soil_structure','Structure (not defined, blocky, angular blocky, etc)','list:Not defined|Blocky|Angular blocky'],
+ ['_h9b','Observations of the Wetland Soil','h'],['soil_layers','Are there any defined layers to the wetland soil? If so, describe','area'],['soil_organisms','What organisms are living in the soil','text'],['soil_mottling','Is there mottling (Concentrated areas of red or yellow soil?','area'],
+ ['_h10','Visual Survey: Water source','h'],['water_source','Water source','multi:Precipitation|Groundwater|Stream/ River/ Lake'],['water_source_other','Others/ Specify','text'],
+ ['_h11','Hydrology Survey','h'],
+ ['_hd','Depth of Surface water','h2'],...STN.map((st,i)=>['depth_'+(i+1),'Depth of Surface water · '+st,'num',0,st+' (cm)']),
+ ['_hh','If no surface water, is there water filling the hole','h2'],...STN.map((st,i)=>['hole_'+(i+1),'If no surface water, is there water filling the hole · '+st,'sel:|Yes|No',0,st]),
+ ['_hm','Surface water movement (slow, fast, none).','h2'],...STN.map((st,i)=>['movement_'+(i+1),'Surface water movement · '+st,'sel:|Slow|Fast|None',0,st]),
+ ['_hi','If no water, name hydrology indicators (water marks, drift lines, sediment deposit, water-stained leaves, drainage patterns)','h2'],...STN.map((st,i)=>['indicators_'+(i+1),'Hydrology indicators · '+st,'multi:Water marks|Drift lines|Sediment deposit|Water-stained leaves|Drainage patterns',0,st]),
+ ['_h12','Further comments on the wetland','h'],['comments','Further comments on the wetland','area']];
 const SCHEMA={
  Sites:{label:'Site',help:'Register each of the 8 wetlands once. Enter GPS in decimal degrees, e.g. -29.15 and 27.78.',f:[
   ['name','Site name','text',1],['district','District','sel:'+D.join('|'),1],['village','Village or area','text'],['lat','Latitude','num'],['lon','Longitude','num'],['notes','Notes','area']]},
@@ -420,7 +426,7 @@ const SCHEMA={
   ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['collector','Data collector','text'],['depth_m','Water depth (m)','num',1],['head_rise_cm','Head rise (cm)','num',1],['width_m','Channel width (m)','num',1],['notes','Notes','area']]},
  Condition:{label:'Wetland scorecard',help:'Estimate cover by eye across the whole wetland.',f:[
   ['date','Date','date',1],['site_id','Site','site',1],['visit','Visit','sel:'+VISITS.join('|'),1],['collector','Data collector','text'],['vegetation_pct','Vegetation cover (%)','num',1],['bare_pct','Bare ground (%)','num',1],['gullies','Active gullies (count)','num',1],['water','Water presence','sel:Standing water|Saturated|Moist|Dry',1],['grazing','Grazing pressure','sel:Low|Medium|High',1],['invasive','Invasive plants seen','sel:No|Yes'],['notes','Notes','area']]},
- Monitoring:{label:'Wetlands monitoring form',help:'The full Wetlands Monitoring Form (F5, 4 pages), one per wetland per visit. Same order as the paper form. Fill what you measured; leave the rest empty.',f:MONF},
+ Monitoring:{label:'Wetlands monitoring form',help:'The Wetlands Monitoring Form exactly as printed (4 pages), one per wetland per visit. Fill what you measured; leave the rest empty.',f:MONF},
  People:{label:'Person',help:'Data collectors, drone pilots, mentors, entrepreneurs and officers. Do not register anyone under 18.',f:[
   ['name','Full name','text',1],['role','Role','sel:Data collector|Drone pilot|Mentor|Entrepreneur|District coordinator|Catchment manager (ReNOKA)|District focal point|District youth officer|Government officer|POT staff',1],['district','District','sel:'+D.join('|'),1],['phone','Phone','text'],['sex','Sex','sel:Female|Male',1],['age','Age','num'],['oriented','Orientation done','sel:No|Yes'],['trained','5-day training done','sel:No|Yes'],['pre_test','Pre-test score (%)','num'],['post_test','Post-test score (%)','num'],['shoe_size','Shoe size','text'],['coat_size','Raincoat size','sel:|XS|S|M|L|XL|XXL|XXXL'],['notes','Notes','area']]},
  Enterprises:{label:'Enterprise',help:'Youth-led green enterprises taking part in incubation and mentoring.',f:[
@@ -519,7 +525,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 const fval=(r,[k,l,ty])=>ty==='site'?siteName(r[k]):ty==='ent'?entName(r[k]):r[k];
 function recTable(type,arr){
  if(!arr.length)return '<p class="note">No records.</p>';
- const S=SCHEMA[type],cols=(type==='Monitoring'?S.f.filter(f=>['date','site_id','visit','collector','status','veg_cover_pct'].includes(f[0])):S.f.filter(f=>f[2]!=='area'&&f[2][0]!=='h')).slice(0,7);
+ const S=SCHEMA[type],cols=(type==='Monitoring'?S.f.filter(f=>['date','site_id','collector','status','veg_cover_pct','district'].includes(f[0])):S.f.filter(f=>f[2]!=='area'&&f[2][0]!=='h')).slice(0,7);
  const extra=type==='Clarity'?[['Average',r=>{const v=avg2(r);return v==null?'':v.toFixed(1)+' cm · '+stat(v)[1]}]]:type==='Condition'?[['Score',r=>score(r)]]:type==='Flow'?[['Flow (l/s)',r=>flowOf(r).q]]:[];
  return '<div class="scroll"><table class="stack"><thead><tr>'+cols.map(f=>`<th>${esc(f[1])}</th>`).join('')+extra.map(x=>`<th>${x[0]}</th>`).join('')+'</tr></thead><tbody>'+
   arr.map(r=>`<tr${dra(dk(()=>openRecord(type,r)))}>`+cols.map(f=>`<td>${esc(fval(r,f))}</td>`).join('')+extra.map(x=>`<td>${esc(x[1](r))}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -690,7 +696,7 @@ const flowOf=f=>{const h=num(f.head_rise_cm),w=num(f.width_m),d=num(f.depth_m);c
 /* ---------- wetland health (monitoring form) ---------- */
 const wqAvg=r=>{const o={};WQ.forEach(([k])=>{const v=[1,2,3].map(i=>num(r[k+'_'+i])).filter(x=>x!=null);o[k]=v.length?+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(k==='ph'?1:k==='cond'||k==='tds'?0:1):null});return o};
 const stTag=v=>v?`<span class="tag ${v==='Healthy'?'g':v==='Degraded'?'b':'w'}">${esc(v)}</span>`:'<span class="note">–</span>';
-const animSeen=(r,k)=>String(r['obs_'+k]||'').trim()!==''||(num(r['n_'+k])||0)>0;
+const animSeen=(r,k)=>String(r['obs_'+k]||'').trim()!==''||(num(r['n_'+k])||0)>0||String(r.animals_present||'').split(';').map(x=>x.trim()).includes((ANIM.find(a=>a[0]===k)||[])[1]);
 function renderHealth(){
  const all=tbl('Monitoring'),sites=tbl('Sites'),lat=sites.map(s=>({s,r:latest(all,s.id)})).filter(x=>x.r);
  const by=v=>lat.filter(x=>x.r.status===v).map(x=>x.r);
@@ -924,6 +930,7 @@ function pickType(t,go=true){
   if(ty==='h')return `<h4 class="wide fh">${esc(l)}</h4>`;
   if(ty==='h2')return `<div class="sub">${esc(l)}</div>`;
   if(ty.startsWith('multi:'))return `<fieldset class="wide multi" id="${id}"><legend>${esc(l)}${req?'':' <span class="hint">(optional, tick all that apply)</span>'}</legend>${ty.slice(6).split('|').map(o=>`<label><input type="checkbox" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</fieldset>`;
+  if(ty.startsWith('list:'))return `<div>${lab}<input id="${id}" name="${k}" type="text" list="dl_${k}" placeholder="Choose or type"><datalist id="dl_${k}">${ty.slice(5).split('|').map(o=>`<option value="${esc(o)}">`).join('')}</datalist></div>`;
   if(ty==='area')return `<div class="wide">${lab}<textarea id="${id}" name="${k}" rows="2"></textarea></div>`;
   if(ty==='site'||ty==='ent'||ty.startsWith('sel:'))return `<div>${lab}<select id="${id}" name="${k}">${opts(ty)}</select></div>`;
   return `<div>${lab}<input id="${id}" name="${k}" ${ty==='num'?'type="number" step="any" inputmode="decimal"':ty==='date'?`type="date" value="${today()}" max="${today()}"`:'type="text"'}></div>`}).join('')+(t==='Clarity'||t==='Flow'?'<div class="calc" id="calc"></div>':'');
@@ -945,6 +952,7 @@ $('recForm').addEventListener('click',e=>{if(e.target.id!=='gpsBtn')return;const
 $('saveBtn').onclick=()=>{
  const S=SCHEMA[TYPE],rec={};let miss=[];
  S.f.forEach(([k,l,ty,req])=>{if(ty[0]==='h')return;const el=$('f_'+k);rec[k]=!el?'':ty.startsWith('multi:')?[...el.querySelectorAll('input:checked')].map(c=>c.value).join('; '):el.value.trim();if(req&&!rec[k])miss.push(l)});
+ if(TYPE==='Monitoring'){rec.visit=visitOf(rec.date);const st=tbl('Sites').find(x=>x.id===rec.site_id);if(st&&!rec.district)rec.district=st.district}
  if(TYPE==='Monitoring'){const bad=[];WQ.forEach(([k])=>[1,2,3].forEach(i=>{const v=num(rec[k+'_'+i]);if(k==='ph'&&v!=null&&(v<0||v>14))bad.push('pH must be 0 to 14')}));if(num(rec.veg_cover_pct)!=null&&(num(rec.veg_cover_pct)<0||num(rec.veg_cover_pct)>100))bad.push('vegetation cover must be 0 to 100%');if(bad.length){$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Please check: '+[...new Set(bad)].join(', ');return}}
  if(miss.length){$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Please fill in: '+miss.join(', ');return}
  if(TYPE==='People'&&num(rec.age)!=null&&num(rec.age)<18){$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Do not register anyone under 18.';return}
