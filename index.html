@@ -147,6 +147,24 @@ td.click{color:var(--acc);font-weight:600;text-decoration:underline;text-underli
 </section>
 
 <style>
+
+.paper{background:#e9e4dc;padding:12px;border-radius:12px;display:flex;flex-direction:column;gap:14px}
+.pp{background:#fff;color:#111;max-width:820px;width:100%;margin:0 auto;padding:36px 40px 40px;box-shadow:0 1px 4px rgba(0,0,0,.18);font-family:Calibri,Carlito,'Segoe UI',Arial,sans-serif;font-size:15px;position:relative}
+@media(max-width:600px){.pp{padding:22px 14px}}
+.pn{position:absolute;top:10px;right:14px;font-size:12px;color:#888}
+.pp .pt{font-size:22px;margin:0 0 14px;color:#111}.pp h3{font-size:17px;margin:20px 0 6px;color:#111}
+.phead{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}@media(max-width:600px){.phead{grid-template-columns:1fr}.ph span{min-width:42%}}
+.ph{display:flex;align-items:flex-end;gap:8px;margin:7px 0}.ph span{flex:none;min-width:150px}
+.ph input,.ph select{flex:1;min-width:0;border:0;border-bottom:1px solid #111;border-radius:0;background:transparent;font-size:15px;padding:3px 2px;min-height:32px;font-family:inherit}
+.pp table{border-collapse:collapse;width:100%;font-size:14px}.pp table.half{width:65%}.pp table.third{width:42%}@media(max-width:600px){.pp table.half,.pp table.third{width:100%}}
+.pp th,.pp td{border:1px solid #111;padding:2px 5px;text-align:left;vertical-align:top;font-weight:400;color:#111}.pp th{font-weight:400}
+.pp td input:not([type=checkbox]):not([type=radio]),.pp td select,.pp td textarea{width:100%;border:0;background:#fafaf7;font-size:15px;min-height:30px;padding:2px 4px;font-family:inherit;resize:vertical}
+.pp td input.spec{margin-top:2px}
+.pc{display:flex;align-items:center;justify-content:center;min-height:30px;cursor:pointer}.pc input{width:22px;height:22px;margin:0;accent-color:#2d6a1e}
+.pp .pq{margin:12px 0 2px}
+.pp textarea.lined{width:100%;border:0;font-family:inherit;font-size:15px;line-height:30px;padding:0 2px;background:repeating-linear-gradient(transparent,transparent 29px,#111 29px,#111 30px);resize:vertical}
+.pp .gps button{border:1px solid #aaa;background:#f4f1ea;border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:40px}
+.paperview .paper{padding:0;background:none}.paperview .pp{box-shadow:none;border:1px solid var(--line);padding:24px 16px}.paperview input:disabled,.paperview select:disabled,.paperview textarea:disabled{color:#111;opacity:1;-webkit-text-fill-color:#111}
 .fh{grid-column:1/-1;margin:14px 0 -4px;padding-top:12px;border-top:1px solid var(--line);font-size:16px;color:var(--deep)}
 .multi{grid-column:1/-1;border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;display:flex;flex-wrap:wrap;gap:4px 16px;margin:0}
 .multi legend{font-size:14px;font-weight:600;padding:0 4px}.sub{grid-column:1/-1;font-weight:700;font-size:15px;margin:6px 0 -8px}
@@ -395,6 +413,7 @@ const PTS=['Point 1','Point 2','Point 3 (Wetland Mouth)'],STN=['Station 1','Stat
 const ANIM=[['cattle','Cattle'],['horse','Horse'],['donkey','Donkey'],['sheep','Sheep'],['goat','Goat'],['icerat','Ice rats'],['birds','Birds'],['other','Other-Specify']];
 const IMPACTS=['Animal grazing','Quarrying','Clearing of Vegetation','Crop fields within the wetland','Dumping of Sand, dirt, gravel','Fire','Roads Construction/ Access road','Animal trailing/ trampling'];
 const WQ=[['temp','Temperature (°C)'],['ph','pH'],['cond','Conductivity (µS)'],['tds','TDS (mg/L or ppm)'],['do','Dissolved Oxygen'],['sal','Salinity']];
+const SOIL=[['colour','Colour (from colour chart)'],['wetness','Degree of wetness (wet, damp, sticky)'],['texture','Texture (Clay, sandy, sticky)'],['structure','Structure (not defined, blocky, angular blocky, etc)']];
 const visitOf=d=>({'12':'Baseline','01':'Monitoring','02':'Endline'})[String(d||'').slice(5,7)]||'';
 const MONF=[
  ['_h1','Wetlands Monitoring Form','h'],['district','District','sel:|'+D.join('|'),1],['site_id','Wetland Name','site',1],['classification','Wetland Classification','text'],['system_type','Type of System','text'],['elevation_m','Elevation (m)','num'],['lat','Coordinates: S (e.g. -29.15432)','num'],
@@ -408,14 +427,14 @@ const MONF=[
  ['_h7','Wetland Health','h'],['status','Wetland Status','sel:|Healthy|Fair|Degraded'],['health_signs','Visual Signs for the decision made above (Health or degradation signs)','area'],['mitigation','Any mitigation measures required for the wetland, and how can they be successfully be implemented?','area'],
  ['_h8','Vertebrate Presence','h'],['animals_present','Animals in Wetland','multi:'+ANIM.map(a=>a[1]).join('|')],['animals_other','Other-Specify','text'],
  ['_h8b','How were they observed?','h'],...ANIM.flatMap(([k,l])=>[['_a'+k,l,'h2'],['obs_'+k,l+': how observed','multi:Dung|Tracks|Burrows|Nests',0,'Dung, Tracks, Burrows, Nests'],['n_'+k,l+': Sightings (Estimate #)','num',0,'Sightings (Estimate #)']]),
- ['_h9','Soil Survey','h'],['soil_colour','Colour (from colour chart)','text'],['soil_wetness','Degree of wetness (wet, damp, sticky)','list:Wet|Damp|Sticky'],['soil_texture','Texture (Clay, sandy, sticky)','list:Clay|Sandy|Sticky'],['soil_structure','Structure (not defined, blocky, angular blocky, etc)','list:Not defined|Blocky|Angular blocky'],
+ ['_h9','Soil Survey','h'],...SOIL.flatMap(([k,l])=>[1,2,3].map(i=>['soil_'+k+'_'+i,l+' · '+i,'text'])),
  ['_h9b','Observations of the Wetland Soil','h'],['soil_layers','Are there any defined layers to the wetland soil? If so, describe','area'],['soil_organisms','What organisms are living in the soil','text'],['soil_mottling','Is there mottling (Concentrated areas of red or yellow soil?','area'],
  ['_h10','Visual Survey: Water source','h'],['water_source','Water source','multi:Precipitation|Groundwater|Stream/ River/ Lake'],['water_source_other','Others/ Specify','text'],
  ['_h11','Hydrology Survey','h'],
  ['_hd','Depth of Surface water','h2'],...STN.map((st,i)=>['depth_'+(i+1),'Depth of Surface water · '+st,'num',0,st+' (cm)']),
  ['_hh','If no surface water, is there water filling the hole','h2'],...STN.map((st,i)=>['hole_'+(i+1),'If no surface water, is there water filling the hole · '+st,'sel:|Yes|No',0,st]),
  ['_hm','Surface water movement (slow, fast, none).','h2'],...STN.map((st,i)=>['movement_'+(i+1),'Surface water movement · '+st,'sel:|Slow|Fast|None',0,st]),
- ['_hi','If no water, name hydrology indicators (water marks, drift lines, sediment deposit, water-stained leaves, drainage patterns)','h2'],...STN.map((st,i)=>['indicators_'+(i+1),'Hydrology indicators · '+st,'multi:Water marks|Drift lines|Sediment deposit|Water-stained leaves|Drainage patterns',0,st]),
+ ['_hi','If no water, name hydrology indicators (water marks, drift lines, sediment deposit, water-stained leaves, drainage patterns)','h2'],...STN.map((st,i)=>['indicators_'+(i+1),'Hydrology indicators · '+st,'text',0,st]),
  ['_h12','Further comments on the wetland','h'],['comments','Further comments on the wetland','area']];
 const SCHEMA={
  Sites:{label:'Site',help:'Register each of the 8 wetlands once. Enter GPS in decimal degrees, e.g. -29.15 and 27.78.',f:[
@@ -549,6 +568,7 @@ function openRecord(type,r){
  if(type==='Flow'){const x=flowOf(r);h+=`<tr><th>Velocity</th><td>${x.v} m/s</td></tr><tr><th>Flow</th><td>${x.q} litres/s</td></tr>`}
  h+=`<tr><th>Added</th><td>${esc(String(r.created).replace('T',' '))} · ${r.source==='kobo'?'KoboToolbox':r.source==='google form'?'Google Form':r.source==='import'?'Imported list':'Dashboard'}</td></tr></table>`;
  if(fl.length)h+='<h4>To check</h4>'+fl.map(f=>`<span class="tag w">${esc(f.p)}</span> `).join('');
+ if(type==='Monitoring'){h='<div class="paperview">'+viewPaper(r)+'</div>'+(fl.length?'<h4>To check</h4>'+fl.map(f=>`<span class="tag w">${esc(f.p)}</span> `).join(''):'')+`<p class="note">Added ${esc(String(r.created).replace('T',' '))} · ${r.source==='google form'?'Google Form':'Dashboard'}</p>`}
  if(type==='Monitoring'){const w=wqAvg(r);h+=`<h4>Averages of the 3 points</h4><p style="margin:4px 0">${WQ.map(([k,l])=>w[k]==null?'':`${esc(l)}: <b>${w[k]}</b>`).filter(Boolean).join(' · ')||'<span class="note">No water quality readings.</span>'}</p>`}
  if(type==='Sites'){['Monitoring','Clarity','Flow','Condition'].forEach(t=>{const a=tbl(t).filter(x=>x.site_id===r.id).sort(byDate).reverse();h+=`<h4>${SCHEMA[t].label} (${a.length})</h4>`+recTable(t,a)})}
  if(type==='Sites'){const m=tbl('Media').filter(x=>x.site_id===r.id);h+=`<h4>Photos and videos (${m.length})</h4>`+(m.length?`<div class="gal">${m.map(x=>tile(x,m)).join('')}</div>`:'<p class="note">None yet.</p>')}
@@ -692,6 +712,81 @@ function showSite(id){
 }
 
 const flowOf=f=>{const h=num(f.head_rise_cm),w=num(f.width_m),d=num(f.depth_m);const v=h==null?null:Math.sqrt(2*9.81*h/100);return{v:v==null?'–':v.toFixed(2),q:v==null||w==null||d==null?'–':Math.round(v*w*d*1000)}};
+
+
+/* ---------- the Wetlands Monitoring Form, laid out like the printed form ---------- */
+function paperForm(){
+ const I=(k,t='text',x='')=>`<input data-k="${k}" type="${t}"${t==='number'?' step="any" inputmode="decimal"':''} ${x}>`;
+ const C=(k,v)=>`<label class="pc"><input data-k="${k}" type="checkbox" value="${esc(v)}"><span></span></label>`;
+ const R=(k,v)=>`<label class="pc"><input data-k="${k}" type="radio" name="pr_${k}" value="${esc(v)}"><span></span></label>`;
+ const S=(k,o)=>`<select data-k="${k}">${['',...o].map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select>`;
+ const L=(k,rows=2)=>`<textarea data-k="${k}" rows="${rows}" class="lined"></textarea>`;
+ const sites=tbl('Sites'),ppl=tbl('People').filter(p=>p.role==='Data collector');
+ const hd=(l,f)=>`<div class="ph"><span>${l}</span>${f}</div>`;
+ const pg=(n,h)=>`<div class="pp"><div class="pn">Page ${n} of 4</div>${h}</div>`;
+ const p1=`<h2 class="pt">Wetlands Monitoring Form</h2>
+  <div class="phead"><div>
+   ${hd('District:',S('district',D))}
+   ${hd('Wetland Name:',`<select data-k="site_id"><option value="">${sites.length?'':'Register a site first'}</option>${sites.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${esc(x.district)}</option>`).join('')}</select>`)}
+   ${hd('Wetland Classification:',I('classification'))}
+   ${hd('Type of System:',I('system_type'))}
+   ${hd('Elevation:',I('elevation_m','number','placeholder="m"'))}
+   ${hd('Coordinates: S',I('lat','number','placeholder="-29.15432"'))}
+  </div><div>
+   ${hd('Date:',I('date','date',`value="${today()}" max="${today()}"`))}
+   ${hd('Observer:',I('collector','text','list="dlObs"')+`<datalist id="dlObs">${ppl.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>`)}
+   ${hd('Catchment:',I('catchment'))}
+   ${hd('Slope Aspect:',I('slope_aspect','text','list="dlAsp"')+'<datalist id="dlAsp">'+['North','North-east','East','South-east','South','South-west','West','North-west','Flat'].map(v=>`<option value="${v}">`).join('')+'</datalist>')}
+   ${hd('Area:',I('area_ha','number','placeholder="ha"'))}
+   ${hd('E:',I('lon','number','placeholder="28.95210"'))}
+  </div></div>
+  <p class="gps"><button type="button" id="gpsBtn">Use my phone's GPS for S, E and elevation</button> <span class="note" id="gpsMsg">Works without internet.</span></p>
+  <h3>Weather Conditions</h3>
+  <div class="scroll"><table class="pt5"><tr>${['Clear','Cloudy','Rainy','Snow','Rain within 24 to 48 hours'].map(v=>`<th>${v}</th>`).join('')}</tr><tr>${['Clear','Cloudy','Rainy','Snow','Rain within 24 to 48 hours'].map(v=>`<td>${C('weather',v)}</td>`).join('')}</tr></table></div>
+  <h3>Surface Water Appearance</h3>
+  <div class="scroll"><table><tr>${['Clear','Muddy','Oily','Foamy','Scum','Milky/Grey','Green','Brown','Black'].map(v=>`<th>${v}</th>`).join('')}</tr><tr>${['Clear','Muddy','Oily','Foamy','Scum','Milky/Grey','Green','Brown','Black'].map(v=>`<td>${C('water_appearance',v)}</td>`).join('')}</tr></table></div>
+  <h3>In Situ Water Quality</h3>
+  <div class="scroll"><table><tr><th>Parameter</th>${PTS.map(p=>`<th>${p}</th>`).join('')}</tr>${WQ.map(([k,l])=>`<tr><td>${esc(l)}</td>${[1,2,3].map(i=>`<td>${I(k+'_'+i,'number')}</td>`).join('')}</tr>`).join('')}</table></div>
+  <h3>Wetland Buffer (Within 30m from Wetland)</h3>
+  <div class="scroll"><table><tr><th>Parameter</th><th>Excellent</th><th>Good</th><th>Fair</th></tr>${[['buffer_veg','Natural Vegetation cover'],['buffer_bank','Bank stability-No erosion']].map(([k,l])=>`<tr><td>${l}</td>${['Excellent','Good','Fair'].map(v=>`<td>${R(k,v)}</td>`).join('')}</tr>`).join('')}</table></div>
+  <h3>Impacts to the Wetland</h3>
+  <table class="half">${IMPACTS.map(v=>`<tr><td>${esc(v)}</td><td>${C('impacts',v)}</td></tr>`).join('')}<tr><td>Other, Specify</td><td>${I('impacts_other')}</td></tr></table>`;
+ const p2=`<h3>Vegetation Survey</h3>
+  <table class="half"><tr><td>% Vegetation Cover</td><td>${I('veg_cover_pct','number','min="0" max="100"')}</td></tr><tr><td>Dominant Species</td><td>${I('dominant_species')}</td></tr><tr><td>Others</td><td>${I('other_species')}</td></tr></table>
+  <h3>Wetland Health</h3>
+  <table class="third"><tr><th>Wetland Status</th><th></th></tr>${['Healthy','Fair','Degraded'].map(v=>`<tr><td>${v}</td><td>${R('status',v)}</td></tr>`).join('')}</table>
+  <p class="pq">Visual Signs for the decision made above (Health or degradation signs):</p>${L('health_signs',2)}
+  <p class="pq">Any mitigation measures required for the wetland, and how can they be successfully be implemented?</p>${L('mitigation',4)}
+  <h3>Vertebrate Presence</h3>
+  <table class="third"><tr><th>Animals in Wetland</th><th></th></tr>${ANIM.map(([k,l])=>`<tr><td>${l}</td><td>${C('animals_present',l)}${k==='other'?I('animals_other','text','placeholder="specify" class="spec"'):''}</td></tr>`).join('')}</table>`;
+ const p3=`<h3>How were they observed?</h3>
+  <div class="scroll"><table><tr><th>Animals in Wetland</th><th>Dung</th><th>Tracks</th><th>Sightings (Estimate #)</th><th>Burrows</th><th>Nests</th></tr>${ANIM.map(([k,l])=>`<tr><td>${l}</td><td>${C('obs_'+k,'Dung')}</td><td>${C('obs_'+k,'Tracks')}</td><td>${I('n_'+k,'number','min="0"')}</td><td>${C('obs_'+k,'Burrows')}</td><td>${C('obs_'+k,'Nests')}</td></tr>`).join('')}</table></div>
+  <h3>Soil Survey</h3>
+  <div class="scroll"><table><tr><th>Soil Characteristics</th><th></th><th></th><th></th></tr>${SOIL.map(([k,l])=>`<tr><td>${esc(l)}</td>${[1,2,3].map(i=>`<td>${I('soil_'+k+'_'+i)}</td>`).join('')}</tr>`).join('')}</table></div>
+  <h3>Observations of the Wetland Soil</h3>
+  <p class="pq">Are there any defined layers to the wetland soil? If so, describe</p>${L('soil_layers',2)}
+  <p class="pq">What organisms are living in the soil</p>${L('soil_organisms',1)}
+  <p class="pq">Is there mottling (Concentrated areas of red or yellow soil?</p>${L('soil_mottling',2)}
+  <h3>Visual Survey: Water source</h3>
+  <div class="scroll"><table><tr><th>Precipitation</th><th>Groundwater</th><th>Stream/ River/ Lake</th><th>Others/ Specify</th></tr><tr>${['Precipitation','Groundwater','Stream/ River/ Lake'].map(v=>`<td>${C('water_source',v)}</td>`).join('')}<td>${I('water_source_other')}</td></tr></table></div>`;
+ const p4=`<h3>Hydrology Survey</h3>
+  <div class="scroll"><table><tr><th>Wetland Hydrology</th>${STN.map(s=>`<th>${s}</th>`).join('')}</tr>
+  <tr><td>Depth of Surface water</td>${[1,2,3].map(i=>`<td>${I('depth_'+i,'number','placeholder="cm"')}</td>`).join('')}</tr>
+  <tr><td>If no surface water, is there water filling the hole</td>${[1,2,3].map(i=>`<td>${S('hole_'+i,['Yes','No'])}</td>`).join('')}</tr>
+  <tr><td>Surface water movement (slow, fast, none).</td>${[1,2,3].map(i=>`<td>${S('movement_'+i,['Slow','Fast','None'])}</td>`).join('')}</tr>
+  <tr><td>If no water, name hydrology indicators (water marks, drift lines, sediment deposit, water-stained leaves, drainage patterns)</td>${[1,2,3].map(i=>`<td><textarea data-k="indicators_${i}" rows="4"></textarea></td>`).join('')}</tr></table></div>
+  <p class="pq">Further comments on the wetland</p>${L('comments',6)}`;
+ return `<div class="paper">${pg(1,p1)}${pg(2,p2)}${pg(3,p3)}${pg(4,p4)}</div>`;
+}
+const paperEls=k=>[...document.querySelectorAll(`#recForm [data-k="${k}"]`)];
+function readPaper(){const rec={};MONF.filter(f=>f[2][0]!=='h').forEach(([k])=>{const e=paperEls(k);if(!e.length){rec[k]='';return}
+ rec[k]=e[0].type==='checkbox'?e.filter(x=>x.checked).map(x=>x.value).join('; '):e[0].type==='radio'?((e.find(x=>x.checked)||{}).value||''):e[0].value.trim()});return rec}
+function clearPaper(keep){MONF.forEach(([k])=>{if(keep.includes(k))return;paperEls(k).forEach(x=>{if(x.type==='checkbox'||x.type==='radio')x.checked=false;else x.value=''})})}
+function viewPaper(r){const box=document.createElement('div');box.id='recForm';box.innerHTML=paperForm();const tmp=$('recForm');
+ // fill a detached copy
+ const q=k=>[...box.querySelectorAll(`[data-k="${k}"]`)];
+ MONF.forEach(([k])=>{const v=String(r[k]??'');const e=q(k);if(!e.length)return;if(e[0].type==='checkbox'){const set=v.split(';').map(x=>x.trim());e.forEach(x=>{if(set.includes(x.value))x.setAttribute('checked','')})}else if(e[0].type==='radio'){e.forEach(x=>{if(x.value===v)x.setAttribute('checked','')})}else if(e[0].tagName==='SELECT'){[...e[0].options].forEach(o=>{if(o.value===v)o.setAttribute('selected','')})}else if(e[0].tagName==='TEXTAREA'){e[0].textContent=v}else e[0].setAttribute('value',v)});
+ box.querySelectorAll('input,select,textarea').forEach(x=>x.setAttribute('disabled',''));box.querySelectorAll('.gps').forEach(x=>x.remove());box.removeAttribute('id');return box.innerHTML}
 
 /* ---------- wetland health (monitoring form) ---------- */
 const wqAvg=r=>{const o={};WQ.forEach(([k])=>{const v=[1,2,3].map(i=>num(r[k+'_'+i])).filter(x=>x!=null);o[k]=v.length?+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(k==='ph'?1:k==='cond'||k==='tds'?0:1):null});return o};
@@ -926,6 +1021,8 @@ function opts(kind){
 function pickType(t,go=true){
  TYPE=t;document.querySelectorAll('#types button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
  const S=SCHEMA[t];$('typeHelp').textContent=S.help;
+ $('recForm').classList.toggle('form',t!=='Monitoring');
+ if(t==='Monitoring'){$('recForm').innerHTML=paperForm();$('saveMsg').textContent='';renderRecent();if(go&&location.hash!=='#add')location.hash='add';return}
  $('recForm').innerHTML=S.f.map(([k,l0,ty,req,sh])=>{const l=sh||l0,id='f_'+k,lab=`<label for="${id}">${esc(l)}${req?'':' <span class="hint">(optional)</span>'}</label>`;
   if(ty==='h')return `<h4 class="wide fh">${esc(l)}</h4>`;
   if(ty==='h2')return `<div class="sub">${esc(l)}</div>`;
@@ -935,7 +1032,6 @@ function pickType(t,go=true){
   if(ty==='site'||ty==='ent'||ty.startsWith('sel:'))return `<div>${lab}<select id="${id}" name="${k}">${opts(ty)}</select></div>`;
   return `<div>${lab}<input id="${id}" name="${k}" ${ty==='num'?'type="number" step="any" inputmode="decimal"':ty==='date'?`type="date" value="${today()}" max="${today()}"`:'type="text"'}></div>`}).join('')+(t==='Clarity'||t==='Flow'?'<div class="calc" id="calc"></div>':'');
  if(t==='Sites'||t==='Monitoring')$('recForm').insertAdjacentHTML('beforeend','<div class="wide"><button type="button" class="save" id="gpsBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">Use my phone\'s GPS for the coordinates</button> <span class="note" id="gpsMsg">Works without internet; stand in the middle of the wetland.</span></div>');
- if(t==='Monitoring'){const g=$('gpsBtn').parentNode,lo=$('f_lon').parentNode;lo.after(g)}
  $('saveMsg').textContent='';calc();renderRecent();
  if(go&&location.hash!=='#add')location.hash='add';
 }
@@ -947,17 +1043,18 @@ function calc(){
 $('recForm').addEventListener('input',calc);
 $('recForm').addEventListener('click',e=>{if(e.target.id!=='gpsBtn')return;const m=$('gpsMsg');
  if(!navigator.geolocation){m.textContent='This device cannot give a GPS position.';return}
- m.textContent='Finding position…';navigator.geolocation.getCurrentPosition(p=>{$('f_lat').value=p.coords.latitude.toFixed(5);$('f_lon').value=p.coords.longitude.toFixed(5);if($('f_elevation_m')&&p.coords.altitude!=null)$('f_elevation_m').value=Math.round(p.coords.altitude);m.textContent=`Position set (accurate to about ${Math.round(p.coords.accuracy)} m).`},
+ m.textContent='Finding position…';navigator.geolocation.getCurrentPosition(p=>{const g=k=>$('f_'+k)||document.querySelector(`#recForm [data-k="${k}"]`);g('lat').value=p.coords.latitude.toFixed(5);g('lon').value=p.coords.longitude.toFixed(5);if(g('elevation_m')&&p.coords.altitude!=null)g('elevation_m').value=Math.round(p.coords.altitude);m.textContent=`Position set (accurate to about ${Math.round(p.coords.accuracy)} m).`},
  err=>{m.textContent='No GPS position: '+err.message},{enableHighAccuracy:true,timeout:30000,maximumAge:0})});
 $('saveBtn').onclick=()=>{
  const S=SCHEMA[TYPE],rec={};let miss=[];
- S.f.forEach(([k,l,ty,req])=>{if(ty[0]==='h')return;const el=$('f_'+k);rec[k]=!el?'':ty.startsWith('multi:')?[...el.querySelectorAll('input:checked')].map(c=>c.value).join('; '):el.value.trim();if(req&&!rec[k])miss.push(l)});
+ if(TYPE==='Monitoring'){Object.assign(rec,readPaper());S.f.forEach(([k,l,ty,req])=>{if(req&&!rec[k])miss.push(l)})}
+ else S.f.forEach(([k,l,ty,req])=>{if(ty[0]==='h')return;const el=$('f_'+k);rec[k]=!el?'':ty.startsWith('multi:')?[...el.querySelectorAll('input:checked')].map(c=>c.value).join('; '):el.value.trim();if(req&&!rec[k])miss.push(l)});
  if(TYPE==='Monitoring'){rec.visit=visitOf(rec.date);const st=tbl('Sites').find(x=>x.id===rec.site_id);if(st&&!rec.district)rec.district=st.district}
  if(TYPE==='Monitoring'){const bad=[];WQ.forEach(([k])=>[1,2,3].forEach(i=>{const v=num(rec[k+'_'+i]);if(k==='ph'&&v!=null&&(v<0||v>14))bad.push('pH must be 0 to 14')}));if(num(rec.veg_cover_pct)!=null&&(num(rec.veg_cover_pct)<0||num(rec.veg_cover_pct)>100))bad.push('vegetation cover must be 0 to 100%');if(bad.length){$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Please check: '+[...new Set(bad)].join(', ');return}}
  if(miss.length){$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Please fill in: '+miss.join(', ');return}
  if(TYPE==='People'&&num(rec.age)!=null&&num(rec.age)<18){$('saveMsg').style.color='var(--bad)';$('saveMsg').textContent='Do not register anyone under 18.';return}
  const b=$('saveBtn');b.disabled=true;$('saveMsg').style.color='var(--mut)';$('saveMsg').textContent='Saving…';
- const clear=()=>{S.f.forEach(([k,l,ty])=>{const el=$('f_'+k);if(!el||['date','site_id','visit','district','role','type','enterprise_id','mentor'].includes(k)||(TYPE==='Monitoring'&&k==='collector'))return;if(ty.startsWith('multi:'))el.querySelectorAll('input').forEach(c=>c.checked=false);else el.value=''});calc()};
+ const clear=()=>{if(TYPE==='Monitoring'){clearPaper(['district','site_id','date','collector']);return}S.f.forEach(([k,l,ty])=>{const el=$('f_'+k);if(!el||['date','site_id','visit','district','role','type','enterprise_id','mentor'].includes(k)||(TYPE==='Monitoring'&&k==='collector'))return;if(ty.startsWith('multi:'))el.querySelectorAll('input').forEach(c=>c.checked=false);else el.value=''});calc()};
  const keep=why=>{const q=outbox();q.push({type:TYPE,rec,at:new Date().toISOString(),id:'q'+Date.now()});LS.set('wetOutbox',q);clear();
   $('saveMsg').style.color='var(--acc)';$('saveMsg').textContent=`Saved on this device${why}. It will be sent automatically when there is internet.`;setStatus();renderRecent()};
  if(!navigator.onLine){keep(' (no internet)');b.disabled=false;return}
