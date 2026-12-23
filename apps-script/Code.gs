@@ -36,6 +36,8 @@ const TABLES = {
   Media:       ['date', 'site_id', 'district', 'pilot', 'kind', 'title', 'file_id', 'mime', 'size_mb', 'notes'],
   // The full 4-page Wetlands Monitoring Form (F5).
   Monitoring:  ['date', 'site_id', 'visit', 'collector', 'classification', 'system_type', 'catchment', 'slope_aspect', 'area_ha', 'elevation_m', 'lat', 'lon', 'weather', 'water_appearance', 'temp_1', 'temp_2', 'temp_3', 'ph_1', 'ph_2', 'ph_3', 'cond_1', 'cond_2', 'cond_3', 'tds_1', 'tds_2', 'tds_3', 'do_1', 'do_2', 'do_3', 'sal_1', 'sal_2', 'sal_3', 'buffer_veg', 'buffer_bank', 'impacts', 'impacts_other', 'veg_cover_pct', 'dominant_species', 'other_species', 'status', 'health_signs', 'mitigation', 'obs_cattle', 'n_cattle', 'obs_horse', 'n_horse', 'obs_donkey', 'n_donkey', 'obs_sheep', 'n_sheep', 'obs_goat', 'n_goat', 'obs_icerat', 'n_icerat', 'obs_birds', 'n_birds', 'obs_other', 'n_other', 'animals_other', 'soil_colour', 'soil_wetness', 'soil_texture', 'soil_structure', 'soil_layers', 'soil_organisms', 'soil_mottling', 'water_source', 'water_source_other', 'depth_1', 'hole_1', 'movement_1', 'indicators_1', 'depth_2', 'hole_2', 'movement_2', 'indicators_2', 'depth_3', 'hole_3', 'movement_3', 'indicators_3', 'comments'],
+  // PPE answers that belong to the same person but share no phone number (phone -> same_as phone).
+  PPEClean:    ['phone', 'same_as', 'name', 'notes'],
   // Sizes corrected by phone after the PPE form (the form answers stay as they were).
   PPEFix:      ['key', 'name', 'boot_size', 'coat_size', 'notes']
 };
@@ -231,7 +233,7 @@ function readPPE_() {
     if (/phone|contact|cell/.test(t)) return 'phone';
     return '';
   };
-  return FormApp.openById(CONFIG.PPE_FORM_ID).getResponses().map(function (r) {
+  const raw = FormApp.openById(CONFIG.PPE_FORM_ID).getResponses().map(function (r) {
     const o = { submitted: Utilities.formatDate(r.getTimestamp(), 'Africa/Maseru', "yyyy-MM-dd'T'HH:mm") };
     r.getItemResponses().forEach(function (ir) {
       const k = pick(ir.getItem().getTitle());
@@ -239,6 +241,74 @@ function readPPE_() {
     });
     return o;
   });
+  return cleanPPE_(raw);
+}
+
+/** "MphoMafitoe" -> "Mpho Mafitoe", "NTHABELENG MOSESE" -> "Nthabeleng Mosese", extra spaces removed. */
+function titleName_(s) {
+  s = String(s || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim().toLowerCase();
+  return s.replace(/(^|[\s-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+}
+/** All phone numbers written in one answer, as 8 digits where possible. */
+function phones_(s) {
+  return (String(s || '').replace(/\s+/g, '').match(/\d{7,}/g) || []).map(function (d) {
+    return d.length === 11 && d.indexOf('266') === 0 ? d.slice(3) : d;
+  }).filter(function (d) { return !/^0+$/.test(d); });
+}
+
+/**
+ * One person can submit the PPE form several times, with the name joined or split and
+ * sometimes another phone number. This groups the answers by person (shared phone numbers,
+ * plus the matches listed in the PPEClean tab), gives every answer of a person the same
+ * name and main phone, and drops test answers. The form answers themselves are not changed.
+ */
+function cleanPPE_(raw) {
+  const rows = raw.filter(function (r) { return !/^test\b/i.test(String(r.name || '').trim()) && !/^0*$/.test(String(r.phone || '').replace(/\D/g, '') || 'x'); });
+  let alias = [];
+  try { alias = readTab_('PPEClean'); } catch (err) { alias = []; }
+  const ppl = readTab_('People').filter(function (p) { return p.role === 'Data collector'; });
+  const listPhone = {};
+  ppl.forEach(function (p) { phones_(p.phone).forEach(function (d) { listPhone[d] = p; }); });
+  const parent = {};
+  const find = function (x) { while (parent[x] && parent[x] !== x) x = parent[x]; return x; };
+  const join = function (a, b) { a = find(a); b = find(b); if (a !== b) parent[a] = b; };
+  rows.forEach(function (r) {
+    r._ph = phones_(r.phone);
+    r._keys = r._ph.length ? r._ph : ['n:' + titleName_(r.name).toLowerCase()];
+    r._keys.forEach(function (k) { if (!parent[k]) parent[k] = k; });
+    for (let i = 1; i < r._keys.length; i++) join(r._keys[i], r._keys[0]);
+  });
+  const fixName = {};
+  alias.forEach(function (a) {
+    const p = String(a.phone || '').replace(/\D/g, ''), t = String(a.same_as || '').replace(/\D/g, '');
+    if (p && !parent[p]) parent[p] = p;
+    if (t && !parent[t]) parent[t] = t;
+    if (p && t) join(p, t);
+    if (a.name) fixName[p || t] = String(a.name).trim();
+  });
+  const groups = {};
+  rows.sort(function (a, b) { return a.submitted < b.submitted ? -1 : 1; }).forEach(function (r) {
+    const g = find(r._keys[0]);
+    (groups[g] = groups[g] || []).push(r);
+  });
+  const out = [];
+  Object.keys(groups).forEach(function (g) {
+    const rs = groups[g], all = [];
+    rs.forEach(function (r) { r._ph.forEach(function (d) { if (all.indexOf(d) < 0) all.push(d); }); });
+    Object.keys(parent).forEach(function (k) { if (/^\d+$/.test(k) && find(k) === g && all.indexOf(k) < 0) all.push(k); });
+    const onList = all.filter(function (d) { return listPhone[d]; })[0];
+    const latestPh = rs[rs.length - 1]._ph[0];
+    const main = onList || latestPh || all[0] || '';
+    let best = '';
+    rs.forEach(function (r) { const n = titleName_(r.name); if (n.split(' ').length >= best.split(' ').length) best = n; });
+    let name = all.map(function (d) { return fixName[d]; }).filter(Boolean)[0];
+    if (!name) name = best.split(' ').length >= 2 ? best : (onList ? titleName_(listPhone[onList].name) : best);
+    rs.forEach(function (r) {
+      out.push({ submitted: r.submitted, name: name, district: r.district, coat_size: r.coat_size, boot_size: r.boot_size,
+        phone: main, phone2: all.filter(function (d) { return d !== main; }).join(' / '), raw_name: r.name, raw_phone: r.phone });
+    });
+  });
+  return out;
 }
 
 /* ---------- drone photos and videos (Google Drive) ---------- */

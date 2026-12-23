@@ -533,7 +533,7 @@ function showFlags(title,fl){
  openPanel(title,fl.length+' record'+(fl.length===1?'':'s')+' to check',fl.length?'<div class="scroll"><table class="stack"><thead><tr><th>Record</th><th>Site or name</th><th>Problem</th></tr></thead><tbody>'+fl.map(f=>`<tr${dra(dk(()=>openRecord(f.type,f.r)))}><td>${esc(SCHEMA[f.type].label)}</td><td>${esc(f.r.name||siteName(f.r.site_id))}${f.r.district?' · '+esc(f.r.district):''}</td><td><span class="tag w">${esc(f.p)}</span></td></tr>`).join('')+'</tbody></table></div>':'<p class="note">No problems found.</p>');
 }
 function showPPE(title,arr,sub){
- openPanel(title,(sub?sub+' · ':'')+arr.length+' registration'+(arr.length===1?'':'s'),arr.length?'<div class="scroll"><table class="stack"><thead><tr><th>Submitted</th><th>Name</th><th>District</th><th>Raincoat</th><th>Gumboots</th><th>Phone</th></tr></thead><tbody>'+[...arr].sort((a,b)=>String(a.name).localeCompare(b.name)).map(r=>`<tr><td>${esc(String(r.submitted||'').replace('T',' '))}</td><td>${esc(r.name)}</td><td>${esc(grp(r))}</td><td>${esc(r.coat_size)}</td><td>${esc(r.boot_size)}${r.fixed?' <span class="tag g">by phone</span>':''}</td><td>${esc(r.phone)}</td></tr>`).join('')+'</tbody></table></div>':'<p class="note">None.</p>');
+ openPanel(title,(sub?sub+' · ':'')+arr.length+' registration'+(arr.length===1?'':'s'),arr.length?'<div class="scroll"><table class="stack"><thead><tr><th>Submitted</th><th>Name</th><th>District</th><th>Raincoat</th><th>Gumboots</th><th>Phone</th></tr></thead><tbody>'+[...arr].sort((a,b)=>String(a.name).localeCompare(b.name)).map(r=>`<tr><td>${esc(String(r.submitted||'').replace('T',' '))}</td><td>${esc(r.name)}</td><td>${esc(grp(r))}</td><td>${esc(r.coat_size)}</td><td>${esc(r.boot_size)}${r.fixed?' <span class="tag g">by phone</span>':''}</td><td>${esc(r.phone)}${r.phone2?'<br><span class="note">also '+esc(r.phone2)+'</span>':''}</td></tr>`).join('')+'</tbody></table></div>':'<p class="note">None.</p>');
 }
 function openRecord(type,r){
  const S=SCHEMA[type],fl=flags().filter(f=>f.r.id===r.id);
@@ -903,7 +903,7 @@ $('callT').addEventListener('click',e=>{
 });
 function drawPPE(){
  const q=$('ppeQ').value.toLowerCase(),rows=ppeRows().uniq.filter(r=>!q||[r.name,grp(r),r.phone].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(b.submitted).localeCompare(String(a.submitted)));
- $('ppeT').innerHTML=rows.length?'<thead><tr><th>Submitted</th><th>Name</th><th>District</th><th>Raincoat</th><th>Gumboots</th><th>Phone</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(String(r.submitted).replace('T',' '))}</td><td>${esc(r.name)}</td><td>${esc(grp(r))}</td><td>${esc(r.coat_size)}</td><td>${esc(r.boot_size)}${r.fixed?' <span class="tag g">by phone</span>':''}</td><td>${esc(r.phone)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No matches.</td></tr></tbody>';
+ $('ppeT').innerHTML=rows.length?'<thead><tr><th>Submitted</th><th>Name</th><th>District</th><th>Raincoat</th><th>Gumboots</th><th>Phone</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(String(r.submitted).replace('T',' '))}</td><td>${esc(r.name)}</td><td>${esc(grp(r))}</td><td>${esc(r.coat_size)}</td><td>${esc(r.boot_size)}${r.fixed?' <span class="tag g">by phone</span>':''}</td><td>${esc(r.phone)}${r.phone2?'<br><span class="note">also '+esc(r.phone2)+'</span>':''}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No matches.</td></tr></tbody>';
 }
 $('ppeQ').addEventListener('input',()=>{if(DATA)drawPPE()});
 
