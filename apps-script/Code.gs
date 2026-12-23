@@ -26,13 +26,14 @@ const CONFIG = {
 /* Tabs and their columns. id, created and source are added automatically. */
 const TABLES = {
   Sites:       ['name', 'district', 'village', 'lat', 'lon', 'notes'],
-  Clarity:     ['date', 'site_id', 'visit', 'reader1', 'reading1_cm', 'reader2', 'reading2_cm', 'weather', 'notes'],
-  Flow:        ['date', 'site_id', 'visit', 'depth_m', 'head_rise_cm', 'width_m', 'notes'],
-  Condition:   ['date', 'site_id', 'visit', 'vegetation_pct', 'bare_pct', 'gullies', 'water', 'grazing', 'invasive', 'notes'],
+  Clarity:     ['date', 'site_id', 'visit', 'collector', 'reader1', 'reading1_cm', 'reader2', 'reading2_cm', 'weather', 'notes'],
+  Flow:        ['date', 'site_id', 'visit', 'collector', 'depth_m', 'head_rise_cm', 'width_m', 'notes'],
+  Condition:   ['date', 'site_id', 'visit', 'collector', 'vegetation_pct', 'bare_pct', 'gullies', 'water', 'grazing', 'invasive', 'notes'],
   People:      ['name', 'role', 'district', 'phone', 'sex', 'age', 'oriented', 'trained', 'pre_test', 'post_test', 'shoe_size', 'coat_size', 'notes'],
   Enterprises: ['name', 'district', 'activity', 'members', 'mentor', 'growth_plan', 'registered', 'notes'],
   Mentoring:   ['date', 'enterprise_id', 'mentor', 'topic', 'next_step'],
-  Activities:  ['date', 'type', 'district', 'participants', 'female', 'notes']
+  Activities:  ['date', 'type', 'district', 'participants', 'female', 'notes'],
+  Media:       ['date', 'site_id', 'district', 'pilot', 'kind', 'title', 'file_id', 'mime', 'size_mb', 'notes']
 };
 const META = ['id', 'created', 'source'];
 
@@ -53,6 +54,8 @@ function doPost(e) {
     else if (req.fn === 'getData') out = { result: getData(a[0]) };
     else if (req.fn === 'addRecord') out = { result: addRecord(a[0], a[1], a[2]) };
     else if (req.fn === 'deleteRecord') out = { result: deleteRecord(a[0], a[1], a[2]) };
+    else if (req.fn === 'startUpload') out = { result: startUpload(a[0], a[1]) };
+    else if (req.fn === 'finishUpload') out = { result: finishUpload(a[0], a[1], a[2]) };
     else out = { error: 'Unknown request' };
   } catch (err) {
     out = { error: String(err && err.message ? err.message : err) };
@@ -156,6 +159,7 @@ function getData(token) {
   const out = { updated: new Date().toISOString() };
   Object.keys(TABLES).forEach(function (t) { out[t] = readTab_(t); });
   try { out.PPE = readPPE_(); } catch (err) { out.PPE = []; out.PPE_error = String(err.message || err); }
+  try { out.FORMS = JSON.parse(PropertiesService.getScriptProperties().getProperty('FORMS') || '[]'); } catch (err) { out.FORMS = []; }
   try { cache.put('data', JSON.stringify(out), CONFIG.CACHE_SECONDS); } catch (err) { /* too big for cache */ }
   return out;
 }
@@ -175,6 +179,7 @@ function append_(type, rec, source) {
     const row = [id, new Date(), source].concat(TABLES[type].map(function (k) { return clean_(rec[k]); }));
     sh.appendRow(row);
     CacheService.getScriptCache().remove('data');
+    if (type === 'Sites' || type === 'People') { try { refreshFormLists(); } catch (err) { /* forms not made yet */ } }
     return id;
   } finally {
     lock.releaseLock();
@@ -194,7 +199,13 @@ function deleteRecord(token, type, id) {
     const sh = tab_(type);
     const ids = sh.getRange(1, 1, sh.getLastRow(), 1).getValues();
     for (let i = ids.length - 1; i >= 1; i--) {
-      if (String(ids[i][0]) === String(id)) { sh.deleteRow(i + 1); break; }
+      if (String(ids[i][0]) === String(id)) {
+        if (type === 'Media') {
+          const col = META.concat(TABLES.Media).indexOf('file_id') + 1;
+          try { DriveApp.getFileById(String(sh.getRange(i + 1, col).getValue())).setTrashed(true); } catch (err) { /* already gone */ }
+        }
+        sh.deleteRow(i + 1); break;
+      }
     }
     CacheService.getScriptCache().remove('data');
     return true;
@@ -224,6 +235,206 @@ function readPPE_() {
     });
     return o;
   });
+}
+
+/* ---------- drone photos and videos (Google Drive) ---------- */
+/**
+ * The page uploads each file straight to Google Drive in pieces (a "resumable upload"),
+ * so large drone videos do not pass through this script. This script only opens the
+ * upload, then records the finished file. Files go to the folder MEDIA_FOLDER and are
+ * shared as "anyone with the link can view" so they can play inside the dashboard.
+ */
+const MEDIA_FOLDER = 'Wetlands drone photos and videos (POT)';
+const SITE_ORIGIN = 'https://wetlands.plantonetree.eco';
+
+function mediaFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('MEDIA_FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (err) { /* deleted: make a new one */ } }
+  const f = DriveApp.createFolder(MEDIA_FOLDER);
+  props.setProperty('MEDIA_FOLDER_ID', f.getId());
+  return f;
+}
+
+function startUpload(token, meta) {
+  checkToken_(token);
+  meta = meta || {};
+  const mime = String(meta.mime || '');
+  if (!/^(image|video)\//.test(mime)) throw new Error('Only photos and videos can be uploaded.');
+  const size = Number(meta.size || 0);
+  if (!size || size > 5 * 1024 * 1024 * 1024) throw new Error('Files must be smaller than 5 GB.');
+  const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: {
+      Authorization: 'Bearer ' + ScriptApp.getOAuthToken(),
+      'X-Upload-Content-Type': mime,
+      'X-Upload-Content-Length': String(size),
+      Origin: SITE_ORIGIN
+    },
+    payload: JSON.stringify({ name: String(meta.name || 'upload').slice(0, 200), parents: [mediaFolder_().getId()] }),
+    muteHttpExceptions: true
+  });
+  if (res.getResponseCode() !== 200) throw new Error('Google Drive refused the upload: ' + res.getContentText().slice(0, 200));
+  const h = res.getAllHeaders();
+  return h.Location || h.location;
+}
+
+function finishUpload(token, fileId, meta) {
+  checkToken_(token);
+  const file = DriveApp.getFileById(String(fileId));
+  const folderId = mediaFolder_().getId();
+  let inFolder = false;
+  const ps = file.getParents();
+  while (ps.hasNext()) if (ps.next().getId() === folderId) inFolder = true;
+  if (!inFolder) throw new Error('That file is not in the media folder.');
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  meta = meta || {};
+  const mime = file.getMimeType();
+  return append_('Media', {
+    date: meta.date, site_id: meta.site_id, district: meta.district, pilot: meta.pilot,
+    kind: /^video\//.test(mime) ? 'Video' : 'Photo', title: meta.title || file.getName(),
+    file_id: file.getId(), mime: mime, size_mb: (file.getSize() / 1048576).toFixed(1), notes: meta.notes
+  }, 'dashboard');
+}
+
+/* ---------- Google Forms for the 60 data collectors ---------- */
+/**
+ * createFieldForms() makes three Google Forms (clarity tube, velocity head rod, wetland
+ * scorecard). Answers are written into the same tabs as the dashboard, the moment they
+ * are submitted. The site and data collector lists in the forms update by themselves
+ * when sites or people are added. Google Forms need internet when you press Submit.
+ */
+const VISITS = ['Baseline (December)', 'Monitoring (January)', 'Endline (February)'];
+const DISTRICTS_ = ['Berea', 'Leribe', 'Mokhotlong', 'Thaba-Tseka'];
+const NOT_LISTED = 'Not on the list (write it below)';
+
+function siteChoices_() {
+  const s = readTab_('Sites').map(function (x) { return x.name + ' · ' + x.district; }).sort();
+  return s.concat([NOT_LISTED]);
+}
+function collectorChoices_() {
+  const p = readTab_('People').filter(function (x) { return x.role === 'Data collector'; })
+    .map(function (x) { return x.name + ' · ' + x.district; }).sort();
+  return p.concat([NOT_LISTED]);
+}
+
+function addCommon_(form) {
+  form.addListItem().setTitle('Your name').setHelpText('Choose your name. If it is missing, choose "Not on the list" and write it in the next question.').setChoiceValues(collectorChoices_()).setRequired(true);
+  form.addTextItem().setTitle('Your name if not on the list');
+  form.addListItem().setTitle('District').setChoiceValues(DISTRICTS_).setRequired(true);
+  form.addListItem().setTitle('Site').setHelpText('The wetland, exactly as your coordinator named it.').setChoiceValues(siteChoices_()).setRequired(true);
+  form.addTextItem().setTitle('Site name if not on the list');
+  form.addDateItem().setTitle('Date of the reading').setRequired(true);
+  form.addMultipleChoiceItem().setTitle('Visit').setChoiceValues(VISITS).setRequired(true);
+}
+function num_(lo, hi, msg) { return FormApp.createTextValidation().setHelpText(msg).requireNumberBetween(lo, hi).build(); }
+
+function createFieldForms() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('FORMS')) { Logger.log('Forms already exist: ' + props.getProperty('FORMS')); return; }
+  const made = [];
+  const intro = 'Wetlands Monitoring, Evaluation and Learning · Plant One Tree (POT). Same questions as the paper form. You need internet only when you press Submit. If there is no signal, use the paper form or the Add data page on wetlands.plantonetree.eco, which works offline.';
+
+  let f = FormApp.create('Wetlands · F2 Clarity tube reading');
+  f.setDescription(intro + '\n\nFill the tube with wetland water (no bubbles). Reader 1 looks down the tube while a colleague slides the magnet until the black disc just disappears. Reader 2 repeats it. If the readings differ by more than 10 cm, measure both again.');
+  addCommon_(f);
+  f.addTextItem().setTitle('Reader 1 name').setRequired(true);
+  f.addTextItem().setTitle('Reading 1 (cm)').setValidation(num_(0, 120, 'A number from 0 to 120')).setRequired(true);
+  f.addTextItem().setTitle('Reader 2 name').setRequired(true);
+  f.addTextItem().setTitle('Reading 2 (cm)').setValidation(num_(0, 120, 'A number from 0 to 120')).setRequired(true);
+  f.addMultipleChoiceItem().setTitle('Weather').setChoiceValues(['Sunny', 'Cloudy', 'Rain in last 24 hours', 'Rain now']);
+  f.addParagraphTextItem().setTitle('Notes');
+  made.push({ type: 'Clarity', form: f });
+
+  f = FormApp.create('Wetlands · F3 Velocity head rod (water flow)');
+  f.setDescription(intro + '\n\nAt the left, middle and right of the channel: A = depth with the sharp edge facing upstream; B = level with the flat face to the flow. Write both in cm. The dashboard works out speed and flow.');
+  addCommon_(f);
+  f.addTextItem().setTitle('Channel width (m)').setValidation(num_(0, 100, 'A number in metres, e.g. 1.8')).setRequired(true);
+  ['Left', 'Middle', 'Right'].forEach(function (p) {
+    f.addTextItem().setTitle(p + ': A depth, sharp edge upstream (cm)').setValidation(num_(0, 300, 'A number in cm')).setRequired(true);
+    f.addTextItem().setTitle(p + ': B level, flat face to the flow (cm)').setValidation(num_(0, 300, 'A number in cm')).setRequired(true);
+  });
+  f.addParagraphTextItem().setTitle('Notes');
+  made.push({ type: 'Flow', form: f });
+
+  f = FormApp.create('Wetlands · F4 Wetland condition scorecard');
+  f.setDescription(intro + '\n\nWalk the whole wetland first. Estimate by eye.');
+  addCommon_(f);
+  f.addTextItem().setTitle('Vegetation cover (%)').setHelpText('% of the wetland covered by live plants').setValidation(num_(0, 100, 'A number from 0 to 100')).setRequired(true);
+  f.addTextItem().setTitle('Bare ground (%)').setHelpText('% bare soil or rock').setValidation(num_(0, 100, 'A number from 0 to 100')).setRequired(true);
+  f.addTextItem().setTitle('Active gullies (count)').setHelpText('Fresh erosion channels with raw sides').setValidation(num_(0, 200, 'A whole number')).setRequired(true);
+  f.addMultipleChoiceItem().setTitle('Water presence').setChoiceValues(['Standing water', 'Saturated', 'Moist', 'Dry']).setRequired(true);
+  f.addMultipleChoiceItem().setTitle('Grazing pressure').setChoiceValues(['Low', 'Medium', 'High']).setRequired(true);
+  f.addMultipleChoiceItem().setTitle('Invasive plants seen').setChoiceValues(['No', 'Yes']).setRequired(true);
+  f.addParagraphTextItem().setTitle('Notes');
+  made.push({ type: 'Condition', form: f });
+
+  const list = made.map(function (m) {
+    m.form.setCollectEmail(false).setLimitOneResponsePerUser(false).setProgressBar(false).setConfirmationMessage('Thank you. Your reading is on the dashboard. Fill in another one for the next site.');
+    ScriptApp.newTrigger('onFieldForm').forForm(m.form).onFormSubmit().create();
+    return { type: m.type, id: m.form.getId(), title: m.form.getTitle(), url: m.form.getPublishedUrl(), short: m.form.shortenFormUrl(m.form.getPublishedUrl()), edit: m.form.getEditUrl() };
+  });
+  props.setProperty('FORMS', JSON.stringify(list));
+  CacheService.getScriptCache().remove('data');
+  list.forEach(function (x) { Logger.log(x.type + ': ' + x.short); });
+}
+
+/** Keeps the site and data collector lists in the forms up to date. */
+function refreshFormLists() {
+  const list = JSON.parse(PropertiesService.getScriptProperties().getProperty('FORMS') || '[]');
+  if (!list.length) return;
+  const sites = siteChoices_(), people = collectorChoices_();
+  list.forEach(function (x) {
+    const form = FormApp.openById(x.id);
+    form.getItems(FormApp.ItemType.LIST).forEach(function (it) {
+      const t = it.getTitle();
+      if (t === 'Site') it.asListItem().setChoiceValues(sites);
+      if (t === 'Your name') it.asListItem().setChoiceValues(people);
+    });
+  });
+}
+
+/** Runs on every Google Form submission and saves it like a dashboard record. */
+function onFieldForm(e) {
+  const list = JSON.parse(PropertiesService.getScriptProperties().getProperty('FORMS') || '[]');
+  const me = list.filter(function (x) { return x.id === e.source.getId(); })[0];
+  if (!me) return;
+  const a = {};
+  e.response.getItemResponses().forEach(function (ir) { a[ir.getItem().getTitle()] = ir.getResponse(); });
+  const val = function (k) { return a[k] === undefined || a[k] === null ? '' : String(a[k]).trim(); };
+  let collector = val('Your name');
+  if (collector === NOT_LISTED) collector = val('Your name if not on the list');
+  collector = collector.split(' · ')[0];
+  let site = val('Site'), siteId = '', note = '';
+  if (site === NOT_LISTED) { note = 'Site written in: ' + val('Site name if not on the list'); }
+  else {
+    const nm = site.split(' · ')[0], dist = site.split(' · ')[1];
+    const hit = readTab_('Sites').filter(function (x) { return x.name === nm && (!dist || x.district === dist); })[0];
+    if (hit) siteId = hit.id; else note = 'Site not found: ' + site;
+  }
+  const rec = { date: val('Date of the reading'), site_id: siteId, visit: val('Visit').split(' ')[0], collector: collector };
+  const notes = [val('Notes'), note].filter(String).join(' · ');
+  if (me.type === 'Clarity') {
+    rec.reader1 = val('Reader 1 name'); rec.reading1_cm = val('Reading 1 (cm)');
+    rec.reader2 = val('Reader 2 name'); rec.reading2_cm = val('Reading 2 (cm)'); rec.weather = val('Weather');
+  } else if (me.type === 'Flow') {
+    const A = [], B = [], parts = [];
+    ['Left', 'Middle', 'Right'].forEach(function (p) {
+      const x = Number(val(p + ': A depth, sharp edge upstream (cm)')), y = Number(val(p + ': B level, flat face to the flow (cm)'));
+      A.push(x); B.push(y); parts.push(p + ' A ' + x + ' / B ' + y);
+    });
+    const avg = function (v) { return v.reduce(function (s, n) { return s + n; }, 0) / v.length; };
+    rec.width_m = val('Channel width (m)');
+    rec.depth_m = (avg(A) / 100).toFixed(3);
+    rec.head_rise_cm = Math.max(0, avg(B) - avg(A)).toFixed(1);
+    rec.notes = [parts.join('; '), notes].filter(String).join(' · ');
+  } else if (me.type === 'Condition') {
+    rec.vegetation_pct = val('Vegetation cover (%)'); rec.bare_pct = val('Bare ground (%)'); rec.gullies = val('Active gullies (count)');
+    rec.water = val('Water presence'); rec.grazing = val('Grazing pressure'); rec.invasive = val('Invasive plants seen');
+  }
+  if (!rec.notes) rec.notes = notes;
+  append_(me.type, rec, 'google form');
 }
 
 /* ---------- KoboToolbox ---------- */
