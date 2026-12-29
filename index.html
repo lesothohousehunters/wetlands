@@ -412,7 +412,7 @@ const VISITS=['Baseline','Monitoring','Endline'];
 const PTS=['Point 1','Point 2','Point 3 (Wetland Mouth)'],STN=['Station 1','Station 2','Station 3'];
 const ANIM=[['cattle','Cattle'],['horse','Horse'],['donkey','Donkey'],['sheep','Sheep'],['goat','Goat'],['icerat','Ice rats'],['birds','Birds'],['other','Other-Specify']];
 const IMPACTS=['Animal grazing','Quarrying','Clearing of Vegetation','Crop fields within the wetland','Dumping of Sand, dirt, gravel','Fire','Roads Construction/ Access road','Animal trailing/ trampling'];
-const WQ=[['temp','Temperature (°C)'],['ph','pH'],['cond','Conductivity (µS)'],['tds','TDS (mg/L or ppm)'],['do','Dissolved Oxygen'],['sal','Salinity']];
+const WQ=[['temp','Temperature (°C)'],['ph','pH'],['cond','Conductivity (µS)'],['tds','TDS (mg/L or ppm)'],['do','Dissolved Oxygen'],['sal','Salinity'],['clarity','Water Clarity'],['density','Water Density']];
 const SOIL=[['colour','Colour (from colour chart)'],['wetness','Degree of wetness (wet, damp, sticky)'],['texture','Texture (Clay, sandy, sticky)'],['structure','Structure (not defined, blocky, angular blocky, etc)']];
 const visitOf=d=>({'12':'Baseline','01':'Monitoring','02':'Endline'})[String(d||'').slice(5,7)]||'';
 const MONF=[
@@ -789,7 +789,7 @@ function viewPaper(r){const box=document.createElement('div');box.id='recForm';b
  box.querySelectorAll('input,select,textarea').forEach(x=>x.setAttribute('disabled',''));box.querySelectorAll('.gps').forEach(x=>x.remove());box.removeAttribute('id');return box.innerHTML}
 
 /* ---------- wetland health (monitoring form) ---------- */
-const wqAvg=r=>{const o={};WQ.forEach(([k])=>{const v=[1,2,3].map(i=>num(r[k+'_'+i])).filter(x=>x!=null);o[k]=v.length?+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(k==='ph'?1:k==='cond'||k==='tds'?0:1):null});return o};
+const wqAvg=r=>{const o={};WQ.forEach(([k])=>{const v=[1,2,3].map(i=>num(r[k+'_'+i])).filter(x=>x!=null);o[k]=v.length?+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(k==='density'?3:k==='cond'||k==='tds'?0:1):null});return o};
 const stTag=v=>v?`<span class="tag ${v==='Healthy'?'g':v==='Degraded'?'b':'w'}">${esc(v)}</span>`:'<span class="note">–</span>';
 const animSeen=(r,k)=>String(r['obs_'+k]||'').trim()!==''||(num(r['n_'+k])||0)>0||String(r.animals_present||'').split(';').map(x=>x.trim()).includes((ANIM.find(a=>a[0]===k)||[])[1]);
 function renderHealth(){
