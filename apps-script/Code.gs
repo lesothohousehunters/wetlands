@@ -35,7 +35,7 @@ const TABLES = {
   Activities:  ['date', 'type', 'district', 'participants', 'female', 'notes'],
   Media:       ['date', 'site_id', 'district', 'pilot', 'kind', 'title', 'file_id', 'mime', 'size_mb', 'notes'],
   // The Wetlands Monitoring Form (F5), in the same order as the printed form.
-  Monitoring:  ['district', 'site_id', 'classification', 'system_type', 'elevation_m', 'lat', 'date', 'collector', 'catchment', 'slope_aspect', 'area_ha', 'lon', 'visit', 'weather', 'water_appearance', 'temp_1', 'temp_2', 'temp_3', 'ph_1', 'ph_2', 'ph_3', 'cond_1', 'cond_2', 'cond_3', 'tds_1', 'tds_2', 'tds_3', 'do_1', 'do_2', 'do_3', 'sal_1', 'sal_2', 'sal_3', 'buffer_veg', 'buffer_bank', 'impacts', 'impacts_other', 'veg_cover_pct', 'dominant_species', 'other_species', 'status', 'health_signs', 'mitigation', 'animals_present', 'animals_other', 'obs_cattle', 'n_cattle', 'obs_horse', 'n_horse', 'obs_donkey', 'n_donkey', 'obs_sheep', 'n_sheep', 'obs_goat', 'n_goat', 'obs_icerat', 'n_icerat', 'obs_birds', 'n_birds', 'obs_other', 'n_other', 'soil_colour_1', 'soil_colour_2', 'soil_colour_3', 'soil_wetness_1', 'soil_wetness_2', 'soil_wetness_3', 'soil_texture_1', 'soil_texture_2', 'soil_texture_3', 'soil_structure_1', 'soil_structure_2', 'soil_structure_3', 'soil_layers', 'soil_organisms', 'soil_mottling', 'water_source', 'water_source_other', 'depth_1', 'depth_2', 'depth_3', 'hole_1', 'hole_2', 'hole_3', 'movement_1', 'movement_2', 'movement_3', 'indicators_1', 'indicators_2', 'indicators_3', 'comments'],
+  Monitoring:  ['district', 'site_id', 'classification', 'system_type', 'elevation_m', 'lat', 'date', 'collector', 'catchment', 'slope_aspect', 'area_ha', 'lon', 'visit', 'weather', 'water_appearance', 'temp_1', 'temp_2', 'temp_3', 'ph_1', 'ph_2', 'ph_3', 'cond_1', 'cond_2', 'cond_3', 'tds_1', 'tds_2', 'tds_3', 'do_1', 'do_2', 'do_3', 'sal_1', 'sal_2', 'sal_3', 'clarity_1', 'clarity_2', 'clarity_3', 'density_1', 'density_2', 'density_3', 'buffer_veg', 'buffer_bank', 'impacts', 'impacts_other', 'veg_cover_pct', 'dominant_species', 'other_species', 'status', 'health_signs', 'mitigation', 'animals_present', 'animals_other', 'obs_cattle', 'n_cattle', 'obs_horse', 'n_horse', 'obs_donkey', 'n_donkey', 'obs_sheep', 'n_sheep', 'obs_goat', 'n_goat', 'obs_icerat', 'n_icerat', 'obs_birds', 'n_birds', 'obs_other', 'n_other', 'soil_colour_1', 'soil_colour_2', 'soil_colour_3', 'soil_wetness_1', 'soil_wetness_2', 'soil_wetness_3', 'soil_texture_1', 'soil_texture_2', 'soil_texture_3', 'soil_structure_1', 'soil_structure_2', 'soil_structure_3', 'soil_layers', 'soil_organisms', 'soil_mottling', 'water_source', 'water_source_other', 'depth_1', 'depth_2', 'depth_3', 'hole_1', 'hole_2', 'hole_3', 'movement_1', 'movement_2', 'movement_3', 'indicators_1', 'indicators_2', 'indicators_3', 'comments'],
   // PPE answers that belong to the same person but share no phone number (phone -> same_as phone).
   PPEClean:    ['phone', 'same_as', 'name', 'notes'],
   // Sizes corrected by phone after the PPE form (the form answers stay as they were).
@@ -475,7 +475,7 @@ function createFieldForms() {
 /* Questions, order and wording follow the printed "Wetlands Monitoring Form" exactly. */
 const MON_PTS = ['Point 1', 'Point 2', 'Point 3 (Wetland Mouth)'];
 const MON_STN = ['Station 1', 'Station 2', 'Station 3'];
-const MON_WQ = [['temp', 'Temperature (°C)'], ['ph', 'pH'], ['cond', 'Conductivity (µS)'], ['tds', 'TDS (mg/L or ppm)'], ['do', 'Dissolved Oxygen'], ['sal', 'Salinity']];
+const MON_WQ = [['temp', 'Temperature (°C)'], ['ph', 'pH'], ['cond', 'Conductivity (µS)'], ['tds', 'TDS (mg/L or ppm)'], ['do', 'Dissolved Oxygen'], ['sal', 'Salinity'], ['clarity', 'Water Clarity'], ['density', 'Water Density']];
 const MON_ANIM = [['cattle', 'Cattle'], ['horse', 'Horse'], ['donkey', 'Donkey'], ['sheep', 'Sheep'], ['goat', 'Goat'], ['icerat', 'Ice rats'], ['birds', 'Birds'], ['other', 'Other-Specify']];
 const MON_IMPACTS = ['Animal grazing', 'Quarrying', 'Clearing of Vegetation', 'Crop fields within the wetland', 'Dumping of Sand, dirt, gravel', 'Fire', 'Roads Construction/ Access road', 'Animal trailing/ trampling'];
 const MON_OBS = ['Dung', 'Tracks', 'Burrows', 'Nests'];
@@ -587,6 +587,26 @@ function createMonitoringForm() {
   }
   CacheService.getScriptCache().remove('data');
   Logger.log('F5 ready: ' + (have ? have.short : list[list.length - 1].short) + ' · questions: ' + f.getItems().length);
+}
+
+/** Adds Water Clarity and Water Density to the live F5 form, after Salinity. Nothing else in the form is touched. */
+function addWaterFields() {
+  const list = JSON.parse(PropertiesService.getScriptProperties().getProperty('FORMS') || '[]');
+  const me = list.filter(function (x) { return x.type === 'Monitoring'; })[0];
+  const f = FormApp.openById(me.id), titles = function () { return f.getItems().map(function (it) { return it.getTitle(); }); };
+  const before = titles().length;
+  const anyNum = FormApp.createTextValidation().setHelpText('A number').requireNumber().build();
+  let at = titles().indexOf('Salinity · ' + MON_PTS[2]);
+  if (at < 0) throw new Error('Salinity question not found');
+  ['Water Clarity', 'Water Density'].forEach(function (name) {
+    if (titles().indexOf(name + ' · ' + MON_PTS[0]) >= 0) return;
+    const h = f.addSectionHeaderItem().setTitle(name); f.moveItem(h.getIndex(), ++at);
+    MON_PTS.forEach(function (pt) { const q = f.addTextItem().setTitle(name + ' · ' + pt).setValidation(anyNum); f.moveItem(q.getIndex(), ++at); });
+  });
+  tab_('Monitoring');
+  CacheService.getScriptCache().remove('data');
+  const t = titles(), i = t.indexOf('Salinity · ' + MON_PTS[2]);
+  Logger.log('WATER: items ' + before + ' -> ' + t.length + ' | ' + t.slice(i, i + 10).join(' | ') + ' | saved forms: ' + readTab_('Monitoring').length + ' | responses: ' + f.getResponses().length);
 }
 
 /** Turns an F5 answer set (title -> raw response) into a Monitoring record. */
